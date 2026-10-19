@@ -1,0 +1,4 @@
+# Downloaded data and generated outputs
+data/*/*.zip
+data/*/content/[0-9]*.csv
+data/clean/*.parquet
