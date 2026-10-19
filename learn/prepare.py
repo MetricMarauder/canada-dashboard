@@ -1,102 +1,98 @@
+import json
+import os
+import sys
+
 import janitor
 import pandas as pd
-import numpy as np
-import os
 from skimpy import skim
 
-def load_available_datasets(searchTerm):
-    datadir='data/'
-    matches=[]
 
-    if not os.path.exists(datadir):
-        print("Error: data can't be found:")
-        return None
-    for root,dirs,files in os.walk(datadir):
-        for d in dirs:
-            if searchTerm.lower() in d.lower():
-                searchpath=os.path.join(root,d)
-                matches.append(searchpath)
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(PROJECT_DIR, "data")
+CATALOG_PATH = os.path.join(DATA_DIR, "datasets.json")
+CLEAN_DIR = os.path.join(DATA_DIR, "clean")
+
+
+def load_available_datasets(search_term):
+    with open(CATALOG_PATH, encoding="utf-8") as catalog_file:
+        datasets = json.load(catalog_file)
+
+    matches = [
+        dataset for dataset in datasets
+        if search_term.casefold() in dataset["name"].casefold()
+    ]
 
     if not matches:
-        print("No datasets found")
+        print(f"No datasets match '{search_term}'.")
         return None
 
-    print("Pick from below")
-    for i, match in enumerate(matches):
-        print(f"{i} {match}")
+    print("Matching datasets:")
+    for index, dataset in enumerate(matches):
+        print(f"{index}: {dataset['name']} — {dataset['title']}")
 
     try:
-        choice=int(input("\n Select dataset row to load \n"))
-        selection = matches[choice]
-    except (ValueError,IndexError):
-        print('Invalid selection')
-        return None
-    
-    finalpath=os.path.join(selection,'content')
-    if not os.path.exists(finalpath):
-        print('Final path was not detected \n')
+        choice = int(input("Select a dataset number: "))
+        dataset = matches[choice]
+    except (ValueError, IndexError):
+        print("Invalid selection.")
         return None
 
-    for file in os.listdir(finalpath):
-        if file.endswith('.csv') and not file.endswith('_MetaData.csv'):
-            csv_path = os.path.join(finalpath, file)
-            print(f'\n Loading {csv_path}...')
-            return pd.read_csv(csv_path, low_memory=False)
-
-    print("Could not find the data CSV file")
-    return None
-
-def scalar_multiplication(df):
-    """
-    Transforms the StatCan 'VALUE' column using its SCALAR_ID exponent,
-    and removes the redundant scalar framework tracking columns.
-    """
-    
-    # 1. Standardize core structural values and handle omissions safely
-    df['VALUE'] = pd.to_numeric(df['VALUE'], errors='coerce')
-    df['SCALAR_ID'] = pd.to_numeric(df['SCALAR_ID'], errors='coerce').fillna(0).astype(int)
-    
-    # 2. Execute mathematical base shift: Value * (10 ^ Scalar Exponent)
-    df['VALUE'] = df['VALUE'] * (10 ** df['SCALAR_ID'])
-    
-    # 3. Clean scalar tracking frameworks out of the output dataframe
-    drop_targets = ['SCALAR_ID', 'SCALAR_FACTOR']
-    df = df.drop(columns=[col for col in drop_targets if col in df.columns])
-    
-    return df
-
-def parse_ref_date(value):
-    try:
-        value = str(value).strip()
-
-        if len(value) == 4 and value.isdigit():  # Annual
-            return pd.Period(value, freq="Y")
-
-        if "-Q" in value:  # Quarterly, e.g. 2024-Q1
-            return pd.Period(value, freq="Q")
-
-        return pd.to_datetime(value, errors="coerce")  # Monthly/daily
-
-    except (ValueError, TypeError):
-        return pd.NaT
-    
-
+    csv_path = os.path.join(PROJECT_DIR, dataset["csv_path"])
+    print(f"Loading {dataset['title']}")
+    return pd.read_csv(csv_path, low_memory=False)
 
 
 def clean(df):
-    df=scalar_multiplication(df)
+    df["VALUE"] = pd.to_numeric(df["VALUE"], errors="coerce")
+    df["SCALAR_ID"] = (
+        pd.to_numeric(df["SCALAR_ID"], errors="coerce")
+        .fillna(0)
+        .astype(int)
+    )
+    df["VALUE"] = df["VALUE"] * (10 ** df["SCALAR_ID"])
+    df = df.drop(columns=["SCALAR_ID", "SCALAR_FACTOR"])
+
+    def parse_ref_date(value):
+        value = str(value).strip()
+
+        if len(value) == 4 and value.isdigit():
+            return pd.Timestamp(value)
+
+        if "-Q" in value:
+            return pd.Period(value, freq="Q").start_time
+
+        return pd.to_datetime(value, errors="coerce")
+
     df["REF_DATE"] = df["REF_DATE"].apply(parse_ref_date)
-    dfc=df.clean_names().remove_empty().reset_index(drop=True)
-    skim(dfc)
-    return dfc
 
-    
-def search_and_clean():
-    print('Loading Canada statistics data')
-    df=load_available_datasets(input('\n Please enter search term \n'))
+    df = df.clean_names().remove_empty().reset_index(drop=True)
+    skim(df)
+    return df
+
+
+def prepare_dataset(name):
+    df = load_available_datasets(name)
     if df is None:
-        return
-    df=clean(df)
+        return False
 
-if __name__=='__main__':
-    search_and_clean()
+    df = clean(df)
+
+    os.makedirs(CLEAN_DIR, exist_ok=True)
+    output_path = os.path.join(CLEAN_DIR, f"{name}.parquet")
+    df.to_parquet(output_path, index=False)
+
+    print(f"Saved cleaned data to {output_path}")
+    return True
+
+
+if __name__ == "__main__":
+    name = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else input("Enter a dataset search term: ").strip()
+    )
+    if not name:
+        print("A dataset search term is required.")
+        raise SystemExit(1)
+    if not prepare_dataset(name):
+        raise SystemExit(1)

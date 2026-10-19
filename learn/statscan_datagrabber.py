@@ -4,6 +4,7 @@ import numpy as np
 import os
 from zipfile import ZipFile
 import streamlit as st
+from tableTracker import discover_datasets, save_catalog
 
 
 def pid_search(keyword, max_results):
@@ -133,6 +134,7 @@ def run_app():
             if df is not None and not df.empty:
                 st.success("Download complete.")
                 st.dataframe(df.head())
+                save_catalog(discover_datasets())
             else:
                 st.error("The download did not return any data.")
 

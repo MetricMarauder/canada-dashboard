@@ -1,0 +1,26 @@
+[
+  {
+    "name": "gross_domestic_product_(gdp)_at_basic_prices_by_industry_provinces_and_territories",
+    "title": "Gross domestic product (GDP) at basic prices, by industry, provinces and territories",
+    "pid": "36100711",
+    "csv_path": "data/gross_domestic_product_(gdp)_at_basic_prices_by_industry_provinces_and_territories/content/36100711.csv"
+  },
+  {
+    "name": "employment_and_unemployment_rate_monthly_unadjusted_for_seasonality",
+    "title": "Employment and unemployment rate, monthly, unadjusted for seasonality",
+    "pid": "14100374",
+    "csv_path": "data/employment_and_unemployment_rate_monthly_unadjusted_for_seasonality/content/14100374.csv"
+  },
+  {
+    "name": "labour_force_survey_estimates_(lfs)_employment_by_census_metropolitan_area_based_on_2006_census_boundaries_and_national_occupational_classification_for_statistics_(noc-s)_3-month_moving_average_unadjusted_for_seasonality",
+    "title": "Labour force survey estimates (LFS), employment by census metropolitan area based on 2006 census boundaries and National Occupational Classification for Statistics (NOC-S), 3-month moving average, unadjusted for seasonality",
+    "pid": "14100161",
+    "csv_path": "data/labour_force_survey_estimates_(lfs)_employment_by_census_metropolitan_area_based_on_2006_census_boundaries_and_national_occupational_classification_for_statistics_(noc-s)_3-month_moving_average_unadjusted_for_seasonality/content/14100161.csv"
+  },
+  {
+    "name": "gdp_industry",
+    "title": "Gross domestic product (GDP) at basic prices, by industry, monthly",
+    "pid": "36100434",
+    "csv_path": "data/gdp_industry/content/36100434.csv"
+  }
+]

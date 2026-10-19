@@ -1,0 +1,113 @@
+﻿"Cube Title","Product Id","CANSIM Id",URL,"Cube Notes","Archive Status",Frequency,"Start Reference Period","End Reference Period","Total number of dimensions"
+"Labour force survey estimates (LFS), employment by census metropolitan area based on 2006 census boundaries and National Occupational Classification for Statistics (NOC-S), 3-month moving average, unadjusted for seasonality",14100161,282-0113,"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410016101",1;2;8,"ARCHIVED -  a cube publicly available but no longer being updated",Monthly,1996-03-01,2000-12-01,2
+
+"Dimension ID","Dimension name","Dimension Notes","Dimension Correction Notes","Dimension Definitions"
+1,Geography,3;4,,
+2,"National Occupational Classification for Statistics (NOC-S)",5,,
+
+"Dimension ID","Member Name","Classification Code","Member ID","Parent Member ID",Terminated,"Member Notes","Member Correction Notes","Member Geo Attribute Keys","Member Definitions"
+1,"St. John's, Newfoundland and Labrador",[10001],1,,,,,,
+1,"Halifax, Nova Scotia",[12205],2,,,,,,
+1,"Moncton, New Brunswick",[13305],3,,,,,,
+1,"Saint John, New Brunswick",[13310],4,,,,,,
+1,"Saguenay, Quebec",[24408],5,,,,,,
+1,"Québec, Quebec",[24421],6,,,,,,
+1,"Sherbrooke, Quebec",[24433],7,,,,,,
+1,"Trois-Rivières, Quebec",[24442],8,,,,,,
+1,"Montréal, Quebec",[24462],9,,,,,,
+1,"Ottawa-Gatineau, Ontario/Quebec","[24505, 35505]",10,,,,,,
+1,"Ottawa-Gatineau, Quebec part, Ontario/Quebec",[24505],11,10,,,,,
+1,"Ottawa-Gatineau, Ontario part, Ontario/Quebec",[35505],12,10,,,,,
+1,"Kingston, Ontario",[35521],13,,,,,,
+1,"Peterborough, Ontario",[35529],14,,,,,,
+1,"Oshawa, Ontario",[35532],15,,,,,,
+1,"Toronto, Ontario",[35535],16,,,,,,
+1,"Hamilton, Ontario",[35537],17,,,,,,
+1,"St. Catharines-Niagara, Ontario",[35539],18,,,,,,
+1,"Kitchener-Cambridge-Waterloo, Ontario",[35541],19,,,,,,
+1,"Brantford, Ontario",[35543],20,,,,,,
+1,"Guelph, Ontario",[35550],21,,,,,,
+1,"London, Ontario",[35555],22,,,,,,
+1,"Windsor, Ontario",[35559],23,,,,,,
+1,"Barrie, Ontario",[35568],24,,,,,,
+1,"Greater Sudbury, Ontario",[35580],25,,,,,,
+1,"Thunder Bay, Ontario",[35595],26,,,,,,
+1,"Winnipeg, Manitoba",[46602],27,,,,,,
+1,"Regina, Saskatchewan",[47705],28,,,,,,
+1,"Saskatoon, Saskatchewan",[47725],29,,,,,,
+1,"Calgary, Alberta",[48825],30,,,,,,
+1,"Edmonton, Alberta",[48835],31,,,,,,
+1,"Kelowna, British Columbia",[59915],32,,,,,,
+1,"Abbotsford-Mission, British Columbia",[59932],33,,,,,,
+1,"Vancouver, British Columbia",[59933],34,,,,,,
+1,"Victoria, British Columbia",[59935],35,,,,,,
+2,"Total employed, all occupations",,1,,,6,,,
+2,"Management occupations",[A],2,1,,,,,
+2,"Senior management occupations",[A0],3,2,,,,,
+2,"Other management occupations",[A1-A3],4,2,,,,,
+2,"Business, finance and administrative occupations",[B],5,1,,,,,
+2,"Professional occupations in business and finance",[B0],6,5,,,,,
+2,"Financial, secretarial and administrative occupations",[B1-B3],7,5,,,,,
+2,"Clerical occupations, including supervisors",[B4-B5],8,5,,,,,
+2,"Natural and applied sciences and related occupations",[C],9,1,,,,,
+2,"Health occupations",[D],10,1,,,,,
+2,"Professional occupations in health, nurse supervisors and registered nurses",[D0-D1],11,10,,,,,
+2,"Technical, assisting and related occupations in health",[D2-D3],12,10,,,,,
+2,"Occupations in social science, education, government service and religion",[E],13,1,,,,,
+2,"Occupations in social science, government service and religion","[E0, E2]",14,13,,,,,
+2,"Teachers and professors","[E1, E130]",15,13,,7,,,
+2,"Occupations in art, culture, recreation and sport",[F],16,1,,,,,
+2,"Sales and service occupations",[G],17,1,,,,,
+2,"Wholesale, technical, insurance, real estate sales specialists, and retail, wholesale and grain buyers",[G1],18,17,,,,,
+2,"Retail salespersons, sales clerks, cashiers, including retail trade supervisors","[G011, G2-G3]",19,17,,,,,
+2,"Chefs and cooks, and occupations in food and beverage service, including supervisors","[G012, G4-G5]",20,17,,,,,
+2,"Occupation in protective services",[G6],21,17,,,,,
+2,"Childcare and home support workers",[G8],22,17,,,,,
+2,"Sales and service occupations not elsewhere classified, including occupations in travel and accommodation, attendants in recreation and sport as well as supervisors","[G013-G016, G7, G9]",23,17,,,,,
+2,"Trades, transport and equipment operators and related occupations",[H],24,1,,,,,
+2,"Contractors and supervisors in trades and transportation",[H0],25,24,,,,,
+2,"Construction trades",[H1],26,24,,,,,
+2,"Other trades occupations",[H2-H5],27,24,,,,,
+2,"Transport and equipment operators",[H6-H7],28,24,,,,,
+2,"Trades helpers, construction, and transportation labourers and related occupations",[H8],29,24,,,,,
+2,"Occupations unique to primary industry",[I],30,1,,,,,
+2,"Occupations unique to processing, manufacturing and utilities",[J],31,1,,,,,
+2,"Machine operators and assemblers in manufacturing, including supervisors",[J0-J2],32,31,,,,,
+2,"Labourers in processing, manufacturing and utilities",[J3],33,31,,,,,
+
+Symbol Legend
+Description,Symbol
+"not available for a specific reference period",..
+"less than the limit of detection",<LOD
+"value rounded to 0 (zero) where there is a meaningful distinction between true zero and the value that was rounded",0s
+"data quality: excellent",A
+"data quality: very good",B
+"data quality: good",C
+"data quality: acceptable",D
+"use with caution",E
+"too unreliable to be published",F
+"not applicable",...
+preliminary,p
+revised,r
+"suppressed to meet the confidentiality requirements of the Statistics Act",x
+terminated,t
+
+"Survey Code","Survey Name"
+3701,"Labour Force Survey"
+
+"Subject Code","Subject Name"
+14,Labour
+
+"Note ID",Note
+1,"The Labour force survey collection of tables, starting with number 282-, is large with many possible cross-tabulations for the 10 provinces and other geographic regions. To ensure respondent's confidentiality, detailed data are suppressed. Data for Canada, Quebec, Ontario, Alberta and British Columbia are suppressed if the estimate is below 1,500, for Newfoundland and Labrador, Nova Scotia, New Brunswick, Manitoba and Saskatchewan, if the estimate is below 500, and for Prince Edward Island, under 200. For suppression levels within census metropolitan areas (CMAs) and economic regions (ERs), use the respective provincial suppression levels above. While suppressing to protect respondent confidentiality has the added effect of blocking-out the lowest-quality LFS data, some remaining non-suppressed data in these very large LFS CANSIM tables may be of insufficient quality to allow for accurate interpretation. Please be warned that the more detailed your LFS CANSIM download, the smaller the sample size upon which your LFS estimates will be based, and the greater the risk of downloading poorer quality data."
+2,"Estimates from this table are based on 2006 census population counts."
+3,"A census metropolitan area (CMA) is a large urban area (known as urban core) together with adjacent urban and rural areas (known as urban and rural fringe) that have a high degree of social and economic integration with the urban cores. A CMA has an urban core population of at least 100,000."
+4,"Estimates in this table are based on 2006 census boundaries. For comparisons before 1996, please use the concordance table in the CANSIM What's new announcement </a> from December 17, 2010. Note that with the change to the 2006 census boundaries, six new CMAs were added (Moncton, New Brunswick; Peterborough, Ontario; Brantford, Ontario; Barrie, Ontario; Guelph, Ontario; Kelowna, British Columbia). Also, the boundaries of seven CMAs were modified (Québec, Quebec; Sherbrooke, Quebec; Montréal, Quebec; Ottawa-Gatineau, Quebec part; Ottawa-Gatineau, Ontario/Quebec; London, Ontario; Winnipeg, Manitoba)."
+5,"Occupation estimates are based on the 2006 National Occupational Classification - Statistics (NOC-S). Occupation refers to the kind of work persons 15 years of age and over were doing during the reference week, as determined by the kind of work reported and the description of the most important duties of the job."
+6,"This combines the National Occupational Classification for Statistics (NOC-S) codes A011 to J319."
+7,"Labour Force Survey (LFS) National Occupational Classification - Statistics (NOC-S) code exception: Add group E130 - Elementary/Secondary Teacher - not elsewhere classified (nec). On occasion it is impossible to determine the type or level of school reported in the industry field. This special code was adopted as a solution."
+8,"This table will be archived and replaced by table 282-0132 as of January 28th, 2015. See <a href=""http://www23.statcan.gc.ca/imdb-bmdi/document/3701_D59_T9_V1-eng.htm"">Table 282-0113 to 282-0132</a> to obtain the vector concordance table."
+
+"Correction ID","Correction Date","Correction Note"
+
+
