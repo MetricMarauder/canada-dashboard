@@ -67,10 +67,20 @@ def year_over_year(rows):
 # Number formatting
 # ────────────────────────────────────────────────────────────────
 
-def money(value):
-    for size, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M")):
+def money(value, digits=2):
+    for size, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K")):
         if abs(value) >= size:
-            return f"${value / size:,.2f}{suffix}"
+            return f"${value / size:,.{digits}f}{suffix}"
+    return f"${value:,.0f}"
+
+
+def money_short(value):
+    """Three significant figures: $3.25T, $382B, $76.0K (fits a narrow metric card)."""
+    for size, suffix in ((1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "K"), (1, "")):
+        if abs(value) >= size:
+            scaled = value / size
+            digits = 0 if abs(scaled) >= 100 else 1 if abs(scaled) >= 10 else 2
+            return f"${scaled:,.{digits}f}{suffix}"
     return f"${value:,.0f}"
 
 
@@ -119,6 +129,8 @@ def ranked_bar(latest, title, x_title, text_format, canada_value=None, highlight
                  text=data["value"].map(text_format),
                  labels={"value": x_title, "geo": ""}, title=title)
     fig.update_traces(textposition="outside", cliponaxis=False)
+    # Colouring splits the bars into two groups; keep them sorted by value anyway.
+    fig.update_yaxes(categoryorder="array", categoryarray=data["geo"].tolist())
     fig.update_layout(showlegend=False, margin=dict(t=50, b=10, r=60),
                       height=max(300, 32 * len(data) + 80))
     if canada_value is not None:
@@ -197,27 +209,31 @@ def headline(column, kpi, label, fmt, delta_kind="pct", inverse=False):
     if pd.isna(last["value_year_ago"]):
         delta = None
     elif delta_kind == "pts":
-        delta = f"{last['change']:+.1f} pts vs year ago"
+        delta = f"{last['change']:+.1f} pts y/y"
     else:
-        delta = f"{last['pct_change']:+.1f}% vs year ago"
-    column.metric(f"{label} ({period_label(last['ref_date'], last['frequency'])})",
-                  fmt(last["value"]), delta,
-                  delta_color="inverse" if inverse else "normal")
+        delta = f"{last['pct_change']:+.1f}% y/y"
+    period = period_label(last["ref_date"], last["frequency"])
+    # Short label and value so the five cards fit on narrow screens; details in the tooltip.
+    column.metric(f"{label} · {period}", fmt(last["value"]), delta,
+                  delta_color="inverse" if inverse else "normal",
+                  help=f"{last['kpi_label']}, {period}. Change is versus one year earlier.")
 
 
 c1, c2, c3, c4, c5 = st.columns(5)
-headline(c1, gdp_kpi, "GDP", money)
+headline(c1, gdp_kpi, "GDP", money_short)
 growth_rows = year_over_year(series(kpis, "gdp_real", [focus])).dropna(subset=["pct_change"])
 if len(growth_rows) >= 2:
     this_year, last_year_row = growth_rows.iloc[-1], growth_rows.iloc[-2]
-    c2.metric(f"Real GDP growth ({this_year['ref_date']:%Y})",
+    c2.metric(f"Growth · {this_year['ref_date']:%Y}",
               f"{this_year['pct_change']:+.1f}%",
-              f"{this_year['pct_change'] - last_year_row['pct_change']:+.1f} pts vs prior year")
+              f"{this_year['pct_change'] - last_year_row['pct_change']:+.1f} pts",
+              help="Real (inflation-adjusted) GDP growth; change is versus the prior "
+                   "year's growth rate.")
 else:
-    c2.metric("Real GDP growth", "n/a")
-headline(c3, per_capita_kpi, "GDP per capita", lambda v: f"${v:,.0f}")
+    c2.metric("Growth", "n/a")
+headline(c3, per_capita_kpi, "Per capita", money_short)
 headline(c4, "population", "Population", people)
-headline(c5, "unemployment_rate", "Unemployment rate", lambda v: f"{v:.1f}%",
+headline(c5, "unemployment_rate", "Jobless", lambda v: f"{v:.1f}%",
          delta_kind="pts", inverse=True)
 if focus == CANADA:
     monthly = year_over_year(series(kpis, "gdp_real_monthly"))
