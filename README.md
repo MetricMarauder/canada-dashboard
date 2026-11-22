@@ -8,13 +8,17 @@ Download any Statistics Canada table, clean it, and build a KPI file for a dashb
 python build_kpis.py
 ```
 
-This downloads the source tables (about 70 MB the first time; after that only tables
-StatCan has re-released) and writes:
+It first asks StatCan when each source table was last released. If nothing is new since
+the last build it stops there (about 3 seconds, no downloads). Otherwise it downloads only
+the re-released tables (about 100 MB the first time) and writes:
 
 | File | What's in it |
 |---|---|
 | `data/clean/kpis.parquet` / `kpis.csv` | Every KPI for every region and period, one row each |
-| `data/clean/kpis_latest.csv` | Latest value per KPI and region, with the change from a year earlier |
+| `data/clean/kpis_latest.csv` | Latest value per KPI, region and category, with the change from a year earlier |
+| `data/clean/kpis_sources.json` | Release date of each source table used for the build |
+
+Use `python build_kpis.py --force` to re-download everything regardless.
 
 Needs `pandas`, `pyarrow` and `requests` only.
 
@@ -28,9 +32,15 @@ Needs `pandas`, `pyarrow` and `requests` only.
 | `gdp_per_capita` | Canada + 13 | annual | nominal GDP ÷ July 1 population |
 | `gdp_per_capita_real` | Canada + 13 | annual | real GDP ÷ July 1 population |
 | `population` | Canada + 13 | quarterly | 17-10-0009-01 |
-| `unemployment_rate` | Canada + 10 provinces | monthly | 14-10-0287-01 (15+, seasonally adjusted); the Labour Force Survey does not cover the territories |
+| `unemployment_rate` | Canada + 10 provinces | monthly | 14-10-0287-01 (15+, seasonally adjusted) |
+| `employment` | Canada + 10 provinces | monthly | 14-10-0355-01 (seasonally adjusted); one row per industry in `category` (21 categories: 17 industries plus 4 totals) |
+| `cpi` | Canada + 10 provinces | monthly | 18-10-0004-01 (all-items, 2002=100) |
+| `inflation_rate` | Canada + 10 provinces | monthly | 12-month % change in `cpi` |
 
-Columns: `kpi, kpi_label, geo, geo_code, geo_level, ref_date, frequency, value, unit, source_pid`.
+The Labour Force Survey and the provincial CPI don't cover the territories.
+
+Columns: `kpi, kpi_label, category, geo, geo_code, geo_level, ref_date, frequency, value, unit, source_pid`.
+`category` is the industry for `employment` and empty for everything else.
 `value` is always in real units (dollars, persons, percent), with StatCan's
 "millions"/"thousands" scaling already applied.
 
@@ -57,12 +67,20 @@ file, add an entry to `KPI_SPECS` in `build_kpis.py`.
 streamlit run kpi_dashboard.py
 ```
 
-[kpi_dashboard.py](kpi_dashboard.py) shows headline cards for any region (GDP, real
-growth, GDP per capita, population, unemployment, each with its change from a year
-earlier), a province comparison table, and tabs for GDP, GDP per capita, unemployment,
-population and the raw data (with CSV download). The sidebar picks the region, the
-provinces to compare, the year range and nominal vs inflation-adjusted dollars.
-**Refresh data from StatCan** rebuilds the KPI file in place.
+[kpi_dashboard.py](kpi_dashboard.py) shows:
+
+- Headline cards for any region: GDP, real growth, GDP per capita, population,
+  unemployment and inflation, each with its change from a year earlier.
+- **Map**: a bubble per province/territory coloured by unemployment, inflation, GDP per
+  capita, real growth, population growth, or an industry's share of jobs / job growth.
+  Click a bubble to make it the headline region.
+- Tabs for a province comparison table, GDP, GDP per capita, unemployment, inflation
+  (with the Bank of Canada 2% target), employment by industry (jobs by industry and the
+  biggest changes over the past year), population, and the raw data with CSV download.
+
+**Data refresh:** every 3 hours the dashboard asks StatCan whether any source table has
+a new release and rebuilds the KPI file only if one has. **Check StatCan now** in the
+sidebar does the same check immediately; the sidebar also lists each table's release date.
 
 Needs `streamlit` and `plotly` as well.
 

@@ -90,15 +90,18 @@ def get_metadata(pid):
 # Step 1: download (only when StatCan has a newer release)
 # ────────────────────────────────────────────────────────────────
 
-def download_table(pid, force=False):
-    """Download a table's zip (if StatCan has a newer release). Returns the zip path."""
+def download_table(pid, force=False, meta=None):
+    """
+    Download a table's zip (if StatCan has a newer release). Returns the zip path.
+    Pass `meta` (from get_metadata) if you already have it, to skip a request.
+    """
     pid = normalize_pid(pid)
     table_dir = os.path.join(RAW_DIR, pid)
     zip_path = os.path.join(table_dir, f"{pid}.zip")
     state_path = os.path.join(table_dir, "release.json")
     os.makedirs(table_dir, exist_ok=True)
 
-    meta = get_metadata(pid)
+    meta = meta or get_metadata(pid)
     release = meta["releaseTime"]
 
     if not force and os.path.isfile(zip_path) and os.path.isfile(state_path):
@@ -218,14 +221,14 @@ def clean_table(raw):
 # All three steps together
 # ────────────────────────────────────────────────────────────────
 
-def ingest(pid, filters=None, force=False, save=True):
+def ingest(pid, filters=None, force=False, save=True, meta=None):
     """
     Download (if needed), read, and clean a StatCan table.
     Saves data/clean/<pid>.parquet when `save` is True and no filters are used
     (a filtered table is a subset, so it isn't saved under the table's name).
     """
     pid = normalize_pid(pid)
-    zip_path = download_table(pid, force=force)
+    zip_path = download_table(pid, force=force, meta=meta)
     df = clean_table(read_table(zip_path, filters=filters))
     print(f"[{pid}] {len(df):,} clean rows, columns: {list(df.columns)}")
 

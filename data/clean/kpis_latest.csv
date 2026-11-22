@@ -1,83 +1,336 @@
-kpi,kpi_label,geo,geo_code,geo_level,ref_date,frequency,value,unit,source_pid,value_year_ago,change_year_ago,pct_change_year_ago
-gdp_nominal,GDP (current dollars),Canada,CA,country,2025-01-01,annual,3247208000000.0,dollars,36100222,3109092000000.0,138116000000.0,4.442325926669266
-gdp_nominal,GDP (current dollars),Alberta,AB,province,2025-01-01,annual,482370000000.0,dollars,36100222,474050000000.0,8320000000.0,1.7550891256196577
-gdp_nominal,GDP (current dollars),British Columbia,BC,province,2025-01-01,annual,448072000000.0,dollars,36100222,429805000000.0,18267000000.0,4.25006689079932
-gdp_nominal,GDP (current dollars),Manitoba,MB,province,2025-01-01,annual,100781000000.0,dollars,36100222,96501000000.0,4280000000.0,4.435187200132651
-gdp_nominal,GDP (current dollars),New Brunswick,NB,province,2025-01-01,annual,52357000000.0,dollars,36100222,49066000000.0,3291000000.0,6.7072922186442785
-gdp_nominal,GDP (current dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,43749000000.0,dollars,36100222,41735000000.0,2014000000.0,4.82568587516472
-gdp_nominal,GDP (current dollars),Nova Scotia,NS,province,2025-01-01,annual,69929000000.0,dollars,36100222,65569000000.0,4360000000.0,6.649483749942808
-gdp_nominal,GDP (current dollars),Ontario,ON,province,2025-01-01,annual,1258597000000.0,dollars,36100222,1200199000000.0,58398000000.0,4.865693105893265
-gdp_nominal,GDP (current dollars),Prince Edward Island,PE,province,2025-01-01,annual,11469000000.0,dollars,36100222,10894000000.0,575000000.0,5.278134753075081
-gdp_nominal,GDP (current dollars),Quebec,QC,province,2025-01-01,annual,646481000000.0,dollars,36100222,615002000000.0,31479000000.0,5.118519939772548
-gdp_nominal,GDP (current dollars),Saskatchewan,SK,province,2025-01-01,annual,115561000000.0,dollars,36100222,110183000000.0,5378000000.0,4.880970748663582
-gdp_nominal,GDP (current dollars),Northwest Territories,NT,territory,2025-01-01,annual,5067000000.0,dollars,36100222,5167000000.0,-100000000.0,-1.9353590090961825
-gdp_nominal,GDP (current dollars),Nunavut,NU,territory,2025-01-01,annual,7202000000.0,dollars,36100222,5689000000.0,1513000000.0,26.59518368781859
-gdp_nominal,GDP (current dollars),Yukon,YT,territory,2025-01-01,annual,4666000000.0,dollars,36100222,4448000000.0,218000000.0,4.901079136690645
-gdp_per_capita,GDP per capita (current dollars),Canada,CA,country,2025-01-01,annual,78041.0345054825,dollars per person,derived,75531.97632617556,2509.058179306943,3.32184897224439
-gdp_per_capita,GDP per capita (current dollars),Alberta,AB,province,2025-01-01,annual,96001.07948225451,dollars per person,derived,96709.47071429956,-708.3912320450472,-0.7324941671305263
-gdp_per_capita,GDP per capita (current dollars),British Columbia,BC,province,2025-01-01,annual,78574.05396608952,dollars per person,derived,75947.94675223817,2626.107213851341,3.457772495704692
-gdp_per_capita,GDP per capita (current dollars),Manitoba,MB,province,2025-01-01,annual,66805.11897927988,dollars per person,derived,64854.87108799807,1950.2478912818115,3.007095471110599
-gdp_per_capita,GDP per capita (current dollars),New Brunswick,NB,province,2025-01-01,annual,59856.34112295375,dollars per person,derived,57245.59393499581,2610.747187957939,4.5606080896331
-gdp_per_capita,GDP per capita (current dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,79514.43288101461,dollars per person,derived,76566.74249651427,2947.69038450034,3.849831256220071
-gdp_per_capita,GDP per capita (current dollars),Nova Scotia,NS,province,2025-01-01,annual,63852.94528547049,dollars per person,derived,60694.615434458625,3158.329851011862,5.203640929931264
-gdp_per_capita,GDP per capita (current dollars),Ontario,ON,province,2025-01-01,annual,77609.9171725208,dollars per person,derived,74591.19306108664,3018.7241114341596,4.047024839731361
-gdp_per_capita,GDP per capita (current dollars),Prince Edward Island,PE,province,2025-01-01,annual,63157.3730409595,dollars per person,derived,60904.90806120681,2252.4649797526945,3.698330810201811
-gdp_per_capita,GDP per capita (current dollars),Quebec,QC,province,2025-01-01,annual,71426.29859920792,dollars per person,derived,68468.11823058473,2958.180368623187,4.3205223760651945
-gdp_per_capita,GDP per capita (current dollars),Saskatchewan,SK,province,2025-01-01,annual,91259.57818475878,dollars per person,derived,88486.47120613944,2773.10697861934,3.133933290388624
-gdp_per_capita,GDP per capita (current dollars),Northwest Territories,NT,territory,2025-01-01,annual,110077.99091916317,dollars per person,derived,114127.31368997658,-4049.3227708134073,-3.5480750750107592
-gdp_per_capita,GDP per capita (current dollars),Nunavut,NU,territory,2025-01-01,annual,171036.3826351287,dollars per person,derived,137269.5685744619,33766.8140606668,24.598907399020487
-gdp_per_capita,GDP per capita (current dollars),Yukon,YT,territory,2025-01-01,annual,94933.87589013224,dollars per person,derived,93282.721305287,1651.154584845237,1.770054048317804
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Canada,CA,country,2025-01-01,annual,60187.67774707874,chained 2017 dollars per person,derived,59690.43301037911,497.2447366996348,0.8330392520576435
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Alberta,AB,province,2025-01-01,annual,75958.41366261522,chained 2017 dollars per person,derived,75383.81348057192,574.6001820433012,0.7622328395357592
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),British Columbia,BC,province,2025-01-01,annual,61356.29992508607,chained 2017 dollars per person,derived,60387.98735864843,968.3125664376348,1.6034854095844597
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Manitoba,MB,province,2025-01-01,annual,52632.20693339838,chained 2017 dollars per person,derived,52403.53693967484,228.66999372353894,0.4363636637480628
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),New Brunswick,NB,province,2025-01-01,annual,46582.24259212471,chained 2017 dollars per person,derived,46408.062404767625,174.18018735708756,0.3753231191552464
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,61270.22439031483,chained 2017 dollars per person,derived,59277.53724223967,1992.687148075158,3.361622700234612
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Nova Scotia,NS,province,2025-01-01,annual,48272.53078782312,chained 2017 dollars per person,derived,47507.659838379725,764.8709494433933,1.6099950030068255
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Ontario,ON,province,2025-01-01,annual,60343.796843317316,chained 2017 dollars per person,derived,59716.44633388518,627.3505094321372,1.050548965898801
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Prince Edward Island,PE,province,2025-01-01,annual,48388.162604491336,chained 2017 dollars per person,derived,47464.904483169244,923.258121322091,1.9451384794200388
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Quebec,QC,province,2025-01-01,annual,54152.44819866751,chained 2017 dollars per person,derived,54016.93906869412,135.50912997339037,0.2508641406005374
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Saskatchewan,SK,province,2025-01-01,annual,70916.67068102147,chained 2017 dollars per person,derived,69935.17486403747,981.4958169839956,1.4034365666378168
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Northwest Territories,NT,territory,2025-01-01,annual,89722.14377267494,chained 2017 dollars per person,derived,92834.73958563413,-3112.595812959189,-3.3528351852465943
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Nunavut,NU,territory,2025-01-01,annual,101073.43022703525,chained 2017 dollars per person,derived,102089.56664414631,-1016.1364171110617,-0.9953381628634128
-gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Yukon,YT,territory,2025-01-01,annual,69237.02950152595,chained 2017 dollars per person,derived,70842.85804165006,-1605.8285401241155,-2.266747255143231
-gdp_real,Real GDP (chained 2017 dollars),Canada,CA,country,2025-01-01,annual,2504348000000.0,chained 2017 dollars,36100222,2457013000000.0,47335000000.0,1.926526233275938
-gdp_real,Real GDP (chained 2017 dollars),Alberta,AB,province,2025-01-01,annual,381663000000.0,chained 2017 dollars,36100222,369516000000.0,12147000000.0,3.287273081544506
-gdp_real,Real GDP (chained 2017 dollars),British Columbia,BC,province,2025-01-01,annual,349887000000.0,chained 2017 dollars,36100222,341748000000.0,8139000000.0,2.381579409389367
-gdp_real,Real GDP (chained 2017 dollars),Manitoba,MB,province,2025-01-01,annual,79400000000.0,chained 2017 dollars,36100222,77974000000.0,1426000000.0,1.8288147331161575
-gdp_real,Real GDP (chained 2017 dollars),New Brunswick,NB,province,2025-01-01,annual,40746000000.0,chained 2017 dollars,36100222,39777000000.0,969000000.0,2.436081152424774
-gdp_real,Real GDP (chained 2017 dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,33711000000.0,chained 2017 dollars,36100222,32311000000.0,1400000000.0,4.332889727956424
-gdp_real,Real GDP (chained 2017 dollars),Nova Scotia,NS,province,2025-01-01,annual,52866000000.0,chained 2017 dollars,36100222,51323000000.0,1543000000.0,3.006449350193874
-gdp_real,Real GDP (chained 2017 dollars),Ontario,ON,province,2025-01-01,annual,978593000000.0,chained 2017 dollars,36100222,960859000000.0,17734000000.0,1.8456402031931773
-gdp_real,Real GDP (chained 2017 dollars),Prince Edward Island,PE,province,2025-01-01,annual,8787000000.0,chained 2017 dollars,36100222,8490000000.0,297000000.0,3.498233215547697
-gdp_real,Real GDP (chained 2017 dollars),Quebec,QC,province,2025-01-01,annual,490135000000.0,chained 2017 dollars,36100222,485197000000.0,4938000000.0,1.017730942277062
-gdp_real,Real GDP (chained 2017 dollars),Saskatchewan,SK,province,2025-01-01,annual,89801000000.0,chained 2017 dollars,36100222,87083000000.0,2718000000.0,3.121160272383827
-gdp_real,Real GDP (chained 2017 dollars),Northwest Territories,NT,territory,2025-01-01,annual,4130000000.0,chained 2017 dollars,36100222,4203000000.0,-73000000.0,-1.7368546276469221
-gdp_real,Real GDP (chained 2017 dollars),Nunavut,NU,territory,2025-01-01,annual,4256000000.0,chained 2017 dollars,36100222,4231000000.0,25000000.0,0.5908768612621129
-gdp_real,Real GDP (chained 2017 dollars),Yukon,YT,territory,2025-01-01,annual,3403000000.0,chained 2017 dollars,36100222,3378000000.0,25000000.0,0.7400828892835998
-gdp_real_monthly,"Real GDP, monthly (Canada)",Canada,CA,country,2026-08-01,monthly,2371635000000.0,"chained 2017 dollars, annualized",36100434,2336966000000.0,34669000000.0,1.4835046808554297
-population,Population,Canada,CA,country,2026-07-01,quarterly,41798407.0,persons,17100009,41608982.0,189425.0,0.45525026303214755
-population,Population,Alberta,AB,province,2026-07-01,quarterly,5101050.0,persons,17100009,5024631.0,76419.0,1.520887802507298
-population,Population,British Columbia,BC,province,2026-07-01,quarterly,5710598.0,persons,17100009,5702544.0,8054.0,0.14123521010973583
-population,Population,Manitoba,MB,province,2026-07-01,quarterly,1517379.0,persons,17100009,1508582.0,8797.0,0.5831303833666368
-population,Population,New Brunswick,NB,province,2026-07-01,quarterly,883522.0,persons,17100009,874711.0,8811.0,1.0073041267344207
-population,Population,Newfoundland and Labrador,NL,province,2026-07-01,quarterly,552462.0,persons,17100009,550202.0,2260.0,0.4107582306134727
-population,Population,Nova Scotia,NS,province,2026-07-01,quarterly,1103419.0,persons,17100009,1095157.0,8262.0,0.7544123810558689
-population,Population,Ontario,ON,province,2026-07-01,quarterly,16262121.0,persons,17100009,16216961.0,45160.0,0.2784738768256245
-population,Population,Prince Edward Island,PE,province,2026-07-01,quarterly,182989.0,persons,17100009,181594.0,1395.0,0.768197187131725
-population,Population,Quebec,QC,province,2026-07-01,quarterly,9067114.0,persons,17100009,9051022.0,16092.0,0.17779207696102528
-population,Population,Saskatchewan,SK,province,2026-07-01,quarterly,1278402.0,persons,17100009,1266289.0,12113.0,0.9565746839781397
-population,Population,Northwest Territories,NT,territory,2026-07-01,quarterly,45904.0,persons,17100009,46031.0,-127.0,-0.2759010232234793
-population,Population,Nunavut,NU,territory,2026-07-01,quarterly,43091.0,persons,17100009,42108.0,983.0,2.3344732592381456
-population,Population,Yukon,YT,territory,2026-07-01,quarterly,50356.0,persons,17100009,49150.0,1206.0,2.4537131230925713
-unemployment_rate,Unemployment rate,Canada,CA,country,2026-10-01,monthly,6.7,percent,14100287,6.9,-0.20000000000000018,
-unemployment_rate,Unemployment rate,Alberta,AB,province,2026-10-01,monthly,7.3,percent,14100287,7.6,-0.2999999999999998,
-unemployment_rate,Unemployment rate,British Columbia,BC,province,2026-10-01,monthly,6.3,percent,14100287,6.6,-0.2999999999999998,
-unemployment_rate,Unemployment rate,Manitoba,MB,province,2026-10-01,monthly,5.0,percent,14100287,5.9,-0.9000000000000004,
-unemployment_rate,Unemployment rate,New Brunswick,NB,province,2026-10-01,monthly,7.4,percent,14100287,7.7,-0.2999999999999998,
-unemployment_rate,Unemployment rate,Newfoundland and Labrador,NL,province,2026-10-01,monthly,8.7,percent,14100287,10.2,-1.5,
-unemployment_rate,Unemployment rate,Nova Scotia,NS,province,2026-10-01,monthly,6.2,percent,14100287,6.7,-0.5,
-unemployment_rate,Unemployment rate,Ontario,ON,province,2026-10-01,monthly,7.3,percent,14100287,7.6,-0.2999999999999998,
-unemployment_rate,Unemployment rate,Prince Edward Island,PE,province,2026-10-01,monthly,7.4,percent,14100287,8.2,-0.7999999999999989,
-unemployment_rate,Unemployment rate,Quebec,QC,province,2026-10-01,monthly,5.7,percent,14100287,5.3,0.40000000000000036,
-unemployment_rate,Unemployment rate,Saskatchewan,SK,province,2026-10-01,monthly,5.9,percent,14100287,5.5,0.40000000000000036,
+kpi,kpi_label,category,geo,geo_code,geo_level,ref_date,frequency,value,unit,source_pid,value_year_ago,change_year_ago,pct_change_year_ago
+cpi,Consumer Price Index (2002=100),,Canada,CA,country,2026-10-01,monthly,170.4,"index, 2002=100",18100004,165.3,5.099999999999994,3.085299455535395
+cpi,Consumer Price Index (2002=100),,Alberta,AB,province,2026-10-01,monthly,179.0,"index, 2002=100",18100004,173.2,5.800000000000011,3.34872979214782
+cpi,Consumer Price Index (2002=100),,British Columbia,BC,province,2026-10-01,monthly,163.4,"index, 2002=100",18100004,159.4,4.0,2.509410288582181
+cpi,Consumer Price Index (2002=100),,Manitoba,MB,province,2026-10-01,monthly,173.2,"index, 2002=100",18100004,166.2,7.0,4.211793020457288
+cpi,Consumer Price Index (2002=100),,New Brunswick,NB,province,2026-10-01,monthly,173.0,"index, 2002=100",18100004,165.0,8.0,4.8484848484848575
+cpi,Consumer Price Index (2002=100),,Newfoundland and Labrador,NL,province,2026-10-01,monthly,173.3,"index, 2002=100",18100004,165.2,8.100000000000023,4.903147699757882
+cpi,Consumer Price Index (2002=100),,Nova Scotia,NS,province,2026-10-01,monthly,178.8,"index, 2002=100",18100004,168.8,10.0,5.924170616113744
+cpi,Consumer Price Index (2002=100),,Ontario,ON,province,2026-10-01,monthly,170.6,"index, 2002=100",18100004,166.4,4.199999999999989,2.524038461538458
+cpi,Consumer Price Index (2002=100),,Prince Edward Island,PE,province,2026-10-01,monthly,176.6,"index, 2002=100",18100004,167.8,8.799999999999983,5.244338498212153
+cpi,Consumer Price Index (2002=100),,Quebec,QC,province,2026-10-01,monthly,168.4,"index, 2002=100",18100004,162.9,5.5,3.3763044812768594
+cpi,Consumer Price Index (2002=100),,Saskatchewan,SK,province,2026-10-01,monthly,173.0,"index, 2002=100",18100004,166.8,6.199999999999989,3.7170263788968816
+employment,Employment,Accommodation and food services,Canada,CA,country,2026-10-01,monthly,1187000.0,persons,14100355,1184100.0,2900.0,0.2449117473186435
+employment,Employment,Agriculture,Canada,CA,country,2026-10-01,monthly,221600.0,persons,14100355,230500.0,-8900.0,-3.8611713665943626
+employment,Employment,"Business, building and other support services",Canada,CA,country,2026-10-01,monthly,693400.0,persons,14100355,668500.0,24900.0,3.7247569184742035
+employment,Employment,Construction,Canada,CA,country,2026-10-01,monthly,1662400.0,persons,14100355,1615400.0,47000.0,2.9094961000371455
+employment,Employment,Educational services,Canada,CA,country,2026-10-01,monthly,1554800.0,persons,14100355,1603100.0,-48300.0,-3.012912482065999
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Canada,CA,country,2026-10-01,monthly,1475100.0,persons,14100355,1501600.0,-26500.0,-1.7647842301545036
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Canada,CA,country,2026-10-01,monthly,326900.0,persons,14100355,337000.0,-10100.0,-2.9970326409495596
+employment,Employment,Goods-producing sector,Canada,CA,country,2026-10-01,monthly,4202400.0,persons,14100355,4210600.0,-8200.0,-0.19474659193463584
+employment,Employment,Health care and social assistance,Canada,CA,country,2026-10-01,monthly,3006900.0,persons,14100355,2893700.0,113200.0,3.9119466427065763
+employment,Employment,"Information, culture and recreation",Canada,CA,country,2026-10-01,monthly,871200.0,persons,14100355,860100.0,11100.0,1.2905476107429426
+employment,Employment,Manufacturing,Canada,CA,country,2026-10-01,monthly,1838100.0,persons,14100355,1854700.0,-16600.0,-0.8950234539278568
+employment,Employment,Other services (except public administration),Canada,CA,country,2026-10-01,monthly,819200.0,persons,14100355,775300.0,43900.0,5.662324261576157
+employment,Employment,"Professional, scientific and technical services",Canada,CA,country,2026-10-01,monthly,2032600.0,persons,14100355,2008400.0,24200.0,1.2049392551284566
+employment,Employment,Public administration,Canada,CA,country,2026-10-01,monthly,1232500.0,persons,14100355,1254900.0,-22400.0,-1.7850027890668585
+employment,Employment,Retail trade,Canada,CA,country,2026-10-01,monthly,2229400.0,persons,14100355,2281300.0,-51900.0,-2.2750186297286645
+employment,Employment,Services-producing sector,Canada,CA,country,2026-10-01,monthly,16897700.0,persons,14100355,16873000.0,24700.0,0.14638772002608658
+employment,Employment,"Total employed, all industries",Canada,CA,country,2026-10-01,monthly,21100100.0,persons,14100355,21083600.0,16500.0,0.07825987971694648
+employment,Employment,Transportation and warehousing,Canada,CA,country,2026-10-01,monthly,1109100.0,persons,14100355,1094300.0,14800.0,1.35246276158274
+employment,Employment,Utilities,Canada,CA,country,2026-10-01,monthly,153500.0,persons,14100355,172900.0,-19400.0,-11.220358588779645
+employment,Employment,Wholesale and retail trade,Canada,CA,country,2026-10-01,monthly,2915900.0,persons,14100355,3029000.0,-113100.0,-3.733905579399144
+employment,Employment,Wholesale trade,Canada,CA,country,2026-10-01,monthly,686500.0,persons,14100355,747700.0,-61200.0,-8.185100976327409
+employment,Employment,Accommodation and food services,Alberta,AB,province,2026-10-01,monthly,142700.0,persons,14100355,155600.0,-12900.0,-8.290488431876607
+employment,Employment,Agriculture,Alberta,AB,province,2026-10-01,monthly,35800.0,persons,14100355,38300.0,-2500.0,-6.5274151436031325
+employment,Employment,"Business, building and other support services",Alberta,AB,province,2026-10-01,monthly,88600.0,persons,14100355,84600.0,4000.0,4.728132387706863
+employment,Employment,Construction,Alberta,AB,province,2026-10-01,monthly,278300.0,persons,14100355,254100.0,24200.0,9.523809523809534
+employment,Employment,Educational services,Alberta,AB,province,2026-10-01,monthly,172000.0,persons,14100355,176200.0,-4200.0,-2.383654937570945
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Alberta,AB,province,2026-10-01,monthly,150400.0,persons,14100355,144200.0,6200.0,4.299583911234395
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Alberta,AB,province,2026-10-01,monthly,134000.0,persons,14100355,143600.0,-9600.0,-6.685236768802227
+employment,Employment,Goods-producing sector,Alberta,AB,province,2026-10-01,monthly,619700.0,persons,14100355,613700.0,6000.0,0.9776763891152118
+employment,Employment,Health care and social assistance,Alberta,AB,province,2026-10-01,monthly,383600.0,persons,14100355,340700.0,42900.0,12.59172292339301
+employment,Employment,"Information, culture and recreation",Alberta,AB,province,2026-10-01,monthly,95400.0,persons,14100355,94200.0,1200.0,1.273885350318471
+employment,Employment,Manufacturing,Alberta,AB,province,2026-10-01,monthly,153800.0,persons,14100355,149600.0,4200.0,2.807486631016043
+employment,Employment,Other services (except public administration),Alberta,AB,province,2026-10-01,monthly,104900.0,persons,14100355,98100.0,6800.0,6.931702344546387
+employment,Employment,"Professional, scientific and technical services",Alberta,AB,province,2026-10-01,monthly,244800.0,persons,14100355,251800.0,-7000.0,-2.779984114376488
+employment,Employment,Public administration,Alberta,AB,province,2026-10-01,monthly,135800.0,persons,14100355,143100.0,-7300.0,-5.101327742837181
+employment,Employment,Retail trade,Alberta,AB,province,2026-10-01,monthly,285100.0,persons,14100355,261300.0,23800.0,9.108304630692698
+employment,Employment,Services-producing sector,Alberta,AB,province,2026-10-01,monthly,2040200.0,persons,14100355,2004900.0,35300.0,1.760686318519622
+employment,Employment,"Total employed, all industries",Alberta,AB,province,2026-10-01,monthly,2659900.0,persons,14100355,2618600.0,41300.0,1.577178645077515
+employment,Employment,Transportation and warehousing,Alberta,AB,province,2026-10-01,monthly,142500.0,persons,14100355,151300.0,-8800.0,-5.816259087904829
+employment,Employment,Utilities,Alberta,AB,province,2026-10-01,monthly,17900.0,persons,14100355,28100.0,-10200.0,-36.29893238434164
+employment,Employment,Wholesale and retail trade,Alberta,AB,province,2026-10-01,monthly,379600.0,persons,14100355,365100.0,14500.0,3.971514653519592
+employment,Employment,Wholesale trade,Alberta,AB,province,2026-10-01,monthly,94500.0,persons,14100355,103800.0,-9300.0,-8.959537572254339
+employment,Employment,Accommodation and food services,British Columbia,BC,province,2026-10-01,monthly,188800.0,persons,14100355,192700.0,-3900.0,-2.0238713025428123
+employment,Employment,Agriculture,British Columbia,BC,province,2026-10-01,monthly,22800.0,persons,14100355,20000.0,2800.0,13.99999999999999
+employment,Employment,"Business, building and other support services",British Columbia,BC,province,2026-10-01,monthly,93500.0,persons,14100355,91900.0,1600.0,1.7410228509249226
+employment,Employment,Construction,British Columbia,BC,province,2026-10-01,monthly,264400.0,persons,14100355,263600.0,800.0,0.3034901365705611
+employment,Employment,Educational services,British Columbia,BC,province,2026-10-01,monthly,226900.0,persons,14100355,229300.0,-2400.0,-1.04666375926733
+employment,Employment,"Finance, insurance, real estate, rental and leasing",British Columbia,BC,province,2026-10-01,monthly,178100.0,persons,14100355,193900.0,-15800.0,-8.148530170190815
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",British Columbia,BC,province,2026-10-01,monthly,37000.0,persons,14100355,38500.0,-1500.0,-3.8961038961038974
+employment,Employment,Goods-producing sector,British Columbia,BC,province,2026-10-01,monthly,517500.0,persons,14100355,524900.0,-7400.0,-1.4097923413983637
+employment,Employment,Health care and social assistance,British Columbia,BC,province,2026-10-01,monthly,439800.0,persons,14100355,408400.0,31400.0,7.688540646425079
+employment,Employment,"Information, culture and recreation",British Columbia,BC,province,2026-10-01,monthly,154100.0,persons,14100355,131000.0,23100.0,17.63358778625954
+employment,Employment,Manufacturing,British Columbia,BC,province,2026-10-01,monthly,180900.0,persons,14100355,188700.0,-7800.0,-4.133545310015895
+employment,Employment,Other services (except public administration),British Columbia,BC,province,2026-10-01,monthly,116600.0,persons,14100355,111700.0,4900.0,4.3867502238137845
+employment,Employment,"Professional, scientific and technical services",British Columbia,BC,province,2026-10-01,monthly,302000.0,persons,14100355,309300.0,-7300.0,-2.3601681215648207
+employment,Employment,Public administration,British Columbia,BC,province,2026-10-01,monthly,154200.0,persons,14100355,158100.0,-3900.0,-2.4667931688804545
+employment,Employment,Retail trade,British Columbia,BC,province,2026-10-01,monthly,329500.0,persons,14100355,345500.0,-16000.0,-4.630969609261937
+employment,Employment,Services-producing sector,British Columbia,BC,province,2026-10-01,monthly,2423800.0,persons,14100355,2415600.0,8200.0,0.33946017552575203
+employment,Employment,"Total employed, all industries",British Columbia,BC,province,2026-10-01,monthly,2941300.0,persons,14100355,2940500.0,800.0,0.02720625743921623
+employment,Employment,Transportation and warehousing,British Columbia,BC,province,2026-10-01,monthly,156800.0,persons,14100355,154300.0,2500.0,1.620220349967605
+employment,Employment,Utilities,British Columbia,BC,province,2026-10-01,monthly,12400.0,persons,14100355,14100.0,-1700.0,-12.056737588652478
+employment,Employment,Wholesale and retail trade,British Columbia,BC,province,2026-10-01,monthly,413200.0,persons,14100355,435100.0,-21900.0,-5.033325672259248
+employment,Employment,Wholesale trade,British Columbia,BC,province,2026-10-01,monthly,83700.0,persons,14100355,89600.0,-5900.0,-6.584821428571431
+employment,Employment,Accommodation and food services,Manitoba,MB,province,2026-10-01,monthly,41900.0,persons,14100355,42000.0,-100.0,-0.23809523809523725
+employment,Employment,Agriculture,Manitoba,MB,province,2026-10-01,monthly,16800.0,persons,14100355,14800.0,2000.0,13.513513513513509
+employment,Employment,"Business, building and other support services",Manitoba,MB,province,2026-10-01,monthly,22300.0,persons,14100355,17000.0,5300.0,31.176470588235293
+employment,Employment,Construction,Manitoba,MB,province,2026-10-01,monthly,64400.00000000001,persons,14100355,61000.0,3400.0000000000073,5.573770491803298
+employment,Employment,Educational services,Manitoba,MB,province,2026-10-01,monthly,60700.0,persons,14100355,62000.0,-1300.0,-2.0967741935483897
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Manitoba,MB,province,2026-10-01,monthly,43100.0,persons,14100355,48600.0,-5500.0,-11.316872427983537
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Manitoba,MB,province,2026-10-01,monthly,5500.0,persons,14100355,5900.0,-400.0,-6.779661016949157
+employment,Employment,Goods-producing sector,Manitoba,MB,province,2026-10-01,monthly,166200.0,persons,14100355,157800.0,8400.0,5.323193916349811
+employment,Employment,Health care and social assistance,Manitoba,MB,province,2026-10-01,monthly,129199.99999999999,persons,14100355,128199.99999999999,1000.0,0.7800312012480548
+employment,Employment,"Information, culture and recreation",Manitoba,MB,province,2026-10-01,monthly,26100.0,persons,14100355,24100.0,2000.0,8.298755186721984
+employment,Employment,Manufacturing,Manitoba,MB,province,2026-10-01,monthly,71600.0,persons,14100355,68300.0,3300.0,4.831625183016097
+employment,Employment,Other services (except public administration),Manitoba,MB,province,2026-10-01,monthly,32900.0,persons,14100355,28300.0,4600.0,16.254416961130747
+employment,Employment,"Professional, scientific and technical services",Manitoba,MB,province,2026-10-01,monthly,40900.0,persons,14100355,39600.0,1300.0,3.2828282828282873
+employment,Employment,Public administration,Manitoba,MB,province,2026-10-01,monthly,41300.0,persons,14100355,42200.0,-900.0,-2.1327014218009532
+employment,Employment,Retail trade,Manitoba,MB,province,2026-10-01,monthly,80900.0,persons,14100355,74800.0,6100.0,8.155080213903743
+employment,Employment,Services-producing sector,Manitoba,MB,province,2026-10-01,monthly,586300.0,persons,14100355,578800.0,7500.0,1.295784381478926
+employment,Employment,"Total employed, all industries",Manitoba,MB,province,2026-10-01,monthly,752500.0,persons,14100355,736600.0,15900.0,2.1585663860982818
+employment,Employment,Transportation and warehousing,Manitoba,MB,province,2026-10-01,monthly,44400.0,persons,14100355,46100.0,-1700.0,-3.6876355748373113
+employment,Employment,Utilities,Manitoba,MB,province,2026-10-01,monthly,7800.0,persons,14100355,7900.0,-100.0,-1.2658227848101222
+employment,Employment,Wholesale and retail trade,Manitoba,MB,province,2026-10-01,monthly,103500.0,persons,14100355,100700.0,2800.0,2.7805362462760774
+employment,Employment,Wholesale trade,Manitoba,MB,province,2026-10-01,monthly,22700.0,persons,14100355,25900.0,-3200.0,-12.355212355212352
+employment,Employment,Accommodation and food services,New Brunswick,NB,province,2026-10-01,monthly,22200.0,persons,14100355,23700.0,-1500.0,-6.329113924050633
+employment,Employment,Agriculture,New Brunswick,NB,province,2026-10-01,monthly,4300.0,persons,14100355,5700.0,-1400.0,-24.561403508771928
+employment,Employment,"Business, building and other support services",New Brunswick,NB,province,2026-10-01,monthly,13400.0,persons,14100355,12400.0,1000.0,8.064516129032251
+employment,Employment,Construction,New Brunswick,NB,province,2026-10-01,monthly,32600.0,persons,14100355,31200.0,1400.0,4.487179487179493
+employment,Employment,Educational services,New Brunswick,NB,province,2026-10-01,monthly,34900.0,persons,14100355,33600.0,1300.0,3.8690476190476275
+employment,Employment,"Finance, insurance, real estate, rental and leasing",New Brunswick,NB,province,2026-10-01,monthly,20200.0,persons,14100355,19800.0,400.0,2.020202020202011
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",New Brunswick,NB,province,2026-10-01,monthly,7600.0,persons,14100355,7500.0,100.0,1.333333333333342
+employment,Employment,Goods-producing sector,New Brunswick,NB,province,2026-10-01,monthly,82300.0,persons,14100355,82600.0,-300.0,-0.3631961259079941
+employment,Employment,Health care and social assistance,New Brunswick,NB,province,2026-10-01,monthly,71100.0,persons,14100355,69500.0,1600.0,2.302158273381294
+employment,Employment,"Information, culture and recreation",New Brunswick,NB,province,2026-10-01,monthly,12800.0,persons,14100355,12000.0,800.0,6.666666666666665
+employment,Employment,Manufacturing,New Brunswick,NB,province,2026-10-01,monthly,33400.0,persons,14100355,34100.0,-700.0,-2.052785923753664
+employment,Employment,Other services (except public administration),New Brunswick,NB,province,2026-10-01,monthly,14300.0,persons,14100355,14400.0,-100.0,-0.694444444444442
+employment,Employment,"Professional, scientific and technical services",New Brunswick,NB,province,2026-10-01,monthly,21900.0,persons,14100355,21400.0,500.0,2.336448598130847
+employment,Employment,Public administration,New Brunswick,NB,province,2026-10-01,monthly,34600.0,persons,14100355,37900.0,-3300.0,-8.70712401055409
+employment,Employment,Retail trade,New Brunswick,NB,province,2026-10-01,monthly,49800.0,persons,14100355,45500.0,4300.0,9.450549450549461
+employment,Employment,Services-producing sector,New Brunswick,NB,province,2026-10-01,monthly,326800.0,persons,14100355,322000.0,4800.0,1.4906832298136719
+employment,Employment,"Total employed, all industries",New Brunswick,NB,province,2026-10-01,monthly,409100.0,persons,14100355,404500.0,4600.0,1.1372064276885085
+employment,Employment,Transportation and warehousing,New Brunswick,NB,province,2026-10-01,monthly,18800.0,persons,14100355,18400.0,400.0,2.1739130434782705
+employment,Employment,Utilities,New Brunswick,NB,province,2026-10-01,monthly,4300.0,persons,14100355,4000.0,300.0,7.499999999999996
+employment,Employment,Wholesale and retail trade,New Brunswick,NB,province,2026-10-01,monthly,62600.0,persons,14100355,58900.0,3700.0,6.281833616298815
+employment,Employment,Wholesale trade,New Brunswick,NB,province,2026-10-01,monthly,12800.0,persons,14100355,13400.0,-600.0,-4.477611940298509
+employment,Employment,Accommodation and food services,Newfoundland and Labrador,NL,province,2026-10-01,monthly,14300.0,persons,14100355,13900.0,400.0,2.877697841726623
+employment,Employment,Agriculture,Newfoundland and Labrador,NL,province,2026-10-01,monthly,1100.0,persons,14100355,800.0,300.0,37.5
+employment,Employment,"Business, building and other support services",Newfoundland and Labrador,NL,province,2026-10-01,monthly,6100.0,persons,14100355,7900.0,-1800.0,-22.78481012658228
+employment,Employment,Construction,Newfoundland and Labrador,NL,province,2026-10-01,monthly,19200.0,persons,14100355,18400.0,800.0,4.347826086956519
+employment,Employment,Educational services,Newfoundland and Labrador,NL,province,2026-10-01,monthly,18400.0,persons,14100355,19000.0,-600.0,-3.157894736842104
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Newfoundland and Labrador,NL,province,2026-10-01,monthly,8100.0,persons,14100355,9000.0,-900.0,-9.999999999999998
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Newfoundland and Labrador,NL,province,2026-10-01,monthly,16100.000000000002,persons,14100355,15200.0,900.0000000000018,5.92105263157896
+employment,Employment,Goods-producing sector,Newfoundland and Labrador,NL,province,2026-10-01,monthly,48200.0,persons,14100355,45600.0,2600.0,5.701754385964919
+employment,Employment,Health care and social assistance,Newfoundland and Labrador,NL,province,2026-10-01,monthly,50100.0,persons,14100355,47500.0,2600.0,5.4736842105263195
+employment,Employment,"Information, culture and recreation",Newfoundland and Labrador,NL,province,2026-10-01,monthly,6400.0,persons,14100355,7800.0,-1400.0,-17.948717948717952
+employment,Employment,Manufacturing,Newfoundland and Labrador,NL,province,2026-10-01,monthly,9300.0,persons,14100355,9100.0,200.0,2.19780219780219
+employment,Employment,Other services (except public administration),Newfoundland and Labrador,NL,province,2026-10-01,monthly,10500.0,persons,14100355,9800.0,700.0,7.14285714285714
+employment,Employment,"Professional, scientific and technical services",Newfoundland and Labrador,NL,province,2026-10-01,monthly,12800.0,persons,14100355,11800.0,1000.0,8.47457627118644
+employment,Employment,Public administration,Newfoundland and Labrador,NL,province,2026-10-01,monthly,23500.0,persons,14100355,22900.0,600.0,2.6200873362445476
+employment,Employment,Retail trade,Newfoundland and Labrador,NL,province,2026-10-01,monthly,32900.0,persons,14100355,31400.0,1500.0,4.777070063694278
+employment,Employment,Services-producing sector,Newfoundland and Labrador,NL,province,2026-10-01,monthly,201400.0,persons,14100355,199600.0,1800.0,0.9018036072144353
+employment,Employment,"Total employed, all industries",Newfoundland and Labrador,NL,province,2026-10-01,monthly,249700.0,persons,14100355,245200.0,4500.0,1.8352365415986949
+employment,Employment,Transportation and warehousing,Newfoundland and Labrador,NL,province,2026-10-01,monthly,13300.0,persons,14100355,12700.0,600.0,4.724409448818889
+employment,Employment,Utilities,Newfoundland and Labrador,NL,province,2026-10-01,monthly,2400.0,persons,14100355,2000.0,400.0,19.999999999999996
+employment,Employment,Wholesale and retail trade,Newfoundland and Labrador,NL,province,2026-10-01,monthly,38000.0,persons,14100355,37400.0,600.0,1.6042780748663166
+employment,Employment,Wholesale trade,Newfoundland and Labrador,NL,province,2026-10-01,monthly,5100.0,persons,14100355,6000.0,-900.0,-15.000000000000002
+employment,Employment,Accommodation and food services,Nova Scotia,NS,province,2026-10-01,monthly,32299.999999999996,persons,14100355,30800.0,1499.9999999999964,4.870129870129869
+employment,Employment,Agriculture,Nova Scotia,NS,province,2026-10-01,monthly,3600.0,persons,14100355,3400.0,200.0,5.882352941176472
+employment,Employment,"Business, building and other support services",Nova Scotia,NS,province,2026-10-01,monthly,18100.0,persons,14100355,19300.0,-1200.0,-6.217616580310881
+employment,Employment,Construction,Nova Scotia,NS,province,2026-10-01,monthly,43800.0,persons,14100355,42100.0,1700.0,4.0380047505938155
+employment,Employment,Educational services,Nova Scotia,NS,province,2026-10-01,monthly,43300.0,persons,14100355,40300.0,3000.0,7.444168734491319
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Nova Scotia,NS,province,2026-10-01,monthly,31300.0,persons,14100355,30100.0,1200.0,3.9867109634551534
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Nova Scotia,NS,province,2026-10-01,monthly,9800.0,persons,14100355,9600.0,200.0,2.083333333333326
+employment,Employment,Goods-producing sector,Nova Scotia,NS,province,2026-10-01,monthly,97300.0,persons,14100355,95500.0,1800.0,1.8848167539267102
+employment,Employment,Health care and social assistance,Nova Scotia,NS,province,2026-10-01,monthly,91000.0,persons,14100355,87500.0,3500.0,4.0000000000000036
+employment,Employment,"Information, culture and recreation",Nova Scotia,NS,province,2026-10-01,monthly,17500.0,persons,14100355,18000.0,-500.0,-2.777777777777779
+employment,Employment,Manufacturing,Nova Scotia,NS,province,2026-10-01,monthly,36300.0,persons,14100355,35500.0,800.0,2.2535211267605604
+employment,Employment,Other services (except public administration),Nova Scotia,NS,province,2026-10-01,monthly,23200.0,persons,14100355,21400.0,1800.0,8.411214953271017
+employment,Employment,"Professional, scientific and technical services",Nova Scotia,NS,province,2026-10-01,monthly,43100.0,persons,14100355,38400.0,4700.0,12.239583333333325
+employment,Employment,Public administration,Nova Scotia,NS,province,2026-10-01,monthly,37600.0,persons,14100355,38100.0,-500.0,-1.3123359580052507
+employment,Employment,Retail trade,Nova Scotia,NS,province,2026-10-01,monthly,67300.0,persons,14100355,66200.0,1100.0,1.6616314199395799
+employment,Employment,Services-producing sector,Nova Scotia,NS,province,2026-10-01,monthly,445700.0,persons,14100355,426000.0,19700.0,4.624413145539896
+employment,Employment,"Total employed, all industries",Nova Scotia,NS,province,2026-10-01,monthly,543000.0,persons,14100355,521400.0,21600.0,4.142692750287691
+employment,Employment,Transportation and warehousing,Nova Scotia,NS,province,2026-10-01,monthly,27000.0,persons,14100355,24000.0,3000.0,12.5
+employment,Employment,Utilities,Nova Scotia,NS,province,2026-10-01,monthly,3800.0,persons,14100355,4800.0,-1000.0,-20.833333333333336
+employment,Employment,Wholesale and retail trade,Nova Scotia,NS,province,2026-10-01,monthly,81400.0,persons,14100355,78000.0,3400.0,4.358974358974366
+employment,Employment,Wholesale trade,Nova Scotia,NS,province,2026-10-01,monthly,14100.0,persons,14100355,11800.0,2300.0,19.491525423728806
+employment,Employment,Accommodation and food services,Ontario,ON,province,2026-10-01,monthly,414500.0,persons,14100355,452400.0,-37900.0,-8.377541998231653
+employment,Employment,Agriculture,Ontario,ON,province,2026-10-01,monthly,62900.0,persons,14100355,64000.0,-1100.0,-1.7187500000000022
+employment,Employment,"Business, building and other support services",Ontario,ON,province,2026-10-01,monthly,283500.0,persons,14100355,268000.0,15500.0,5.7835820895522305
+employment,Employment,Construction,Ontario,ON,province,2026-10-01,monthly,586800.0,persons,14100355,571000.0,15800.0,2.7670753064798603
+employment,Employment,Educational services,Ontario,ON,province,2026-10-01,monthly,581000.0,persons,14100355,590300.0,-9300.0,-1.5754700999491833
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Ontario,ON,province,2026-10-01,monthly,732700.0,persons,14100355,715300.0,17400.0,2.4325457849853294
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Ontario,ON,province,2026-10-01,monthly,47500.0,persons,14100355,44200.0,3300.0,7.466063348416285
+employment,Employment,Goods-producing sector,Ontario,ON,province,2026-10-01,monthly,1592800.0,persons,14100355,1576100.0,16700.0,1.0595774379798195
+employment,Employment,Health care and social assistance,Ontario,ON,province,2026-10-01,monthly,1074600.0,persons,14100355,1013400.0,61200.0,6.039076376554164
+employment,Employment,"Information, culture and recreation",Ontario,ON,province,2026-10-01,monthly,364600.0,persons,14100355,364100.0,500.0,0.13732491073881192
+employment,Employment,Manufacturing,Ontario,ON,province,2026-10-01,monthly,832900.0,persons,14100355,827900.0,5000.0,0.6039376736320712
+employment,Employment,Other services (except public administration),Ontario,ON,province,2026-10-01,monthly,299600.0,persons,14100355,288300.0,11300.0,3.919528269164063
+employment,Employment,"Professional, scientific and technical services",Ontario,ON,province,2026-10-01,monthly,922400.0,persons,14100355,918200.0,4200.0,0.4574166848181127
+employment,Employment,Public administration,Ontario,ON,province,2026-10-01,monthly,464700.0,persons,14100355,465700.0,-1000.0,-0.21473051320592962
+employment,Employment,Retail trade,Ontario,ON,province,2026-10-01,monthly,804800.0,persons,14100355,856500.0,-51700.0,-6.036193812025681
+employment,Employment,Services-producing sector,Ontario,ON,province,2026-10-01,monthly,6685100.0,persons,14100355,6676400.0,8700.0,0.13030974776826465
+employment,Employment,"Total employed, all industries",Ontario,ON,province,2026-10-01,monthly,8277900.0,persons,14100355,8252500.0,25400.0,0.3077855195395385
+employment,Employment,Transportation and warehousing,Ontario,ON,province,2026-10-01,monthly,460600.0,persons,14100355,435000.0,25600.0,5.885057471264377
+employment,Employment,Utilities,Ontario,ON,province,2026-10-01,monthly,62700.0,persons,14100355,69100.0,-6400.0,-9.261939218523874
+employment,Employment,Wholesale and retail trade,Ontario,ON,province,2026-10-01,monthly,1086900.0,persons,14100355,1165800.0,-78900.0,-6.767884714359241
+employment,Employment,Wholesale trade,Ontario,ON,province,2026-10-01,monthly,282100.0,persons,14100355,309300.0,-27200.0,-8.794051083090848
+employment,Employment,Accommodation and food services,Prince Edward Island,PE,province,2026-10-01,monthly,7100.0,persons,14100355,6700.0,400.0,5.970149253731338
+employment,Employment,Agriculture,Prince Edward Island,PE,province,2026-10-01,monthly,2800.0,persons,14100355,3000.0,-200.0,-6.666666666666665
+employment,Employment,"Business, building and other support services",Prince Edward Island,PE,province,2026-10-01,monthly,2200.0,persons,14100355,2500.0,-300.0,-12.0
+employment,Employment,Construction,Prince Edward Island,PE,province,2026-10-01,monthly,9100.0,persons,14100355,9400.0,-300.0,-3.1914893617021267
+employment,Employment,Educational services,Prince Edward Island,PE,province,2026-10-01,monthly,7400.0,persons,14100355,6300.0,1100.0,17.460317460317466
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Prince Edward Island,PE,province,2026-10-01,monthly,4400.0,persons,14100355,4200.0,200.0,4.761904761904767
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Prince Edward Island,PE,province,2026-10-01,monthly,1700.0,persons,14100355,2100.0,-400.0,-19.047619047619047
+employment,Employment,Goods-producing sector,Prince Edward Island,PE,province,2026-10-01,monthly,21200.0,persons,14100355,23000.0,-1800.0,-7.826086956521738
+employment,Employment,Health care and social assistance,Prince Edward Island,PE,province,2026-10-01,monthly,16100.000000000002,persons,14100355,16100.000000000002,0.0,0.0
+employment,Employment,"Information, culture and recreation",Prince Edward Island,PE,province,2026-10-01,monthly,2900.0,persons,14100355,2300.0,600.0,26.086956521739136
+employment,Employment,Manufacturing,Prince Edward Island,PE,province,2026-10-01,monthly,7100.0,persons,14100355,8300.0,-1200.0,-14.457831325301207
+employment,Employment,Other services (except public administration),Prince Edward Island,PE,province,2026-10-01,monthly,2800.0,persons,14100355,3100.0,-300.0,-9.677419354838712
+employment,Employment,"Professional, scientific and technical services",Prince Edward Island,PE,province,2026-10-01,monthly,5000.0,persons,14100355,5700.0,-700.0,-12.28070175438597
+employment,Employment,Public administration,Prince Edward Island,PE,province,2026-10-01,monthly,11000.0,persons,14100355,10400.0,600.0,5.769230769230771
+employment,Employment,Retail trade,Prince Edward Island,PE,province,2026-10-01,monthly,11500.0,persons,14100355,9600.0,1900.0,19.791666666666675
+employment,Employment,Services-producing sector,Prince Edward Island,PE,province,2026-10-01,monthly,74100.0,persons,14100355,70400.0,3700.0,5.255681818181812
+employment,Employment,"Total employed, all industries",Prince Edward Island,PE,province,2026-10-01,monthly,95300.0,persons,14100355,93500.0,1800.0,1.9251336898395754
+employment,Employment,Transportation and warehousing,Prince Edward Island,PE,province,2026-10-01,monthly,2100.0,persons,14100355,2200.0,-100.0,-4.545454545454541
+employment,Employment,Utilities,Prince Edward Island,PE,province,2026-10-01,monthly,500.0,persons,14100355,200.0,300.0,150.0
+employment,Employment,Wholesale and retail trade,Prince Edward Island,PE,province,2026-10-01,monthly,13200.0,persons,14100355,11100.0,2100.0,18.918918918918926
+employment,Employment,Wholesale trade,Prince Edward Island,PE,province,2026-10-01,monthly,1600.0,persons,14100355,1500.0,100.0,6.666666666666665
+employment,Employment,Accommodation and food services,Quebec,QC,province,2026-10-01,monthly,286000.0,persons,14100355,232900.0,53100.0,22.799484757406606
+employment,Employment,Agriculture,Quebec,QC,province,2026-10-01,monthly,41300.0,persons,14100355,51700.0,-10400.0,-20.116054158607355
+employment,Employment,"Business, building and other support services",Quebec,QC,province,2026-10-01,monthly,150700.0,persons,14100355,151800.0,-1100.0,-0.7246376811594235
+employment,Employment,Construction,Quebec,QC,province,2026-10-01,monthly,310500.0,persons,14100355,316500.0,-6000.0,-1.8957345971563955
+employment,Employment,Educational services,Quebec,QC,province,2026-10-01,monthly,361100.0,persons,14100355,393800.0,-32700.0,-8.303707465718634
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Quebec,QC,province,2026-10-01,monthly,275200.0,persons,14100355,306500.0,-31300.0,-10.212071778140297
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Quebec,QC,province,2026-10-01,monthly,44200.0,persons,14100355,47700.0,-3500.0,-7.337526205450729
+employment,Employment,Goods-producing sector,Quebec,QC,province,2026-10-01,monthly,912000.0,persons,14100355,957600.0,-45600.0,-4.761904761904767
+employment,Employment,Health care and social assistance,Quebec,QC,province,2026-10-01,monthly,642100.0,persons,14100355,678600.0,-36500.0,-5.3787208959622745
+employment,Employment,"Information, culture and recreation",Quebec,QC,province,2026-10-01,monthly,170100.0,persons,14100355,185000.0,-14900.0,-8.054054054054049
+employment,Employment,Manufacturing,Quebec,QC,province,2026-10-01,monthly,480700.0,persons,14100355,506400.0,-25700.0,-5.075039494470779
+employment,Employment,Other services (except public administration),Quebec,QC,province,2026-10-01,monthly,185300.0,persons,14100355,171800.0,13500.0,7.857974388824207
+employment,Employment,"Professional, scientific and technical services",Quebec,QC,province,2026-10-01,monthly,409700.0,persons,14100355,377900.0,31800.0,8.414924583223083
+employment,Employment,Public administration,Quebec,QC,province,2026-10-01,monthly,292300.0,persons,14100355,294800.0,-2500.0,-0.8480325644504738
+employment,Employment,Retail trade,Quebec,QC,province,2026-10-01,monthly,497300.0,persons,14100355,518600.0,-21300.0,-4.107211723871962
+employment,Employment,Services-producing sector,Quebec,QC,province,2026-10-01,monthly,3634800.0,persons,14100355,3694700.0,-59900.0,-1.6212412374482343
+employment,Employment,"Total employed, all industries",Quebec,QC,province,2026-10-01,monthly,4546800.0,persons,14100355,4652300.0,-105500.0,-2.2676955484384087
+employment,Employment,Transportation and warehousing,Quebec,QC,province,2026-10-01,monthly,217900.0,persons,14100355,224200.0,-6300.0,-2.8099910793934035
+employment,Employment,Utilities,Quebec,QC,province,2026-10-01,monthly,35100.0,persons,14100355,35300.0,-200.0,-0.5665722379603388
+employment,Employment,Wholesale and retail trade,Quebec,QC,province,2026-10-01,monthly,644500.0,persons,14100355,677500.0,-33000.0,-4.8708487084870855
+employment,Employment,Wholesale trade,Quebec,QC,province,2026-10-01,monthly,147300.0,persons,14100355,158900.0,-11600.0,-7.300188797986151
+employment,Employment,Accommodation and food services,Saskatchewan,SK,province,2026-10-01,monthly,37400.0,persons,14100355,33400.0,4000.0,11.976047904191622
+employment,Employment,Agriculture,Saskatchewan,SK,province,2026-10-01,monthly,30100.0,persons,14100355,28800.0,1300.0,4.513888888888884
+employment,Employment,"Business, building and other support services",Saskatchewan,SK,province,2026-10-01,monthly,14900.0,persons,14100355,13200.0,1700.0,12.87878787878789
+employment,Employment,Construction,Saskatchewan,SK,province,2026-10-01,monthly,53300.0,persons,14100355,48200.0,5100.0,10.580912863070546
+employment,Employment,Educational services,Saskatchewan,SK,province,2026-10-01,monthly,49300.0,persons,14100355,52300.0,-3000.0,-5.736137667304019
+employment,Employment,"Finance, insurance, real estate, rental and leasing",Saskatchewan,SK,province,2026-10-01,monthly,31600.0,persons,14100355,30200.0,1400.0,4.635761589403975
+employment,Employment,"Forestry, fishing, mining, quarrying, oil and gas",Saskatchewan,SK,province,2026-10-01,monthly,23300.0,persons,14100355,22600.0,700.0,3.0973451327433565
+employment,Employment,Goods-producing sector,Saskatchewan,SK,province,2026-10-01,monthly,145200.0,persons,14100355,133800.0,11400.0,8.520179372197312
+employment,Employment,Health care and social assistance,Saskatchewan,SK,province,2026-10-01,monthly,109100.0,persons,14100355,103700.0,5400.0,5.207328833172609
+employment,Employment,"Information, culture and recreation",Saskatchewan,SK,province,2026-10-01,monthly,21300.0,persons,14100355,21600.0,-300.0,-1.388888888888884
+employment,Employment,Manufacturing,Saskatchewan,SK,province,2026-10-01,monthly,32100.0,persons,14100355,26700.0,5400.0,20.2247191011236
+employment,Employment,Other services (except public administration),Saskatchewan,SK,province,2026-10-01,monthly,29300.0,persons,14100355,28500.0,800.0,2.807017543859658
+employment,Employment,"Professional, scientific and technical services",Saskatchewan,SK,province,2026-10-01,monthly,30000.0,persons,14100355,34500.0,-4500.0,-13.043478260869568
+employment,Employment,Public administration,Saskatchewan,SK,province,2026-10-01,monthly,37600.0,persons,14100355,41800.0,-4200.0,-10.047846889952151
+employment,Employment,Retail trade,Saskatchewan,SK,province,2026-10-01,monthly,70300.0,persons,14100355,71900.0,-1600.0,-2.2253129346314293
+employment,Employment,Services-producing sector,Saskatchewan,SK,province,2026-10-01,monthly,479400.0,persons,14100355,484700.0,-5300.0,-1.0934598720858224
+employment,Employment,"Total employed, all industries",Saskatchewan,SK,province,2026-10-01,monthly,624600.0,persons,14100355,618400.0,6200.0,1.0025873221215953
+employment,Employment,Transportation and warehousing,Saskatchewan,SK,province,2026-10-01,monthly,25800.0,persons,14100355,26100.0,-300.0,-1.1494252873563204
+employment,Employment,Utilities,Saskatchewan,SK,province,2026-10-01,monthly,6400.0,persons,14100355,7500.0,-1100.0,-14.66666666666666
+employment,Employment,Wholesale and retail trade,Saskatchewan,SK,province,2026-10-01,monthly,93100.0,persons,14100355,99400.0,-6300.0,-6.338028169014088
+employment,Employment,Wholesale trade,Saskatchewan,SK,province,2026-10-01,monthly,22700.0,persons,14100355,27500.0,-4800.0,-17.454545454545457
+gdp_nominal,GDP (current dollars),,Canada,CA,country,2025-01-01,annual,3247208000000.0,dollars,36100222,3109092000000.0,138116000000.0,4.442325926669266
+gdp_nominal,GDP (current dollars),,Alberta,AB,province,2025-01-01,annual,482370000000.0,dollars,36100222,474050000000.0,8320000000.0,1.7550891256196577
+gdp_nominal,GDP (current dollars),,British Columbia,BC,province,2025-01-01,annual,448072000000.0,dollars,36100222,429805000000.0,18267000000.0,4.25006689079932
+gdp_nominal,GDP (current dollars),,Manitoba,MB,province,2025-01-01,annual,100781000000.0,dollars,36100222,96501000000.0,4280000000.0,4.435187200132651
+gdp_nominal,GDP (current dollars),,New Brunswick,NB,province,2025-01-01,annual,52357000000.0,dollars,36100222,49066000000.0,3291000000.0,6.7072922186442785
+gdp_nominal,GDP (current dollars),,Newfoundland and Labrador,NL,province,2025-01-01,annual,43749000000.0,dollars,36100222,41735000000.0,2014000000.0,4.82568587516472
+gdp_nominal,GDP (current dollars),,Nova Scotia,NS,province,2025-01-01,annual,69929000000.0,dollars,36100222,65569000000.0,4360000000.0,6.649483749942808
+gdp_nominal,GDP (current dollars),,Ontario,ON,province,2025-01-01,annual,1258597000000.0,dollars,36100222,1200199000000.0,58398000000.0,4.865693105893265
+gdp_nominal,GDP (current dollars),,Prince Edward Island,PE,province,2025-01-01,annual,11469000000.0,dollars,36100222,10894000000.0,575000000.0,5.278134753075081
+gdp_nominal,GDP (current dollars),,Quebec,QC,province,2025-01-01,annual,646481000000.0,dollars,36100222,615002000000.0,31479000000.0,5.118519939772548
+gdp_nominal,GDP (current dollars),,Saskatchewan,SK,province,2025-01-01,annual,115561000000.0,dollars,36100222,110183000000.0,5378000000.0,4.880970748663582
+gdp_nominal,GDP (current dollars),,Northwest Territories,NT,territory,2025-01-01,annual,5067000000.0,dollars,36100222,5167000000.0,-100000000.0,-1.9353590090961825
+gdp_nominal,GDP (current dollars),,Nunavut,NU,territory,2025-01-01,annual,7202000000.0,dollars,36100222,5689000000.0,1513000000.0,26.59518368781859
+gdp_nominal,GDP (current dollars),,Yukon,YT,territory,2025-01-01,annual,4666000000.0,dollars,36100222,4448000000.0,218000000.0,4.901079136690645
+gdp_per_capita,GDP per capita (current dollars),,Canada,CA,country,2025-01-01,annual,78041.0345054825,dollars per person,derived,75531.97632617556,2509.058179306943,3.32184897224439
+gdp_per_capita,GDP per capita (current dollars),,Alberta,AB,province,2025-01-01,annual,96001.07948225451,dollars per person,derived,96709.47071429956,-708.3912320450472,-0.7324941671305263
+gdp_per_capita,GDP per capita (current dollars),,British Columbia,BC,province,2025-01-01,annual,78574.05396608952,dollars per person,derived,75947.94675223817,2626.107213851341,3.457772495704692
+gdp_per_capita,GDP per capita (current dollars),,Manitoba,MB,province,2025-01-01,annual,66805.11897927988,dollars per person,derived,64854.87108799807,1950.2478912818115,3.007095471110599
+gdp_per_capita,GDP per capita (current dollars),,New Brunswick,NB,province,2025-01-01,annual,59856.34112295375,dollars per person,derived,57245.59393499581,2610.747187957939,4.5606080896331
+gdp_per_capita,GDP per capita (current dollars),,Newfoundland and Labrador,NL,province,2025-01-01,annual,79514.43288101461,dollars per person,derived,76566.74249651427,2947.69038450034,3.849831256220071
+gdp_per_capita,GDP per capita (current dollars),,Nova Scotia,NS,province,2025-01-01,annual,63852.94528547049,dollars per person,derived,60694.615434458625,3158.329851011862,5.203640929931264
+gdp_per_capita,GDP per capita (current dollars),,Ontario,ON,province,2025-01-01,annual,77609.9171725208,dollars per person,derived,74591.19306108664,3018.7241114341596,4.047024839731361
+gdp_per_capita,GDP per capita (current dollars),,Prince Edward Island,PE,province,2025-01-01,annual,63157.3730409595,dollars per person,derived,60904.90806120681,2252.4649797526945,3.698330810201811
+gdp_per_capita,GDP per capita (current dollars),,Quebec,QC,province,2025-01-01,annual,71426.29859920792,dollars per person,derived,68468.11823058473,2958.180368623187,4.3205223760651945
+gdp_per_capita,GDP per capita (current dollars),,Saskatchewan,SK,province,2025-01-01,annual,91259.57818475878,dollars per person,derived,88486.47120613944,2773.10697861934,3.133933290388624
+gdp_per_capita,GDP per capita (current dollars),,Northwest Territories,NT,territory,2025-01-01,annual,110077.99091916317,dollars per person,derived,114127.31368997658,-4049.3227708134073,-3.5480750750107592
+gdp_per_capita,GDP per capita (current dollars),,Nunavut,NU,territory,2025-01-01,annual,171036.3826351287,dollars per person,derived,137269.5685744619,33766.8140606668,24.598907399020487
+gdp_per_capita,GDP per capita (current dollars),,Yukon,YT,territory,2025-01-01,annual,94933.87589013224,dollars per person,derived,93282.721305287,1651.154584845237,1.770054048317804
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Canada,CA,country,2025-01-01,annual,60187.67774707874,chained 2017 dollars per person,derived,59690.43301037911,497.2447366996348,0.8330392520576435
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Alberta,AB,province,2025-01-01,annual,75958.41366261522,chained 2017 dollars per person,derived,75383.81348057192,574.6001820433012,0.7622328395357592
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,British Columbia,BC,province,2025-01-01,annual,61356.29992508607,chained 2017 dollars per person,derived,60387.98735864843,968.3125664376348,1.6034854095844597
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Manitoba,MB,province,2025-01-01,annual,52632.20693339838,chained 2017 dollars per person,derived,52403.53693967484,228.66999372353894,0.4363636637480628
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,New Brunswick,NB,province,2025-01-01,annual,46582.24259212471,chained 2017 dollars per person,derived,46408.062404767625,174.18018735708756,0.3753231191552464
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Newfoundland and Labrador,NL,province,2025-01-01,annual,61270.22439031483,chained 2017 dollars per person,derived,59277.53724223967,1992.687148075158,3.361622700234612
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Nova Scotia,NS,province,2025-01-01,annual,48272.53078782312,chained 2017 dollars per person,derived,47507.659838379725,764.8709494433933,1.6099950030068255
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Ontario,ON,province,2025-01-01,annual,60343.796843317316,chained 2017 dollars per person,derived,59716.44633388518,627.3505094321372,1.050548965898801
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Prince Edward Island,PE,province,2025-01-01,annual,48388.162604491336,chained 2017 dollars per person,derived,47464.904483169244,923.258121322091,1.9451384794200388
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Quebec,QC,province,2025-01-01,annual,54152.44819866751,chained 2017 dollars per person,derived,54016.93906869412,135.50912997339037,0.2508641406005374
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Saskatchewan,SK,province,2025-01-01,annual,70916.67068102147,chained 2017 dollars per person,derived,69935.17486403747,981.4958169839956,1.4034365666378168
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Northwest Territories,NT,territory,2025-01-01,annual,89722.14377267494,chained 2017 dollars per person,derived,92834.73958563413,-3112.595812959189,-3.3528351852465943
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Nunavut,NU,territory,2025-01-01,annual,101073.43022703525,chained 2017 dollars per person,derived,102089.56664414631,-1016.1364171110617,-0.9953381628634128
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),,Yukon,YT,territory,2025-01-01,annual,69237.02950152595,chained 2017 dollars per person,derived,70842.85804165006,-1605.8285401241155,-2.266747255143231
+gdp_real,Real GDP (chained 2017 dollars),,Canada,CA,country,2025-01-01,annual,2504348000000.0,chained 2017 dollars,36100222,2457013000000.0,47335000000.0,1.926526233275938
+gdp_real,Real GDP (chained 2017 dollars),,Alberta,AB,province,2025-01-01,annual,381663000000.0,chained 2017 dollars,36100222,369516000000.0,12147000000.0,3.287273081544506
+gdp_real,Real GDP (chained 2017 dollars),,British Columbia,BC,province,2025-01-01,annual,349887000000.0,chained 2017 dollars,36100222,341748000000.0,8139000000.0,2.381579409389367
+gdp_real,Real GDP (chained 2017 dollars),,Manitoba,MB,province,2025-01-01,annual,79400000000.0,chained 2017 dollars,36100222,77974000000.0,1426000000.0,1.8288147331161575
+gdp_real,Real GDP (chained 2017 dollars),,New Brunswick,NB,province,2025-01-01,annual,40746000000.0,chained 2017 dollars,36100222,39777000000.0,969000000.0,2.436081152424774
+gdp_real,Real GDP (chained 2017 dollars),,Newfoundland and Labrador,NL,province,2025-01-01,annual,33711000000.0,chained 2017 dollars,36100222,32311000000.0,1400000000.0,4.332889727956424
+gdp_real,Real GDP (chained 2017 dollars),,Nova Scotia,NS,province,2025-01-01,annual,52866000000.0,chained 2017 dollars,36100222,51323000000.0,1543000000.0,3.006449350193874
+gdp_real,Real GDP (chained 2017 dollars),,Ontario,ON,province,2025-01-01,annual,978593000000.0,chained 2017 dollars,36100222,960859000000.0,17734000000.0,1.8456402031931773
+gdp_real,Real GDP (chained 2017 dollars),,Prince Edward Island,PE,province,2025-01-01,annual,8787000000.0,chained 2017 dollars,36100222,8490000000.0,297000000.0,3.498233215547697
+gdp_real,Real GDP (chained 2017 dollars),,Quebec,QC,province,2025-01-01,annual,490135000000.0,chained 2017 dollars,36100222,485197000000.0,4938000000.0,1.017730942277062
+gdp_real,Real GDP (chained 2017 dollars),,Saskatchewan,SK,province,2025-01-01,annual,89801000000.0,chained 2017 dollars,36100222,87083000000.0,2718000000.0,3.121160272383827
+gdp_real,Real GDP (chained 2017 dollars),,Northwest Territories,NT,territory,2025-01-01,annual,4130000000.0,chained 2017 dollars,36100222,4203000000.0,-73000000.0,-1.7368546276469221
+gdp_real,Real GDP (chained 2017 dollars),,Nunavut,NU,territory,2025-01-01,annual,4256000000.0,chained 2017 dollars,36100222,4231000000.0,25000000.0,0.5908768612621129
+gdp_real,Real GDP (chained 2017 dollars),,Yukon,YT,territory,2025-01-01,annual,3403000000.0,chained 2017 dollars,36100222,3378000000.0,25000000.0,0.7400828892835998
+gdp_real_monthly,"Real GDP, monthly (Canada)",,Canada,CA,country,2026-08-01,monthly,2371635000000.0,"chained 2017 dollars, annualized",36100434,2336966000000.0,34669000000.0,1.4835046808554297
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Canada,CA,country,2026-10-01,monthly,3.085299455535395,percent,derived,2.163164400494444,0.9221350550409513,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Alberta,AB,province,2026-10-01,monthly,3.34872979214782,percent,derived,1.8224573780129205,1.5262724141348993,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,British Columbia,BC,province,2026-10-01,monthly,2.509410288582181,percent,derived,2.0486555697823317,0.4607547187998495,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Manitoba,MB,province,2026-10-01,monthly,4.211793020457288,percent,derived,2.9739776951672736,1.2378153252900148,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,New Brunswick,NB,province,2026-10-01,monthly,4.8484848484848575,percent,derived,2.103960396039617,2.7445244524452406,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Newfoundland and Labrador,NL,province,2026-10-01,monthly,4.903147699757882,percent,derived,2.0382952439777613,2.8648524557801203,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Nova Scotia,NS,province,2026-10-01,monthly,5.924170616113744,percent,derived,2.5516403402187304,3.3725302758950138,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Ontario,ON,province,2026-10-01,monthly,2.524038461538458,percent,derived,1.7737003058104106,0.7503381557280475,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Prince Edward Island,PE,province,2026-10-01,monthly,5.244338498212153,percent,derived,1.3897280966767456,3.8546104015354077,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Quebec,QC,province,2026-10-01,monthly,3.3763044812768594,percent,derived,3.166561114629518,0.2097433666473414,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Saskatchewan,SK,province,2026-10-01,monthly,3.7170263788968816,percent,derived,2.268546903740054,1.4484794751568275,
+population,Population,,Canada,CA,country,2026-07-01,quarterly,41798407.0,persons,17100009,41608982.0,189425.0,0.45525026303214755
+population,Population,,Alberta,AB,province,2026-07-01,quarterly,5101050.0,persons,17100009,5024631.0,76419.0,1.520887802507298
+population,Population,,British Columbia,BC,province,2026-07-01,quarterly,5710598.0,persons,17100009,5702544.0,8054.0,0.14123521010973583
+population,Population,,Manitoba,MB,province,2026-07-01,quarterly,1517379.0,persons,17100009,1508582.0,8797.0,0.5831303833666368
+population,Population,,New Brunswick,NB,province,2026-07-01,quarterly,883522.0,persons,17100009,874711.0,8811.0,1.0073041267344207
+population,Population,,Newfoundland and Labrador,NL,province,2026-07-01,quarterly,552462.0,persons,17100009,550202.0,2260.0,0.4107582306134727
+population,Population,,Nova Scotia,NS,province,2026-07-01,quarterly,1103419.0,persons,17100009,1095157.0,8262.0,0.7544123810558689
+population,Population,,Ontario,ON,province,2026-07-01,quarterly,16262121.0,persons,17100009,16216961.0,45160.0,0.2784738768256245
+population,Population,,Prince Edward Island,PE,province,2026-07-01,quarterly,182989.0,persons,17100009,181594.0,1395.0,0.768197187131725
+population,Population,,Quebec,QC,province,2026-07-01,quarterly,9067114.0,persons,17100009,9051022.0,16092.0,0.17779207696102528
+population,Population,,Saskatchewan,SK,province,2026-07-01,quarterly,1278402.0,persons,17100009,1266289.0,12113.0,0.9565746839781397
+population,Population,,Northwest Territories,NT,territory,2026-07-01,quarterly,45904.0,persons,17100009,46031.0,-127.0,-0.2759010232234793
+population,Population,,Nunavut,NU,territory,2026-07-01,quarterly,43091.0,persons,17100009,42108.0,983.0,2.3344732592381456
+population,Population,,Yukon,YT,territory,2026-07-01,quarterly,50356.0,persons,17100009,49150.0,1206.0,2.4537131230925713
+unemployment_rate,Unemployment rate,,Canada,CA,country,2026-10-01,monthly,6.7,percent,14100287,6.9,-0.20000000000000018,
+unemployment_rate,Unemployment rate,,Alberta,AB,province,2026-10-01,monthly,7.3,percent,14100287,7.6,-0.2999999999999998,
+unemployment_rate,Unemployment rate,,British Columbia,BC,province,2026-10-01,monthly,6.3,percent,14100287,6.6,-0.2999999999999998,
+unemployment_rate,Unemployment rate,,Manitoba,MB,province,2026-10-01,monthly,5.0,percent,14100287,5.9,-0.9000000000000004,
+unemployment_rate,Unemployment rate,,New Brunswick,NB,province,2026-10-01,monthly,7.4,percent,14100287,7.7,-0.2999999999999998,
+unemployment_rate,Unemployment rate,,Newfoundland and Labrador,NL,province,2026-10-01,monthly,8.7,percent,14100287,10.2,-1.5,
+unemployment_rate,Unemployment rate,,Nova Scotia,NS,province,2026-10-01,monthly,6.2,percent,14100287,6.7,-0.5,
+unemployment_rate,Unemployment rate,,Ontario,ON,province,2026-10-01,monthly,7.3,percent,14100287,7.6,-0.2999999999999998,
+unemployment_rate,Unemployment rate,,Prince Edward Island,PE,province,2026-10-01,monthly,7.4,percent,14100287,8.2,-0.7999999999999989,
+unemployment_rate,Unemployment rate,,Quebec,QC,province,2026-10-01,monthly,5.7,percent,14100287,5.3,0.40000000000000036,
+unemployment_rate,Unemployment rate,,Saskatchewan,SK,province,2026-10-01,monthly,5.9,percent,14100287,5.5,0.40000000000000036,

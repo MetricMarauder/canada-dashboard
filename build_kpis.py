@@ -1,23 +1,29 @@
 """
 Build one dashboard-ready KPI file from Statistics Canada tables.
 
-    python build_kpis.py            # download what changed, rebuild the KPI files
-    python build_kpis.py --force    # re-download every source table
+    python build_kpis.py            # rebuild only if StatCan released new data
+    python build_kpis.py --force    # re-download every source table and rebuild
+
+Before doing any work it asks StatCan when each source table was last released.
+If none has changed since the last build, it stops there (a few small requests,
+no downloads). If some have, it downloads just those and rebuilds the KPI files.
 
 Outputs (in data/clean/)
 ------------------------
 kpis.parquet / kpis.csv   every KPI, every region, every period (long / tidy format)
-kpis_latest.csv           one row per KPI x region: latest value and change vs a year earlier
+kpis_latest.csv           one row per KPI x region x category: latest value and change vs a year earlier
+kpis_sources.json         release time of each source table used for the last build
 
 Columns in kpis.*:
     kpi          short id, e.g. gdp_nominal, unemployment_rate
     kpi_label    human-readable name for charts
+    category     breakdown within a KPI (the industry, for employment); '' otherwise
     geo          Canada or a province / territory name
     geo_code     CA, ON, QC, ...
     geo_level    country / province / territory
     ref_date     start of the period
     frequency    monthly / quarterly / annual
-    value        the number in real units (dollars, persons, percent)
+    value        the number in real units (dollars, persons, percent, index)
     unit         what `value` is measured in
     source_pid   the StatCan table it came from (or 'derived')
 
@@ -30,19 +36,28 @@ population            Population by province, quarterly  17-10-0009-01
 gdp_per_capita        nominal GDP / July 1 population    derived
 gdp_per_capita_real   real GDP / July 1 population       derived
 unemployment_rate     Unemployment rate by province      14-10-0287-01  15+, both genders, seasonally adjusted, monthly
-                      (the Labour Force Survey does not cover the territories)
+employment            Employment by industry, monthly    14-10-0355-01  seasonally adjusted; category = industry
+cpi                   Consumer Price Index, monthly      18-10-0004-01  all-items, 2002=100, not seasonally adjusted
+inflation_rate        12-month % change in the CPI       derived
+
+The Labour Force Survey (unemployment, employment) and the provincial CPI do not
+cover the territories.
 
 To add a KPI: pick a table (python statcan_ingest.py --search "..."), look at its
 columns, and add an entry to KPI_SPECS below.
 """
 
 import argparse
+import json
 import os
 import sys
 
 import pandas as pd
 
-from statcan_ingest import CLEAN_DIR, PROJECT_DIR, ingest
+from statcan_ingest import CLEAN_DIR, PROJECT_DIR, get_metadata, ingest, normalize_pid
+
+KPI_PATH = os.path.join(CLEAN_DIR, "kpis.parquet")
+SOURCES_PATH = os.path.join(CLEAN_DIR, "kpis_sources.json")
 
 GEO_CODES = {
     "Canada": ("CA", "country"),
@@ -61,8 +76,19 @@ GEO_CODES = {
     "Nunavut": ("NU", "territory"),
 }
 
+# Employment categories that are sums of other categories (useful totals, but
+# leave them out when showing an industry mix so nothing is counted twice).
+INDUSTRY_TOTALS = [
+    "Total employed, all industries",
+    "Goods-producing sector",
+    "Services-producing sector",
+    "Wholesale and retail trade",
+]
+
 # Each spec: which table, which rows (column -> value), and how to label the result.
 # Column names here are the cleaned snake_case names from statcan_ingest.clean_table.
+# "read_filters" (raw StatCan column names) filter big tables while reading them.
+# "category_col" keeps one column as a breakdown (e.g. industry) instead of fixing it.
 KPI_SPECS = [
     {
         "kpi": "gdp_real_monthly",
@@ -119,7 +145,6 @@ KPI_SPECS = [
             "statistics": "Estimate",
             "data_type": "Seasonally adjusted",
         },
-        # This table is ~60 MB zipped; filter while reading (raw StatCan column names).
         "read_filters": {
             "Labour force characteristics": ["Unemployment rate"],
             "Gender": ["Total - Gender"],
@@ -128,11 +153,40 @@ KPI_SPECS = [
             "Data type": ["Seasonally adjusted"],
         },
     },
+    {
+        "kpi": "employment",
+        "kpi_label": "Employment",
+        "pid": "14100355",
+        "frequency": "monthly",
+        "unit": "persons",
+        "category_col": "north_american_industry_classification_system_naics",
+        "where": {
+            "statistics": "Estimate",
+            "data_type": "Seasonally adjusted",
+        },
+        "read_filters": {
+            "Statistics": ["Estimate"],
+            "Data type": ["Seasonally adjusted"],
+        },
+    },
+    {
+        "kpi": "cpi",
+        "kpi_label": "Consumer Price Index (2002=100)",
+        "pid": "18100004",
+        "frequency": "monthly",
+        "unit": "index, 2002=100",
+        "where": {"products_and_product_groups": "All-items"},
+        "read_filters": {"Products and product groups": ["All-items"]},
+    },
 ]
 
-OUTPUT_COLUMNS = ["kpi", "kpi_label", "geo", "geo_code", "geo_level", "ref_date",
-                  "frequency", "value", "unit", "source_pid"]
+OUTPUT_COLUMNS = ["kpi", "kpi_label", "category", "geo", "geo_code", "geo_level",
+                  "ref_date", "frequency", "value", "unit", "source_pid"]
 
+
+# ────────────────────────────────────────────────────────────────
+# Turning cleaned tables into KPI rows
+# ────────────────────────────────────────────────────────────────
 
 def extract_kpi(spec, table):
     """Select one KPI's rows from a cleaned table and put them in the KPI layout."""
@@ -147,10 +201,15 @@ def extract_kpi(spec, table):
                          f"in table {spec['pid']}")
 
     out = rows[["geo", "ref_date", "value"]].copy()
-    # A KPI must have exactly one number per region and period.
-    duplicates = out.duplicated(["geo", "ref_date"]).sum()
+    category_col = spec.get("category_col")
+    # Drop trailing classification codes: "Retail trade [44-45]" -> "Retail trade".
+    out["category"] = (rows[category_col].str.replace(r"\s*\[[^\]]*\]$", "", regex=True)
+                       if category_col else "")
+
+    # A KPI must have exactly one number per region, period and category.
+    duplicates = out.duplicated(["geo", "ref_date", "category"]).sum()
     if duplicates:
-        raise ValueError(f"{spec['kpi']}: {duplicates} duplicate geo/date rows; "
+        raise ValueError(f"{spec['kpi']}: {duplicates} duplicate rows; "
                          f"add more conditions to 'where'")
     out["kpi"] = spec["kpi"]
     out["kpi_label"] = spec["kpi_label"]
@@ -158,6 +217,17 @@ def extract_kpi(spec, table):
     out["unit"] = spec["unit"]
     out["source_pid"] = spec["pid"]
     return out
+
+
+def derived(rows, kpi, label, frequency, unit):
+    rows = rows.copy()
+    rows["kpi"] = kpi
+    rows["kpi_label"] = label
+    rows["category"] = ""
+    rows["frequency"] = frequency
+    rows["unit"] = unit
+    rows["source_pid"] = "derived"
+    return rows
 
 
 def per_capita(kpis, gdp_kpi, new_kpi, label, unit):
@@ -169,17 +239,23 @@ def per_capita(kpis, gdp_kpi, new_kpi, label, unit):
                        on=["geo", "ref_date"], suffixes=("_gdp", "_pop"))
     out = merged[["geo", "ref_date"]].copy()
     out["value"] = merged["value_gdp"] / merged["value_pop"]
-    out["kpi"] = new_kpi
-    out["kpi_label"] = label
-    out["frequency"] = "annual"
-    out["unit"] = unit
-    out["source_pid"] = "derived"
-    return out
+    return derived(out, new_kpi, label, "annual", unit)
+
+
+def inflation(kpis):
+    """Inflation rate = % change in the CPI from the same month a year earlier."""
+    cpi = kpis[kpis["kpi"] == "cpi"][["geo", "ref_date", "value"]]
+    year_ago = cpi.assign(ref_date=cpi["ref_date"] + pd.DateOffset(years=1))
+    merged = cpi.merge(year_ago, on=["geo", "ref_date"], suffixes=("", "_year_ago"))
+    out = merged[["geo", "ref_date"]].copy()
+    out["value"] = (merged["value"] / merged["value_year_ago"] - 1) * 100
+    return derived(out, "inflation_rate", "Inflation rate (CPI, 12-month change)",
+                   "monthly", "percent")
 
 
 def add_geo_columns(kpis):
-    # Keep current provinces/territories only (drops e.g. 'Outside Canada' and the
-    # pre-1999 'Northwest Territories including Nunavut').
+    # Keep current provinces/territories only (drops e.g. 'Outside Canada', the
+    # pre-1999 'Northwest Territories including Nunavut', and CPI city series).
     kpis = kpis[kpis["geo"].isin(GEO_CODES)].copy()
     kpis["geo_code"] = kpis["geo"].map(lambda g: GEO_CODES[g][0])
     kpis["geo_level"] = kpis["geo"].map(lambda g: GEO_CODES[g][1])
@@ -187,30 +263,74 @@ def add_geo_columns(kpis):
 
 
 def latest_snapshot(kpis):
-    """Latest value per KPI x region, plus the value one year earlier and the change."""
+    """Latest value per KPI x region x category, plus the value a year earlier."""
+    keys = ["kpi", "geo", "category"]
     kpis = kpis.sort_values("ref_date")
-    latest = kpis.groupby(["kpi", "geo"], as_index=False).tail(1).copy()
-    year_ago = kpis[["kpi", "geo", "ref_date", "value"]].copy()
+    latest = kpis.groupby(keys, as_index=False).tail(1).copy()
+    year_ago = kpis[keys + ["ref_date", "value"]].copy()
     year_ago["ref_date"] = year_ago["ref_date"] + pd.DateOffset(years=1)
     latest = latest.merge(year_ago.rename(columns={"value": "value_year_ago"}),
-                          on=["kpi", "geo", "ref_date"], how="left")
+                          on=keys + ["ref_date"], how="left")
     rate_like = latest["unit"] == "percent"
     latest["change_year_ago"] = latest["value"] - latest["value_year_ago"]
     latest["pct_change_year_ago"] = (latest["value"] / latest["value_year_ago"] - 1) * 100
     # For a rate, "% change" is misleading; report the percentage-point change instead.
     latest.loc[rate_like, "pct_change_year_ago"] = float("nan")
-    return latest.sort_values(["kpi", "geo_level", "geo"]).reset_index(drop=True)
+    return latest.sort_values(["kpi", "geo_level", "geo", "category"]).reset_index(drop=True)
+
+
+# ────────────────────────────────────────────────────────────────
+# Only rebuild when StatCan has released something new
+# ────────────────────────────────────────────────────────────────
+
+def source_pids():
+    return sorted({normalize_pid(spec["pid"]) for spec in KPI_SPECS})
+
+
+def load_sources():
+    """Release times recorded at the last build ({} if there hasn't been one)."""
+    if not os.path.exists(SOURCES_PATH):
+        return {}
+    with open(SOURCES_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def check_releases():
+    """
+    Ask StatCan for the current release time of every source table.
+    Returns (metadata by pid, list of pids released since the last build).
+    """
+    previous = load_sources()
+    metadata = {pid: get_metadata(pid) for pid in source_pids()}
+    changed = [pid for pid, meta in metadata.items()
+               if previous.get(pid, {}).get("release_time") != meta["releaseTime"]]
+    return metadata, changed
 
 
 def build(force=False):
+    """
+    Rebuild the KPI files if any source table has a new release (or `force`).
+    Returns a dict: rebuilt (bool), changed (list of pids), checked_at (timestamp).
+    """
+    metadata, changed = check_releases()
+    checked_at = pd.Timestamp.now().isoformat(timespec="seconds")
+    if not force and not changed and os.path.exists(KPI_PATH):
+        print("All source tables are unchanged since the last build; nothing to do.")
+        return {"rebuilt": False, "changed": [], "checked_at": checked_at}
+
+    if changed:
+        for pid in changed:
+            print(f"New release: {pid} {metadata[pid]['cubeTitleEn']} "
+                  f"({metadata[pid]['releaseTime']})")
+
     tables = {}
     parts = []
     for spec in KPI_SPECS:
-        pid = spec["pid"]
+        pid = normalize_pid(spec["pid"])
         filters = spec.get("read_filters")
         key = (pid, repr(sorted((filters or {}).items())))   # reuse a table across KPIs
         if key not in tables:
-            tables[key] = ingest(pid, filters=filters, force=force)
+            tables[key] = ingest(pid, filters=filters, force=force, meta=metadata[pid])
         parts.append(extract_kpi(spec, tables[key]))
 
     kpis = pd.concat(parts, ignore_index=True)
@@ -221,30 +341,38 @@ def build(force=False):
         per_capita(kpis, "gdp_real", "gdp_per_capita_real",
                    "Real GDP per capita (chained 2017 dollars)",
                    "chained 2017 dollars per person"),
+        inflation(kpis),
     ], ignore_index=True)
 
     kpis = add_geo_columns(kpis)
-    kpis = kpis[OUTPUT_COLUMNS].sort_values(["kpi", "geo", "ref_date"])
+    kpis = kpis[OUTPUT_COLUMNS].sort_values(["kpi", "geo", "category", "ref_date"])
     kpis = kpis.reset_index(drop=True)
 
     os.makedirs(CLEAN_DIR, exist_ok=True)
-    kpis.to_parquet(os.path.join(CLEAN_DIR, "kpis.parquet"), index=False)
+    kpis.to_parquet(KPI_PATH, index=False)
     kpis.to_csv(os.path.join(CLEAN_DIR, "kpis.csv"), index=False)
-    latest = latest_snapshot(kpis)
-    latest.to_csv(os.path.join(CLEAN_DIR, "kpis_latest.csv"), index=False)
+    latest_snapshot(kpis).to_csv(os.path.join(CLEAN_DIR, "kpis_latest.csv"), index=False)
+
+    # Record what we built from, so the next run can tell whether anything changed.
+    sources = {pid: {"title": meta["cubeTitleEn"], "release_time": meta["releaseTime"]}
+               for pid, meta in metadata.items()}
+    with open(SOURCES_PATH, "w", encoding="utf-8") as f:
+        json.dump(sources, f, indent=2)
 
     print(f"\nSaved {len(kpis):,} KPI rows to "
           f"{os.path.relpath(CLEAN_DIR, PROJECT_DIR)}/kpis.parquet (+ .csv)")
     summary = (kpis.groupby(["kpi", "frequency"])
-               .agg(regions=("geo", "nunique"), first=("ref_date", "min"),
-                    last=("ref_date", "max"), rows=("value", "size")))
+               .agg(regions=("geo", "nunique"), categories=("category", "nunique"),
+                    first=("ref_date", "min"), last=("ref_date", "max"),
+                    rows=("value", "size")))
     print(summary.to_string())
-    return kpis, latest
+    return {"rebuilt": True, "changed": changed, "checked_at": checked_at}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Build data/clean/kpis.* from StatCan tables")
-    parser.add_argument("--force", action="store_true", help="re-download every source table")
+    parser.add_argument("--force", action="store_true",
+                        help="re-download every source table and rebuild")
     args = parser.parse_args(argv)
     build(force=args.force)
     return 0
