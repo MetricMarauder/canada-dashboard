@@ -51,7 +51,22 @@ Every cleaned table has `ref_date` (a date), `geo`, one snake_case column per ta
 dimension, `uom`, `value`, `status` and `vector`. To make a new table part of the KPI
 file, add an entry to `KPI_SPECS` in `build_kpis.py`.
 
-## Using it in a dashboard (Streamlit)
+## Dashboard
+
+```bash
+streamlit run kpi_dashboard.py
+```
+
+[kpi_dashboard.py](kpi_dashboard.py) shows headline cards for any region (GDP, real
+growth, GDP per capita, population, unemployment, each with its change from a year
+earlier), a province comparison table, and tabs for GDP, GDP per capita, unemployment,
+population and the raw data (with CSV download). The sidebar picks the region, the
+provinces to compare, the year range and nominal vs inflation-adjusted dollars.
+**Refresh data from StatCan** rebuilds the KPI file in place.
+
+Needs `streamlit` and `plotly` as well.
+
+## Using the KPI file in your own Streamlit code
 
 ```python
 import pandas as pd
