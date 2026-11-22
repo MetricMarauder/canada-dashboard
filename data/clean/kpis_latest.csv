@@ -1,0 +1,83 @@
+kpi,kpi_label,geo,geo_code,geo_level,ref_date,frequency,value,unit,source_pid,value_year_ago,change_year_ago,pct_change_year_ago
+gdp_nominal,GDP (current dollars),Canada,CA,country,2025-01-01,annual,3247208000000.0,dollars,36100222,3109092000000.0,138116000000.0,4.442325926669266
+gdp_nominal,GDP (current dollars),Alberta,AB,province,2025-01-01,annual,482370000000.0,dollars,36100222,474050000000.0,8320000000.0,1.7550891256196577
+gdp_nominal,GDP (current dollars),British Columbia,BC,province,2025-01-01,annual,448072000000.0,dollars,36100222,429805000000.0,18267000000.0,4.25006689079932
+gdp_nominal,GDP (current dollars),Manitoba,MB,province,2025-01-01,annual,100781000000.0,dollars,36100222,96501000000.0,4280000000.0,4.435187200132651
+gdp_nominal,GDP (current dollars),New Brunswick,NB,province,2025-01-01,annual,52357000000.0,dollars,36100222,49066000000.0,3291000000.0,6.7072922186442785
+gdp_nominal,GDP (current dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,43749000000.0,dollars,36100222,41735000000.0,2014000000.0,4.82568587516472
+gdp_nominal,GDP (current dollars),Nova Scotia,NS,province,2025-01-01,annual,69929000000.0,dollars,36100222,65569000000.0,4360000000.0,6.649483749942808
+gdp_nominal,GDP (current dollars),Ontario,ON,province,2025-01-01,annual,1258597000000.0,dollars,36100222,1200199000000.0,58398000000.0,4.865693105893265
+gdp_nominal,GDP (current dollars),Prince Edward Island,PE,province,2025-01-01,annual,11469000000.0,dollars,36100222,10894000000.0,575000000.0,5.278134753075081
+gdp_nominal,GDP (current dollars),Quebec,QC,province,2025-01-01,annual,646481000000.0,dollars,36100222,615002000000.0,31479000000.0,5.118519939772548
+gdp_nominal,GDP (current dollars),Saskatchewan,SK,province,2025-01-01,annual,115561000000.0,dollars,36100222,110183000000.0,5378000000.0,4.880970748663582
+gdp_nominal,GDP (current dollars),Northwest Territories,NT,territory,2025-01-01,annual,5067000000.0,dollars,36100222,5167000000.0,-100000000.0,-1.9353590090961825
+gdp_nominal,GDP (current dollars),Nunavut,NU,territory,2025-01-01,annual,7202000000.0,dollars,36100222,5689000000.0,1513000000.0,26.59518368781859
+gdp_nominal,GDP (current dollars),Yukon,YT,territory,2025-01-01,annual,4666000000.0,dollars,36100222,4448000000.0,218000000.0,4.901079136690645
+gdp_per_capita,GDP per capita (current dollars),Canada,CA,country,2025-01-01,annual,78041.0345054825,dollars per person,derived,75531.97632617556,2509.058179306943,3.32184897224439
+gdp_per_capita,GDP per capita (current dollars),Alberta,AB,province,2025-01-01,annual,96001.07948225451,dollars per person,derived,96709.47071429956,-708.3912320450472,-0.7324941671305263
+gdp_per_capita,GDP per capita (current dollars),British Columbia,BC,province,2025-01-01,annual,78574.05396608952,dollars per person,derived,75947.94675223817,2626.107213851341,3.457772495704692
+gdp_per_capita,GDP per capita (current dollars),Manitoba,MB,province,2025-01-01,annual,66805.11897927988,dollars per person,derived,64854.87108799807,1950.2478912818115,3.007095471110599
+gdp_per_capita,GDP per capita (current dollars),New Brunswick,NB,province,2025-01-01,annual,59856.34112295375,dollars per person,derived,57245.59393499581,2610.747187957939,4.5606080896331
+gdp_per_capita,GDP per capita (current dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,79514.43288101461,dollars per person,derived,76566.74249651427,2947.69038450034,3.849831256220071
+gdp_per_capita,GDP per capita (current dollars),Nova Scotia,NS,province,2025-01-01,annual,63852.94528547049,dollars per person,derived,60694.615434458625,3158.329851011862,5.203640929931264
+gdp_per_capita,GDP per capita (current dollars),Ontario,ON,province,2025-01-01,annual,77609.9171725208,dollars per person,derived,74591.19306108664,3018.7241114341596,4.047024839731361
+gdp_per_capita,GDP per capita (current dollars),Prince Edward Island,PE,province,2025-01-01,annual,63157.3730409595,dollars per person,derived,60904.90806120681,2252.4649797526945,3.698330810201811
+gdp_per_capita,GDP per capita (current dollars),Quebec,QC,province,2025-01-01,annual,71426.29859920792,dollars per person,derived,68468.11823058473,2958.180368623187,4.3205223760651945
+gdp_per_capita,GDP per capita (current dollars),Saskatchewan,SK,province,2025-01-01,annual,91259.57818475878,dollars per person,derived,88486.47120613944,2773.10697861934,3.133933290388624
+gdp_per_capita,GDP per capita (current dollars),Northwest Territories,NT,territory,2025-01-01,annual,110077.99091916317,dollars per person,derived,114127.31368997658,-4049.3227708134073,-3.5480750750107592
+gdp_per_capita,GDP per capita (current dollars),Nunavut,NU,territory,2025-01-01,annual,171036.3826351287,dollars per person,derived,137269.5685744619,33766.8140606668,24.598907399020487
+gdp_per_capita,GDP per capita (current dollars),Yukon,YT,territory,2025-01-01,annual,94933.87589013224,dollars per person,derived,93282.721305287,1651.154584845237,1.770054048317804
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Canada,CA,country,2025-01-01,annual,60187.67774707874,chained 2017 dollars per person,derived,59690.43301037911,497.2447366996348,0.8330392520576435
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Alberta,AB,province,2025-01-01,annual,75958.41366261522,chained 2017 dollars per person,derived,75383.81348057192,574.6001820433012,0.7622328395357592
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),British Columbia,BC,province,2025-01-01,annual,61356.29992508607,chained 2017 dollars per person,derived,60387.98735864843,968.3125664376348,1.6034854095844597
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Manitoba,MB,province,2025-01-01,annual,52632.20693339838,chained 2017 dollars per person,derived,52403.53693967484,228.66999372353894,0.4363636637480628
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),New Brunswick,NB,province,2025-01-01,annual,46582.24259212471,chained 2017 dollars per person,derived,46408.062404767625,174.18018735708756,0.3753231191552464
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,61270.22439031483,chained 2017 dollars per person,derived,59277.53724223967,1992.687148075158,3.361622700234612
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Nova Scotia,NS,province,2025-01-01,annual,48272.53078782312,chained 2017 dollars per person,derived,47507.659838379725,764.8709494433933,1.6099950030068255
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Ontario,ON,province,2025-01-01,annual,60343.796843317316,chained 2017 dollars per person,derived,59716.44633388518,627.3505094321372,1.050548965898801
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Prince Edward Island,PE,province,2025-01-01,annual,48388.162604491336,chained 2017 dollars per person,derived,47464.904483169244,923.258121322091,1.9451384794200388
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Quebec,QC,province,2025-01-01,annual,54152.44819866751,chained 2017 dollars per person,derived,54016.93906869412,135.50912997339037,0.2508641406005374
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Saskatchewan,SK,province,2025-01-01,annual,70916.67068102147,chained 2017 dollars per person,derived,69935.17486403747,981.4958169839956,1.4034365666378168
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Northwest Territories,NT,territory,2025-01-01,annual,89722.14377267494,chained 2017 dollars per person,derived,92834.73958563413,-3112.595812959189,-3.3528351852465943
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Nunavut,NU,territory,2025-01-01,annual,101073.43022703525,chained 2017 dollars per person,derived,102089.56664414631,-1016.1364171110617,-0.9953381628634128
+gdp_per_capita_real,Real GDP per capita (chained 2017 dollars),Yukon,YT,territory,2025-01-01,annual,69237.02950152595,chained 2017 dollars per person,derived,70842.85804165006,-1605.8285401241155,-2.266747255143231
+gdp_real,Real GDP (chained 2017 dollars),Canada,CA,country,2025-01-01,annual,2504348000000.0,chained 2017 dollars,36100222,2457013000000.0,47335000000.0,1.926526233275938
+gdp_real,Real GDP (chained 2017 dollars),Alberta,AB,province,2025-01-01,annual,381663000000.0,chained 2017 dollars,36100222,369516000000.0,12147000000.0,3.287273081544506
+gdp_real,Real GDP (chained 2017 dollars),British Columbia,BC,province,2025-01-01,annual,349887000000.0,chained 2017 dollars,36100222,341748000000.0,8139000000.0,2.381579409389367
+gdp_real,Real GDP (chained 2017 dollars),Manitoba,MB,province,2025-01-01,annual,79400000000.0,chained 2017 dollars,36100222,77974000000.0,1426000000.0,1.8288147331161575
+gdp_real,Real GDP (chained 2017 dollars),New Brunswick,NB,province,2025-01-01,annual,40746000000.0,chained 2017 dollars,36100222,39777000000.0,969000000.0,2.436081152424774
+gdp_real,Real GDP (chained 2017 dollars),Newfoundland and Labrador,NL,province,2025-01-01,annual,33711000000.0,chained 2017 dollars,36100222,32311000000.0,1400000000.0,4.332889727956424
+gdp_real,Real GDP (chained 2017 dollars),Nova Scotia,NS,province,2025-01-01,annual,52866000000.0,chained 2017 dollars,36100222,51323000000.0,1543000000.0,3.006449350193874
+gdp_real,Real GDP (chained 2017 dollars),Ontario,ON,province,2025-01-01,annual,978593000000.0,chained 2017 dollars,36100222,960859000000.0,17734000000.0,1.8456402031931773
+gdp_real,Real GDP (chained 2017 dollars),Prince Edward Island,PE,province,2025-01-01,annual,8787000000.0,chained 2017 dollars,36100222,8490000000.0,297000000.0,3.498233215547697
+gdp_real,Real GDP (chained 2017 dollars),Quebec,QC,province,2025-01-01,annual,490135000000.0,chained 2017 dollars,36100222,485197000000.0,4938000000.0,1.017730942277062
+gdp_real,Real GDP (chained 2017 dollars),Saskatchewan,SK,province,2025-01-01,annual,89801000000.0,chained 2017 dollars,36100222,87083000000.0,2718000000.0,3.121160272383827
+gdp_real,Real GDP (chained 2017 dollars),Northwest Territories,NT,territory,2025-01-01,annual,4130000000.0,chained 2017 dollars,36100222,4203000000.0,-73000000.0,-1.7368546276469221
+gdp_real,Real GDP (chained 2017 dollars),Nunavut,NU,territory,2025-01-01,annual,4256000000.0,chained 2017 dollars,36100222,4231000000.0,25000000.0,0.5908768612621129
+gdp_real,Real GDP (chained 2017 dollars),Yukon,YT,territory,2025-01-01,annual,3403000000.0,chained 2017 dollars,36100222,3378000000.0,25000000.0,0.7400828892835998
+gdp_real_monthly,"Real GDP, monthly (Canada)",Canada,CA,country,2026-08-01,monthly,2371635000000.0,"chained 2017 dollars, annualized",36100434,2336966000000.0,34669000000.0,1.4835046808554297
+population,Population,Canada,CA,country,2026-07-01,quarterly,41798407.0,persons,17100009,41608982.0,189425.0,0.45525026303214755
+population,Population,Alberta,AB,province,2026-07-01,quarterly,5101050.0,persons,17100009,5024631.0,76419.0,1.520887802507298
+population,Population,British Columbia,BC,province,2026-07-01,quarterly,5710598.0,persons,17100009,5702544.0,8054.0,0.14123521010973583
+population,Population,Manitoba,MB,province,2026-07-01,quarterly,1517379.0,persons,17100009,1508582.0,8797.0,0.5831303833666368
+population,Population,New Brunswick,NB,province,2026-07-01,quarterly,883522.0,persons,17100009,874711.0,8811.0,1.0073041267344207
+population,Population,Newfoundland and Labrador,NL,province,2026-07-01,quarterly,552462.0,persons,17100009,550202.0,2260.0,0.4107582306134727
+population,Population,Nova Scotia,NS,province,2026-07-01,quarterly,1103419.0,persons,17100009,1095157.0,8262.0,0.7544123810558689
+population,Population,Ontario,ON,province,2026-07-01,quarterly,16262121.0,persons,17100009,16216961.0,45160.0,0.2784738768256245
+population,Population,Prince Edward Island,PE,province,2026-07-01,quarterly,182989.0,persons,17100009,181594.0,1395.0,0.768197187131725
+population,Population,Quebec,QC,province,2026-07-01,quarterly,9067114.0,persons,17100009,9051022.0,16092.0,0.17779207696102528
+population,Population,Saskatchewan,SK,province,2026-07-01,quarterly,1278402.0,persons,17100009,1266289.0,12113.0,0.9565746839781397
+population,Population,Northwest Territories,NT,territory,2026-07-01,quarterly,45904.0,persons,17100009,46031.0,-127.0,-0.2759010232234793
+population,Population,Nunavut,NU,territory,2026-07-01,quarterly,43091.0,persons,17100009,42108.0,983.0,2.3344732592381456
+population,Population,Yukon,YT,territory,2026-07-01,quarterly,50356.0,persons,17100009,49150.0,1206.0,2.4537131230925713
+unemployment_rate,Unemployment rate,Canada,CA,country,2026-10-01,monthly,6.7,percent,14100287,6.9,-0.20000000000000018,
+unemployment_rate,Unemployment rate,Alberta,AB,province,2026-10-01,monthly,7.3,percent,14100287,7.6,-0.2999999999999998,
+unemployment_rate,Unemployment rate,British Columbia,BC,province,2026-10-01,monthly,6.3,percent,14100287,6.6,-0.2999999999999998,
+unemployment_rate,Unemployment rate,Manitoba,MB,province,2026-10-01,monthly,5.0,percent,14100287,5.9,-0.9000000000000004,
+unemployment_rate,Unemployment rate,New Brunswick,NB,province,2026-10-01,monthly,7.4,percent,14100287,7.7,-0.2999999999999998,
+unemployment_rate,Unemployment rate,Newfoundland and Labrador,NL,province,2026-10-01,monthly,8.7,percent,14100287,10.2,-1.5,
+unemployment_rate,Unemployment rate,Nova Scotia,NS,province,2026-10-01,monthly,6.2,percent,14100287,6.7,-0.5,
+unemployment_rate,Unemployment rate,Ontario,ON,province,2026-10-01,monthly,7.3,percent,14100287,7.6,-0.2999999999999998,
+unemployment_rate,Unemployment rate,Prince Edward Island,PE,province,2026-10-01,monthly,7.4,percent,14100287,8.2,-0.7999999999999989,
+unemployment_rate,Unemployment rate,Quebec,QC,province,2026-10-01,monthly,5.7,percent,14100287,5.3,0.40000000000000036,
+unemployment_rate,Unemployment rate,Saskatchewan,SK,province,2026-10-01,monthly,5.9,percent,14100287,5.5,0.40000000000000036,

@@ -1,0 +1,6 @@
+# Raw StatCan downloads (re-created by statcan_ingest.py)
+data/raw/
+# Per-table cleaned files (re-created by statcan_ingest.py); the KPI files are kept
+data/clean/[0-9]*.parquet
+__pycache__/
+.DS_Store
