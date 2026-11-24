@@ -54,7 +54,7 @@ import sys
 
 import pandas as pd
 
-from statcan_ingest import CLEAN_DIR, PROJECT_DIR, get_metadata, ingest, normalize_pid
+from statcan_ingest import CLEAN_DIR, PROJECT_DIR, get_metadata_many, ingest, normalize_pid
 
 KPI_PATH = os.path.join(CLEAN_DIR, "kpis.parquet")
 SOURCES_PATH = os.path.join(CLEAN_DIR, "kpis_sources.json")
@@ -301,7 +301,7 @@ def check_releases():
     Returns (metadata by pid, list of pids released since the last build).
     """
     previous = load_sources()
-    metadata = {pid: get_metadata(pid) for pid in source_pids()}
+    metadata = get_metadata_many(source_pids())   # one request for every table
     changed = [pid for pid, meta in metadata.items()
                if previous.get(pid, {}).get("release_time") != meta["releaseTime"]]
     return metadata, changed

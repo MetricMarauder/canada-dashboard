@@ -17,7 +17,9 @@ import os
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 CLEAN_DIR = os.path.join(PROJECT_DIR, "data", "clean")
@@ -63,7 +65,12 @@ def refresh_if_released():
     Cached, so this runs at most once every RELEASE_CHECK_HOURS for everyone.
     """
     from build_kpis import build   # imported here: the dashboard works without it
-    return build()
+    try:
+        return build()
+    except Exception as error:
+        # Return (and so cache) the failure, rather than raising: otherwise every click
+        # during a StatCan outage would retry and wait on the network again.
+        return {"error": str(error), "checked_at": pd.Timestamp.now().isoformat(timespec="seconds")}
 
 
 @st.cache_data
@@ -176,8 +183,7 @@ def ranked_bar(latest, title, x_title, text_format, canada_value=None, highlight
     return fig
 
 
-def province_map(values, title, colour_scale, text_format, sizes, highlight=None,
-                 height=560):
+def province_map(values, title, colour_scale, text_format, sizes, highlight=None):
     """
     Bubble map of Canada: one bubble per region, coloured by value, sized by population.
     `values` is indexed by region name.
@@ -216,7 +222,7 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
                     lakecolor="#e6f0fa", showocean=True, oceancolor="#eef4fa",
                     projection_type="conic conformal", projection_rotation_lon=-96,
                     projection_parallels=[49, 77], fitbounds="locations")
-    fig.update_layout(height=height, margin=dict(t=50, b=0, l=0, r=0),
+    fig.update_layout(height=560, margin=dict(t=50, b=0, l=0, r=0),
                       coloraxis_colorbar=dict(title=""))
     return fig
 
@@ -238,12 +244,15 @@ with st.sidebar:
         with st.spinner("Checking StatCan for new releases..."):
             status = refresh_if_released()
         checked = pd.Timestamp(status["checked_at"])
+        if "error" in status:
+            raise RuntimeError(status["error"])
         if status["rebuilt"]:
             st.success(f"Updated with new StatCan data ({', '.join(status['changed'])}).")
         st.caption(f"Checked StatCan at {checked:%b %d, %H:%M}. "
                    + ("Data rebuilt." if status["rebuilt"] else "No new releases."))
     except Exception as error:   # offline, StatCan down, etc.: keep using the last build
-        st.warning(f"Couldn't check StatCan ({error}). Showing the last downloaded data.")
+        st.warning(f"Couldn't check StatCan ({error}). Showing the last downloaded data; "
+                   "click **Check StatCan now** to try again.")
 
 if not os.path.exists(KPI_PATH):
     st.error("No KPI file yet. Run `python build_kpis.py` in the project folder.")
@@ -349,80 +358,55 @@ industries = sorted(kpis.loc[kpis["kpi"] == "employment", "category"].unique(),
 # ── Tabs ────────────────────────────────────────────────────────
 
 (map_tab, overview, gdp_tab, per_capita_tab, jobs_tab, inflation_tab, industry_tab,
- pop_tab, data_tab) = st.tabs(
+ share_growth_tab, pop_tab, data_tab) = st.tabs(
     ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
-     "Employment by industry", "Population", "Data"])
+     "Employment by industry", "Industry share & growth", "Population", "Data"])
 
 with map_tab:
-    left, right = st.columns([1, 1])
+    left, _ = st.columns([1, 1])
     map_choice = left.selectbox("Colour the map by", [
         "Unemployment rate", "Inflation rate", f"GDP per capita ({dollars_note})",
-        "Real GDP growth", "Population growth", "Jobs in an industry (share and growth)",
+        "Real GDP growth", "Population growth",
     ])
-    industry_for_map = None
-    if map_choice.startswith("Jobs in an industry"):
-        industry_for_map = right.selectbox(
-            "Industry", [i for i in industries if i != ALL_INDUSTRIES], key="map_industry")
 
-    # Each map: (values by region, title, colour scale, label format, widget key).
-    maps = []
     if map_choice == "Unemployment rate":
-        maps.append((unemployment["value"],
-                     f"Unemployment rate, {unemployment['ref_date'].max():%B %Y}",
-                     "Reds", lambda v: f"{v:.1f}%", "map"))
+        values = unemployment["value"]
+        title = f"Unemployment rate, {unemployment['ref_date'].max():%B %Y}"
+        scale, fmt = "Reds", lambda v: f"{v:.1f}%"
     elif map_choice == "Inflation rate":
-        maps.append((inflation_latest["value"],
-                     f"Inflation (CPI, 12-month change), {inflation_latest['ref_date'].max():%B %Y}",
-                     "Oranges", lambda v: f"{v:.1f}%", "map"))
+        values = inflation_latest["value"]
+        title = f"Inflation (CPI, 12-month change), {inflation_latest['ref_date'].max():%B %Y}"
+        scale, fmt = "Oranges", lambda v: f"{v:.1f}%"
     elif map_choice.startswith("GDP per capita"):
         per_cap = latest_by_region(kpis, per_capita_kpi)
-        maps.append((per_cap["value"],
-                     f"GDP per person, {per_cap['ref_date'].max():%Y} ({dollars_note})",
-                     "Greens", lambda v: f"${v / 1e3:,.0f}K", "map"))
+        values = per_cap["value"]
+        title = f"GDP per person, {per_cap['ref_date'].max():%Y} ({dollars_note})"
+        scale, fmt = "Greens", lambda v: f"${v / 1e3:,.0f}K"
     elif map_choice == "Real GDP growth":
-        maps.append((real_growth_latest, f"Real GDP growth, {gdp_year:%Y}",
-                     "RdYlGn", lambda v: f"{v:+.1f}%", "map"))
-    elif map_choice == "Population growth":
-        maps.append((pop_latest["pct_change"],
-                     f"Population growth, year to {pop_latest['ref_date'].max():%B %Y}",
-                     "Blues", lambda v: f"{v:+.1f}%", "map"))
-    else:
-        # Two separate maps for one industry: how big it is, and how fast it's growing.
-        jobs = latest_by_region(kpis, "employment", industry_for_map)
-        month = jobs["ref_date"].max()
-        totals = latest_by_region(kpis, "employment", ALL_INDUSTRIES)["value"]
-        yoy = year_over_year(series(kpis, "employment", category=industry_for_map))
-        maps.append((jobs["value"] / totals * 100, f"Share of all jobs, {month:%B %Y}",
-                     "Purples", lambda v: f"{v:.1f}%", "map"))
-        maps.append((yoy.groupby("geo").tail(1).set_index("geo")["pct_change"],
-                     f"Job growth, year to {month:%B %Y}",
-                     "RdYlGn", lambda v: f"{v:+.1f}%", "map_growth"))
-        st.markdown(f"**{industry_for_map}**")
+        values = real_growth_latest
+        title = f"Real GDP growth, {gdp_year:%Y}"
+        scale, fmt = "RdYlGn", lambda v: f"{v:+.1f}%"
+    else:   # Population growth
+        values = pop_latest["pct_change"]
+        title = f"Population growth, year to {pop_latest['ref_date'].max():%B %Y}"
+        scale, fmt = "Blues", lambda v: f"{v:+.1f}%"
 
-    columns = st.columns(len(maps))
-    clicks = {}
-    for column, (values, title, scale, fmt, key) in zip(columns, maps):
-        values = values.drop(CANADA, errors="ignore").dropna()
-        with column:
-            event = st.plotly_chart(
-                province_map(values, title, scale, fmt, pop_latest["value"], highlight=focus,
-                             height=560 if len(maps) == 1 else 460),
-                use_container_width=True, on_select="rerun", selection_mode="points", key=key)
-        # Ignore the invisible framing anchors (they have no customdata).
-        points = [p for p in (event.selection.points if event and event.selection else [])
-                  if p.get("customdata")]
-        clicks[key] = points[0]["customdata"][0] if points else None
+    values = values.drop(CANADA, errors="ignore").dropna()
+    event = st.plotly_chart(
+        province_map(values, title, scale, fmt, pop_latest["value"], highlight=focus),
+        use_container_width=True, on_select="rerun", selection_mode="points", key="map")
 
     # Clicking a bubble makes that region the headline region (once per new click).
-    for key, clicked in clicks.items():
-        last_key = f"{key}_last_click"
-        if clicked != st.session_state.get(last_key):
-            st.session_state[last_key] = clicked
-            if clicked and clicked != focus:
-                st.session_state["pending_focus"] = clicked
-                st.rerun()
+    points = [p for p in (event.selection.points if event and event.selection else [])
+              if p.get("customdata")]          # ignore the invisible framing anchors
+    clicked = points[0]["customdata"][0] if points else None
+    if clicked != st.session_state.get("map_last_click"):
+        st.session_state["map_last_click"] = clicked
+        if clicked and clicked != focus:
+            st.session_state["pending_focus"] = clicked
+            st.rerun()
 
-    missing = [g for g in GEO_POSITIONS if g not in maps[0][0].index]
+    missing = [g for g in GEO_POSITIONS if g not in values.index]
     st.caption("Click a bubble to make it the headline region. Bubble size shows population."
                + (f" Not published for: {', '.join(missing)}." if missing else ""))
 
@@ -576,6 +560,100 @@ with industry_tab:
             })
         st.caption("Labour Force Survey, seasonally adjusted. Industries are the 17 that add up "
                    "to total employment; sector totals are in the trend chart's list.")
+
+
+def industry_snapshot(geo):
+    """
+    For one region's latest month: each industry's share of all jobs and its job growth
+    over the past year. Returns (DataFrame indexed by industry, month) or (None, None).
+    """
+    rows = year_over_year(
+        kpis[(kpis["kpi"] == "employment") & (kpis["geo"] == geo)].sort_values("ref_date"))
+    if rows.empty:
+        return None, None
+    month = rows["ref_date"].max()
+    rows = rows[rows["ref_date"] == month].set_index("category")
+    total = rows.loc[ALL_INDUSTRIES, "value"]
+    rows = rows[~rows.index.isin(INDUSTRY_TOTALS)].copy()
+    rows["share"] = rows["value"] / total * 100
+    return rows, month
+
+
+def share_growth_chart(snapshot, title, region, canada=None):
+    """
+    Two panels sharing one list of industries (largest share at the top):
+    left = share of all jobs, right = job growth over the past year.
+    `canada` (same layout) adds a thin grey bar under each of the region's bars.
+    """
+    data = snapshot.sort_values("share")          # plotly draws the first row at the bottom
+    order = data.index.tolist()
+    fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.03,
+                        subplot_titles=("Share of all jobs", "Job growth, past 12 months"))
+
+    if canada is not None:
+        # Added first so each grey Canada bar sits just below the region's bar.
+        canada = canada.reindex(order)
+        grey = dict(color="#9e9e9e")
+        fig.add_bar(y=order, x=canada["share"], orientation="h", marker=grey, width=0.25,
+                    name="Canada", legendgroup="canada",
+                    hovertemplate="%{y}<br>Canada: %{x:.1f}% of jobs<extra></extra>",
+                    row=1, col=1)
+        fig.add_bar(y=order, x=canada["pct_change"], orientation="h", marker=grey, width=0.25,
+                    name="Canada", legendgroup="canada", showlegend=False,
+                    hovertemplate="%{y}<br>Canada: %{x:+.1f}%<extra></extra>", row=1, col=2)
+
+    hover = [f"{people(v)} jobs (was {people(a)})" for v, a in
+             zip(data["value"], data["value_year_ago"])]
+    fig.add_bar(y=order, x=data["share"], orientation="h", marker_color="#5b6abf",
+                width=0.45, name=region,
+                text=data["share"].map(lambda v: f"{v:.1f}%"), textposition="outside",
+                hovertext=hover, hovertemplate="%{y}<br>%{x:.1f}% of jobs<br>%{hovertext}"
+                "<extra></extra>", showlegend=canada is not None, row=1, col=1)
+    fig.add_bar(y=order, x=data["pct_change"], orientation="h", width=0.45,
+                marker_color=["#2ca02c" if v >= 0 else "#d62728" for v in data["pct_change"]],
+                text=data["pct_change"].map(lambda v: f"{v:+.1f}%"), textposition="outside",
+                hovertext=[f"{c:+,.0f} jobs" for c in data["change"]],
+                hovertemplate="%{y}<br>%{x:+.1f}% (%{hovertext})<extra></extra>",
+                showlegend=False, row=1, col=2)
+
+    fig.add_vline(x=0, line_color="#999", row=1, col=2)
+    fig.update_traces(cliponaxis=False)
+    # Leave room for the outside labels on both ends of the growth bars.
+    span = data["pct_change"].abs().max()
+    top_share = data["share"].max()
+    if canada is not None:
+        span = max(span, canada["pct_change"].abs().max())
+        top_share = max(top_share, canada["share"].max())
+    fig.update_xaxes(range=[-span * 1.35, span * 1.35], ticksuffix="%", row=1, col=2)
+    fig.update_xaxes(range=[0, top_share * 1.25], ticksuffix="%", row=1, col=1)
+    fig.update_yaxes(categoryorder="array", categoryarray=order)
+    rows_height = 38 if canada is not None else 30
+    fig.update_layout(title=title, height=max(420, rows_height * len(order) + 150),
+                      barmode="group", bargap=0.2, margin=dict(t=80, b=10, r=30),
+                      legend=dict(orientation="h", y=-0.06, x=0.5, xanchor="center"))
+    return fig
+
+
+with share_growth_tab:
+    snapshot, month = industry_snapshot(focus)
+    if snapshot is None:
+        st.info(f"The Labour Force Survey doesn't publish employment by industry for {focus}. "
+                "Pick Canada or a province as the headline region.")
+    else:
+        canada_snapshot = None if focus == CANADA else industry_snapshot(CANADA)[0]
+        st.plotly_chart(share_growth_chart(
+            snapshot, f"Jobs by industry in {focus}: how big, and how fast they're growing "
+            f"({month:%B %Y})", focus, canada=canada_snapshot), use_container_width=True)
+
+        growing = snapshot.sort_values("pct_change", ascending=False)
+        top, bottom = growing.iloc[0], growing.iloc[-1]
+        st.caption(
+            f"Left: each industry's share of the {people(snapshot['value'].sum())} jobs in "
+            f"{focus}. Right: change in jobs from {month - pd.DateOffset(years=1):%B %Y} to "
+            f"{month:%B %Y}. Fastest growing: {top.name} ({top['pct_change']:+.1f}%); "
+            f"weakest: {bottom.name} ({bottom['pct_change']:+.1f}%)."
+            + (" Thin grey bars show Canada for comparison." if canada_snapshot is not None else "")
+            + " Labour Force Survey, seasonally adjusted; hover a bar for job counts.")
 
 with pop_tab:
     left, right = st.columns([2, 3])

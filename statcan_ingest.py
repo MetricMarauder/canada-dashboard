@@ -36,6 +36,7 @@ import json
 import os
 import re
 import sys
+import time
 from zipfile import ZipFile
 
 import pandas as pd
@@ -74,16 +75,40 @@ def snake_case(name):
     return name
 
 
+def wds_json(method, path, attempts=4, **kwargs):
+    """
+    Call StatCan's web data service and return the decoded JSON.
+    When several requests arrive close together StatCan sometimes answers with an
+    HTML page instead of JSON; wait a little and try again when that happens.
+    """
+    for attempt in range(attempts):
+        r = requests.request(method, f"{WDS}/{path}", timeout=30, **kwargs)
+        r.raise_for_status()
+        try:
+            return r.json()
+        except ValueError:
+            if attempt == attempts - 1:
+                raise RuntimeError(f"StatCan returned a web page instead of data for {path} "
+                                   f"after {attempts} tries; it may be busy, try later")
+            time.sleep(2 * (attempt + 1))
+
+
+def get_metadata_many(pids):
+    """Metadata for several tables in one request: {pid: metadata}."""
+    pids = [normalize_pid(p) for p in pids]
+    payload = wds_json("POST", "getCubeMetadata",
+                       json=[{"productId": int(p)} for p in pids])
+    result = {}
+    for pid, item in zip(pids, payload):
+        if item.get("status") != "SUCCESS":
+            raise ValueError(f"StatCan has no table {pid}: {item.get('object')}")
+        result[pid] = item["object"]
+    return result
+
+
 def get_metadata(pid):
     """Return StatCan's metadata for a table (title, release time, dimensions...)."""
-    pid = normalize_pid(pid)
-    r = requests.post(f"{WDS}/getCubeMetadata",
-                      json=[{"productId": int(pid)}], timeout=30)
-    r.raise_for_status()
-    payload = r.json()[0]
-    if payload.get("status") != "SUCCESS":
-        raise ValueError(f"StatCan has no table {pid}: {payload.get('object')}")
-    return payload["object"]
+    return get_metadata_many([pid])[normalize_pid(pid)]
 
 
 # ────────────────────────────────────────────────────────────────
@@ -111,9 +136,7 @@ def download_table(pid, force=False, meta=None):
                 return zip_path
 
     print(f"[{pid}] downloading '{meta['cubeTitleEn']}' (release {release}) ...")
-    r = requests.get(f"{WDS}/getFullTableDownloadCSV/{pid}/en", timeout=30)
-    r.raise_for_status()
-    zip_url = r.json()["object"]
+    zip_url = wds_json("GET", f"getFullTableDownloadCSV/{pid}/en")["object"]
 
     with requests.get(zip_url, stream=True, timeout=300) as resp:
         resp.raise_for_status()
@@ -242,12 +265,11 @@ def ingest(pid, filters=None, force=False, save=True, meta=None):
 
 def search(keyword, max_results=25):
     """Find tables whose English title contains `keyword`."""
-    r = requests.get(f"{WDS}/getAllCubesListLite", timeout=60)
-    r.raise_for_status()
+    cubes = wds_json("GET", "getAllCubesListLite")
     rows = [
         {"pid": str(t["productId"]), "title": t["cubeTitleEn"],
          "start": t.get("cubeStartDate"), "end": t.get("cubeEndDate")}
-        for t in r.json()
+        for t in cubes
         if keyword.lower() in t.get("cubeTitleEn", "").lower()
     ]
     return pd.DataFrame(rows).head(max_results)
