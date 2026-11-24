@@ -72,8 +72,9 @@ streamlit run kpi_dashboard.py
 - Headline cards for any region: GDP, real growth, GDP per capita, population,
   unemployment and inflation, each with its change from a year earlier.
 - **Map**: a bubble per province/territory coloured by unemployment, inflation, GDP per
-  capita, real growth, population growth, or an industry's share of jobs / job growth.
-  Click a bubble to make it the headline region.
+  capita, real growth or population growth. Choosing an industry shows two maps side by
+  side: its share of all jobs and its job growth over the past year. Click a bubble to
+  make it the headline region.
 - Tabs for a province comparison table, GDP, GDP per capita, unemployment, inflation
   (with the Bank of Canada 2% target), employment by industry (jobs by industry and the
   biggest changes over the past year), population, and the raw data with CSV download.

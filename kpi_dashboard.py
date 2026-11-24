@@ -176,7 +176,8 @@ def ranked_bar(latest, title, x_title, text_format, canada_value=None, highlight
     return fig
 
 
-def province_map(values, title, colour_scale, text_format, sizes, highlight=None):
+def province_map(values, title, colour_scale, text_format, sizes, highlight=None,
+                 height=560):
     """
     Bubble map of Canada: one bubble per region, coloured by value, sized by population.
     `values` is indexed by region name.
@@ -215,7 +216,7 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
                     lakecolor="#e6f0fa", showocean=True, oceancolor="#eef4fa",
                     projection_type="conic conformal", projection_rotation_lon=-96,
                     projection_parallels=[49, 77], fitbounds="locations")
-    fig.update_layout(height=560, margin=dict(t=50, b=0, l=0, r=0),
+    fig.update_layout(height=height, margin=dict(t=50, b=0, l=0, r=0),
                       coloraxis_colorbar=dict(title=""))
     return fig
 
@@ -356,64 +357,72 @@ with map_tab:
     left, right = st.columns([1, 1])
     map_choice = left.selectbox("Colour the map by", [
         "Unemployment rate", "Inflation rate", f"GDP per capita ({dollars_note})",
-        "Real GDP growth", "Population growth", "Industry's share of jobs",
-        "Job growth in an industry",
+        "Real GDP growth", "Population growth", "Jobs in an industry (share and growth)",
     ])
     industry_for_map = None
-    if "industry" in map_choice.lower():
+    if map_choice.startswith("Jobs in an industry"):
         industry_for_map = right.selectbox(
             "Industry", [i for i in industries if i != ALL_INDUSTRIES], key="map_industry")
 
+    # Each map: (values by region, title, colour scale, label format, widget key).
+    maps = []
     if map_choice == "Unemployment rate":
-        values = unemployment["value"]
-        title = f"Unemployment rate, {unemployment['ref_date'].max():%B %Y}"
-        scale, fmt = "Reds", lambda v: f"{v:.1f}%"
+        maps.append((unemployment["value"],
+                     f"Unemployment rate, {unemployment['ref_date'].max():%B %Y}",
+                     "Reds", lambda v: f"{v:.1f}%", "map"))
     elif map_choice == "Inflation rate":
-        values = inflation_latest["value"]
-        title = f"Inflation (CPI, 12-month change), {inflation_latest['ref_date'].max():%B %Y}"
-        scale, fmt = "Oranges", lambda v: f"{v:.1f}%"
+        maps.append((inflation_latest["value"],
+                     f"Inflation (CPI, 12-month change), {inflation_latest['ref_date'].max():%B %Y}",
+                     "Oranges", lambda v: f"{v:.1f}%", "map"))
     elif map_choice.startswith("GDP per capita"):
         per_cap = latest_by_region(kpis, per_capita_kpi)
-        values = per_cap["value"]
-        title = f"GDP per person, {per_cap['ref_date'].max():%Y} ({dollars_note})"
-        scale, fmt = "Greens", lambda v: f"${v / 1e3:,.0f}K"
+        maps.append((per_cap["value"],
+                     f"GDP per person, {per_cap['ref_date'].max():%Y} ({dollars_note})",
+                     "Greens", lambda v: f"${v / 1e3:,.0f}K", "map"))
     elif map_choice == "Real GDP growth":
-        values = real_growth_latest
-        title = f"Real GDP growth, {gdp_year:%Y}"
-        scale, fmt = "RdYlGn", lambda v: f"{v:+.1f}%"
+        maps.append((real_growth_latest, f"Real GDP growth, {gdp_year:%Y}",
+                     "RdYlGn", lambda v: f"{v:+.1f}%", "map"))
     elif map_choice == "Population growth":
-        values = pop_latest["pct_change"]
-        title = f"Population growth, year to {pop_latest['ref_date'].max():%B %Y}"
-        scale, fmt = "Blues", lambda v: f"{v:+.1f}%"
+        maps.append((pop_latest["pct_change"],
+                     f"Population growth, year to {pop_latest['ref_date'].max():%B %Y}",
+                     "Blues", lambda v: f"{v:+.1f}%", "map"))
     else:
+        # Two separate maps for one industry: how big it is, and how fast it's growing.
         jobs = latest_by_region(kpis, "employment", industry_for_map)
-        if map_choice == "Industry's share of jobs":
-            totals = latest_by_region(kpis, "employment", ALL_INDUSTRIES)["value"]
-            values = jobs["value"] / totals * 100
-            title = f"{industry_for_map}: share of all jobs, {jobs['ref_date'].max():%B %Y}"
-            scale, fmt = "Purples", lambda v: f"{v:.1f}%"
-        else:
-            yoy = year_over_year(series(kpis, "employment", category=industry_for_map))
-            values = yoy.groupby("geo").tail(1).set_index("geo")["pct_change"]
-            title = f"{industry_for_map}: job growth, year to {jobs['ref_date'].max():%B %Y}"
-            scale, fmt = "RdYlGn", lambda v: f"{v:+.1f}%"
+        month = jobs["ref_date"].max()
+        totals = latest_by_region(kpis, "employment", ALL_INDUSTRIES)["value"]
+        yoy = year_over_year(series(kpis, "employment", category=industry_for_map))
+        maps.append((jobs["value"] / totals * 100, f"Share of all jobs, {month:%B %Y}",
+                     "Purples", lambda v: f"{v:.1f}%", "map"))
+        maps.append((yoy.groupby("geo").tail(1).set_index("geo")["pct_change"],
+                     f"Job growth, year to {month:%B %Y}",
+                     "RdYlGn", lambda v: f"{v:+.1f}%", "map_growth"))
+        st.markdown(f"**{industry_for_map}**")
 
-    values = values.drop(CANADA, errors="ignore").dropna()
-    event = st.plotly_chart(
-        province_map(values, title, scale, fmt, pop_latest["value"], highlight=focus),
-        use_container_width=True, on_select="rerun", selection_mode="points", key="map")
+    columns = st.columns(len(maps))
+    clicks = {}
+    for column, (values, title, scale, fmt, key) in zip(columns, maps):
+        values = values.drop(CANADA, errors="ignore").dropna()
+        with column:
+            event = st.plotly_chart(
+                province_map(values, title, scale, fmt, pop_latest["value"], highlight=focus,
+                             height=560 if len(maps) == 1 else 460),
+                use_container_width=True, on_select="rerun", selection_mode="points", key=key)
+        # Ignore the invisible framing anchors (they have no customdata).
+        points = [p for p in (event.selection.points if event and event.selection else [])
+                  if p.get("customdata")]
+        clicks[key] = points[0]["customdata"][0] if points else None
 
     # Clicking a bubble makes that region the headline region (once per new click).
-    points = [p for p in (event.selection.points if event and event.selection else [])
-              if p.get("customdata")]          # ignore the invisible framing anchors
-    clicked = points[0]["customdata"][0] if points else None
-    if clicked != st.session_state.get("map_last_click"):
-        st.session_state["map_last_click"] = clicked
-        if clicked and clicked != focus:
-            st.session_state["pending_focus"] = clicked
-            st.rerun()
+    for key, clicked in clicks.items():
+        last_key = f"{key}_last_click"
+        if clicked != st.session_state.get(last_key):
+            st.session_state[last_key] = clicked
+            if clicked and clicked != focus:
+                st.session_state["pending_focus"] = clicked
+                st.rerun()
 
-    missing = [g for g in GEO_POSITIONS if g not in values.index]
+    missing = [g for g in GEO_POSITIONS if g not in maps[0][0].index]
     st.caption("Click a bubble to make it the headline region. Bubble size shows population."
                + (f" Not published for: {', '.join(missing)}." if missing else ""))
 
