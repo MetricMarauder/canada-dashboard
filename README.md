@@ -106,3 +106,9 @@ st.metric("Unemployment rate", f"{canada.loc['unemployment_rate', 'value']:.1f}%
 per_capita = kpis[(kpis.kpi == "gdp_per_capita") & (kpis.geo_level != "country")]
 st.line_chart(per_capita, x="ref_date", y="value", color="geo_code")
 ```
+
+## Hosting online (Streamlit Community Cloud)
+
+1. Sign in at https://share.streamlit.io with your GitHub account.
+2. **Create app** → repo `MetricMarauder/canada-data`, branch `statcan-kpi-ingest`, main file `kpi_dashboard.py`, Python 3.12.
+3. Deploy. Packages come from `requirements.txt`; the dashboard starts from the committed `data/clean/kpis.parquet` and refreshes itself when StatCan publishes new data.

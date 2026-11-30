@@ -297,7 +297,7 @@ gdp_real,Real GDP (chained 2017 dollars),,Saskatchewan,SK,province,2025-01-01,an
 gdp_real,Real GDP (chained 2017 dollars),,Northwest Territories,NT,territory,2025-01-01,annual,4130000000.0,chained 2017 dollars,36100222,4203000000.0,-73000000.0,-1.7368546276469221
 gdp_real,Real GDP (chained 2017 dollars),,Nunavut,NU,territory,2025-01-01,annual,4256000000.0,chained 2017 dollars,36100222,4231000000.0,25000000.0,0.5908768612621129
 gdp_real,Real GDP (chained 2017 dollars),,Yukon,YT,territory,2025-01-01,annual,3403000000.0,chained 2017 dollars,36100222,3378000000.0,25000000.0,0.7400828892835998
-gdp_real_monthly,"Real GDP, monthly (Canada)",,Canada,CA,country,2026-08-01,monthly,2371635000000.0,"chained 2017 dollars, annualized",36100434,2336966000000.0,34669000000.0,1.4835046808554297
+gdp_real_monthly,"Real GDP, monthly (Canada)",,Canada,CA,country,2026-09-01,monthly,2383264000000.0,"chained 2017 dollars, annualized",36100434,2351987000000.0,31277000000.0,1.3298117719187985
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Canada,CA,country,2026-10-01,monthly,3.085299455535395,percent,derived,2.163164400494444,0.9221350550409513,
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Alberta,AB,province,2026-10-01,monthly,3.34872979214782,percent,derived,1.8224573780129205,1.5262724141348993,
 inflation_rate,"Inflation rate (CPI, 12-month change)",,British Columbia,BC,province,2026-10-01,monthly,2.509410288582181,percent,derived,2.0486555697823317,0.4607547187998495,
