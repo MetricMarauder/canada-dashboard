@@ -112,3 +112,7 @@ st.line_chart(per_capita, x="ref_date", y="value", color="geo_code")
 1. Sign in at https://share.streamlit.io with your GitHub account.
 2. **Create app** → repo `MetricMarauder/canada-data`, branch `statcan-kpi-ingest`, main file `kpi_dashboard.py`, Python 3.12.
 3. Deploy. Packages come from `requirements.txt`; the dashboard starts from the committed `data/clean/kpis.parquet` and refreshes itself when StatCan publishes new data.
+
+## Other scripts
+
+- `immigration_chart.py` — quarterly immigrants to Canada since 2015 (table 17100040) as a matplotlib bar chart. Moved here from the old `Desktop/Vision` folder. Needs `pip install stats_can matplotlib`; it caches downloads in `stats_can.h5` (not committed).

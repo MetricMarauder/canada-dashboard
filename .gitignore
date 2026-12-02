@@ -4,3 +4,5 @@ data/raw/
 data/clean/[0-9]*.parquet
 __pycache__/
 .DS_Store
+stats_can.h5
+*.h5
