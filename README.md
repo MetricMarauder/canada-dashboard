@@ -115,10 +115,10 @@ st.line_chart(per_capita, x="ref_date", y="value", color="geo_code")
 
 ## Public web page (GitHub Pages)
 
-A static copy of the dashboard is published at https://metricmarauder.github.io/canada-dashboard/ from the public repo `MetricMarauder/canada-dashboard`, which holds only the page and its data (this repo, with the code, stays private).
+A static copy of the dashboard is published at https://metricmarauder.github.io/canada-dashboard/, served by GitHub Pages from the `docs/` folder on `main`.
 
 - `site_template/index.html` is the page; it draws every chart in the browser with Plotly.js.
-- `python export_site.py` writes `site/index.html` and `site/data.json` from `data/clean/kpis.parquet`.
-- `python export_site.py --publish` does that and pushes to the public repo (cloning it into `site/` the first time).
+- `python export_site.py` writes `docs/index.html` and `docs/data.json` from `data/clean/kpis.parquet`.
+- `python export_site.py --publish` does that, commits `docs/` and pushes (run it on `main`).
 
-The page doesn't check StatCan on its own. To update it: `python build_kpis.py && python export_site.py --publish`.
+The page doesn't check StatCan on its own. To update it, on `main`: `python build_kpis.py && python export_site.py --publish`.

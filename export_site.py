@@ -1,15 +1,15 @@
 """
-Export the KPI dashboard as a static website (for GitHub Pages).
+Export the KPI dashboard as a static website (GitHub Pages serves it from docs/ on main).
 
-GitHub Pages can't run Python, so this writes the KPI data to site/data.json and
+GitHub Pages can't run Python, so this writes the KPI data to docs/data.json and
 copies site_template/index.html next to it; the page draws every chart in the
-browser with Plotly.js. Only the finished page and data are published, not the code.
+browser with Plotly.js.
 
-    python export_site.py              # write site/index.html + site/data.json
-    python export_site.py --publish    # ...then commit and push them to the public repo
+    python export_site.py              # write docs/index.html + docs/data.json
+    python export_site.py --publish    # ...then commit them and push (run on main)
 
-site/ is a checkout of the public repo (SITE_REPO); --publish clones it on first use.
 Run build_kpis.py first if you want the latest StatCan data.
+Live page: https://metricmarauder.github.io/canada-dashboard/
 """
 
 import argparse
@@ -24,8 +24,8 @@ PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 KPI_PATH = os.path.join(PROJECT_DIR, "data", "clean", "kpis.parquet")
 SOURCES_PATH = os.path.join(PROJECT_DIR, "data", "clean", "kpis_sources.json")
 TEMPLATE = os.path.join(PROJECT_DIR, "site_template", "index.html")
-SITE_DIR = os.path.join(PROJECT_DIR, "site")
-SITE_REPO = "MetricMarauder/canada-dashboard"
+SITE_DIR = os.path.join(PROJECT_DIR, "docs")
+PAGES_BRANCH = "main"
 
 # The CPI index itself isn't charted (inflation_rate is), so leave it out to keep the file small.
 SKIP_KPIS = {"cpi"}
@@ -85,35 +85,36 @@ def export():
     with open(os.path.join(SITE_DIR, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"))
     shutil.copyfile(TEMPLATE, os.path.join(SITE_DIR, "index.html"))
+    # Tell GitHub Pages to serve the files as they are (no Jekyll processing).
+    open(os.path.join(SITE_DIR, ".nojekyll"), "w").close()
     size = os.path.getsize(os.path.join(SITE_DIR, "data.json")) / 1e6
     print(f"Wrote {SITE_DIR}/index.html and data.json ({len(data['series'])} series, {size:.1f} MB)")
 
 
-def git(*args):
-    subprocess.run(["git", "-C", SITE_DIR, *args], check=True)
+def git(*args, check=True):
+    return subprocess.run(["git", "-C", PROJECT_DIR, *args], check=check,
+                          capture_output=True, text=True)
 
 
 def publish():
-    if not os.path.isdir(os.path.join(SITE_DIR, ".git")):
-        # Clone into a temp folder and move the .git in, keeping any files already exported.
-        temp = SITE_DIR + "_clone"
-        subprocess.run(["gh", "repo", "clone", SITE_REPO, temp], check=True)
-        shutil.move(os.path.join(temp, ".git"), os.path.join(SITE_DIR, ".git"))
-        shutil.rmtree(temp)
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if branch != PAGES_BRANCH:
+        raise SystemExit(f"You're on '{branch}'. The page is served from '{PAGES_BRANCH}': "
+                         f"switch to it (git switch {PAGES_BRANCH}) and run this again.")
     export()
-    git("add", "index.html", "data.json")
-    if subprocess.run(["git", "-C", SITE_DIR, "diff", "--cached", "--quiet"]).returncode == 0:
-        print("Site unchanged; nothing to publish.")
+    git("add", "docs")
+    if git("diff", "--cached", "--quiet", "--", "docs", check=False).returncode == 0:
+        print("Page unchanged; nothing to publish.")
         return
-    git("commit", "-m", f"Update dashboard ({pd.Timestamp.now():%Y-%m-%d})")
+    git("commit", "-m", f"Update dashboard page ({pd.Timestamp.now():%Y-%m-%d})", "--", "docs")
     git("push")
-    owner, name = SITE_REPO.split("/")
-    print(f"Published: https://{owner.lower()}.github.io/{name}/")
+    print("Pushed. GitHub Pages updates in a minute or two: "
+          "https://metricmarauder.github.io/canada-dashboard/")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--publish", action="store_true",
-                        help=f"commit and push the site to github.com/{SITE_REPO}")
+                        help=f"commit docs/ and push (must be on {PAGES_BRANCH})")
     args = parser.parse_args()
     publish() if args.publish else export()

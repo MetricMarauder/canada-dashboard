@@ -4,5 +4,3 @@ data/raw/
 data/clean/[0-9]*.parquet
 __pycache__/
 .DS_Store
-# Static site checkout (published to github.com/MetricMarauder/canada-dashboard)
-site/
