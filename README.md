@@ -112,3 +112,13 @@ st.line_chart(per_capita, x="ref_date", y="value", color="geo_code")
 1. Sign in at https://share.streamlit.io with your GitHub account.
 2. **Create app** → repo `MetricMarauder/canada-data`, branch `statcan-kpi-ingest`, main file `kpi_dashboard.py`, Python 3.12.
 3. Deploy. Packages come from `requirements.txt`; the dashboard starts from the committed `data/clean/kpis.parquet` and refreshes itself when StatCan publishes new data.
+
+## Public web page (GitHub Pages)
+
+A static copy of the dashboard is published at https://metricmarauder.github.io/canada-dashboard/ from the public repo `MetricMarauder/canada-dashboard`, which holds only the page and its data (this repo, with the code, stays private).
+
+- `site_template/index.html` is the page; it draws every chart in the browser with Plotly.js.
+- `python export_site.py` writes `site/index.html` and `site/data.json` from `data/clean/kpis.parquet`.
+- `python export_site.py --publish` does that and pushes to the public repo (cloning it into `site/` the first time).
+
+The page doesn't check StatCan on its own. To update it: `python build_kpis.py && python export_site.py --publish`.

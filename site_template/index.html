@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canada Economic Dashboard</title>
+<meta name="description" content="GDP, GDP per capita, population, unemployment, inflation and jobs by industry for Canada and its provinces and territories, from Statistics Canada.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍁</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff; --panel: #f6f7f9; --border: #e1e4e8; --text: #1f2328; --muted: #656d76;
+    --accent: #d62728; --good: #1a7f37; --bad: #cf222e; --info-bg: #ddf4ff; --info-border: #54aeff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1400px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  h2 { font-size: 1.3rem; margin: 24px 0 12px; }
+  .sub, .caption { color: var(--muted); font-size: 0.88rem; }
+  .caption { margin: 6px 0 14px; }
+  details.sources { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
+  details.sources table { margin-top: 6px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end;
+              background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+              padding: 12px 14px; margin-top: 16px; }
+  .control { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  select { font: inherit; font-size: 0.95rem; color: var(--text); padding: 6px 8px;
+           border: 1px solid var(--border); border-radius: 6px; background: #fff; max-width: 100%; }
+  .years { display: flex; gap: 6px; align-items: center; color: var(--text); }
+  .toggle { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 0.95rem; }
+  .toggle input { width: 18px; height: 18px; }
+  details.compare { position: relative; }
+  details.compare summary { list-style: none; cursor: pointer; font-size: 0.95rem; color: var(--text);
+                            padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+  details.compare summary::-webkit-details-marker { display: none; }
+  details.compare summary::after { content: " ▾"; color: var(--muted); }
+  .compare-list { position: absolute; z-index: 10; top: 110%; left: 0; background: #fff; min-width: 240px;
+                  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+                  box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  .compare-list label { display: flex; gap: 8px; align-items: center; padding: 3px 0; color: var(--text); }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .card .label { font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .value { font-size: 1.7rem; font-weight: 600; line-height: 1.25; }
+  .card .delta { font-size: 0.85rem; font-weight: 500; }
+  .delta.good { color: var(--good); } .delta.bad { color: var(--bad); } .delta.flat { color: var(--muted); }
+  @media (max-width: 1000px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px)  { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                               .card .value { font-size: 1.35rem; } }
+
+  .tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--border); margin-top: 22px;
+          scrollbar-width: thin; }
+  .tabs button { font: inherit; font-size: 0.92rem; background: none; border: none; padding: 9px 12px;
+                 color: var(--muted); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel { padding-top: 14px; }
+  .panel[hidden] { display: none; }
+  .row { display: grid; grid-template-columns: 2fr 3fr; gap: 16px; }
+  .row.even { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .row, .row.even { grid-template-columns: 1fr; } }
+  .chart { min-height: 380px; min-width: 0; }
+  .info { background: var(--info-bg); border: 1px solid var(--info-border); border-radius: 8px;
+          padding: 10px 14px; margin: 10px 0; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  th { background: var(--panel); font-weight: 600; position: sticky; top: 0; }
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: none; }
+  tr.focus td { background: #fff4e5; font-weight: 600; }
+  .bar { display: inline-flex; align-items: center; gap: 6px; }
+  .bar span { display: inline-block; height: 8px; background: #5b6abf; border-radius: 4px; }
+  .data-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; }
+  .data-controls label { display: flex; gap: 5px; align-items: center; font-size: 0.88rem; }
+  button.download { font: inherit; font-size: 0.9rem; padding: 7px 14px; border-radius: 6px; cursor: pointer;
+                    border: 1px solid var(--border); background: #fff; margin: 10px 0; }
+  button.download:hover { background: var(--panel); }
+  footer { margin-top: 32px; color: var(--muted); font-size: 0.82rem; }
+  #loading { padding: 40px 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🍁 Canada Economic Dashboard</h1>
+  <div class="sub" id="built">Loading data…</div>
+  <details class="sources"><summary>Source tables and release dates</summary><div id="sources"></div></details>
+
+  <div class="controls">
+    <label class="control">Headline region <select id="focus"></select></label>
+    <div class="control">Regions to compare in trend charts
+      <details class="compare"><summary id="compare-summary"></summary><div class="compare-list" id="compare"></div></details>
+    </div>
+    <div class="control">Years
+      <div class="years"><select id="year-from"></select> to <select id="year-to"></select></div>
+    </div>
+    <label class="control toggle" title="Off: current dollars (what was actually produced that year). On: real dollars, so growth isn't inflated by rising prices.">
+      <input type="checkbox" id="real"> Inflation-adjusted GDP (chained 2017 $)
+    </label>
+  </div>
+
+  <div id="loading">Loading charts…</div>
+  <div id="app" hidden>
+    <h2 id="glance-title"></h2>
+    <div class="cards" id="cards"></div>
+    <div class="caption" id="monthly-gdp"></div>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+
+    <section class="panel" data-tab="Map">
+      <label class="control" style="max-width:340px">Colour the map by <select id="map-choice"></select></label>
+      <div class="chart" id="map" style="min-height:560px"></div>
+      <div class="caption" id="map-caption"></div>
+    </section>
+
+    <section class="panel" data-tab="Provinces compared">
+      <div class="caption" id="overview-caption"></div>
+      <div class="table-wrap" id="overview"></div>
+    </section>
+
+    <section class="panel" data-tab="GDP">
+      <div class="row even"><div class="chart" id="gdp-monthly"></div><div class="chart" id="gdp-ranked"></div></div>
+      <div id="gdp-compare"><div class="chart" id="gdp-trend"></div><div class="chart" id="gdp-growth"></div></div>
+      <div class="info" id="gdp-empty" hidden>Pick regions to compare above to see GDP trends.</div>
+    </section>
+
+    <section class="panel" data-tab="GDP per capita">
+      <div class="row"><div class="chart" id="pc-ranked"></div><div class="chart" id="pc-trend"></div></div>
+      <div class="caption">GDP divided by the population on July 1 of the same year. The territories' small
+        populations and resource output make their per-person figures high.</div>
+    </section>
+
+    <section class="panel" data-tab="Unemployment">
+      <div class="row"><div class="chart" id="un-ranked"></div><div class="chart" id="un-trend"></div></div>
+      <div class="caption">Seasonally adjusted, people aged 15 and over. Not published for the territories.</div>
+    </section>
+
+    <section class="panel" data-tab="Inflation">
+      <div class="row"><div class="chart" id="inf-ranked"></div><div class="chart" id="inf-trend"></div></div>
+      <div class="caption">12-month change in the all-items Consumer Price Index (not seasonally adjusted).
+        Provincial CPI isn't published for the territories.</div>
+    </section>
+
+    <section class="panel" data-tab="Employment by industry">
+      <label class="control" style="max-width:420px">Industry for the trend chart <select id="industry"></select></label>
+      <div class="info" id="ind-empty" hidden></div>
+      <div id="ind-body">
+        <div class="chart" id="ind-ranked"></div>
+        <div class="chart" id="ind-trend"></div>
+        <p id="ind-changes-title"></p>
+        <div class="table-wrap" id="ind-changes"></div>
+        <div class="caption">Labour Force Survey, seasonally adjusted. Industries are the 17 that add up to total
+          employment; sector totals are in the trend chart's list.</div>
+      </div>
+    </section>
+
+    <section class="panel" data-tab="Industry share &amp; growth">
+      <div class="info" id="sg-empty" hidden></div>
+      <div class="chart" id="sg-chart"></div>
+      <div class="caption" id="sg-caption"></div>
+    </section>
+
+    <section class="panel" data-tab="Population">
+      <div class="row"><div class="chart" id="pop-ranked"></div><div class="chart" id="pop-trend"></div></div>
+    </section>
+
+    <section class="panel" data-tab="Data">
+      <div class="data-controls" id="data-kpis"></div>
+      <div class="caption" id="data-caption"></div>
+      <button class="download" id="download">Download as CSV</button>
+      <div class="table-wrap" style="max-height:520px" id="data-table"></div>
+    </section>
+  </div>
+
+  <footer>Source: Statistics Canada. Built from the StatCan Web Data Service; figures may be revised in later releases.</footer>
+</main>
+
+<script>
+"use strict";
+const CANADA = "Canada";
+const ALL_INDUSTRIES = "Total employed, all industries";
+const INDUSTRY_TOTALS = [ALL_INDUSTRIES, "Goods-producing sector", "Services-producing sector",
+                         "Wholesale and retail trade"];
+const DARK24 = ["#2E91E5", "#E15F99", "#1CA71C", "#FB0D0D", "#DA16FF", "#222A2A", "#B68100", "#750D86",
+                "#EB663B", "#511CFB", "#00A08B", "#FB00D1", "#FC0080"];
+const GEO_ORDER = ["Newfoundland and Labrador", "Prince Edward Island", "Nova Scotia", "New Brunswick",
+                   "Quebec", "Ontario", "Manitoba", "Saskatchewan", "Alberta", "British Columbia",
+                   "Yukon", "Northwest Territories", "Nunavut"];
+const GEO_COLOURS = Object.fromEntries(GEO_ORDER.map((g, i) => [g, DARK24[i]]));
+GEO_COLOURS[CANADA] = "#888888";
+const GEO_POSITIONS = {
+  "Newfoundland and Labrador": [48.8, -56.0], "Prince Edward Island": [46.4, -63.2],
+  "Nova Scotia": [44.9, -63.3], "New Brunswick": [46.6, -66.4], "Quebec": [51.5, -72.5],
+  "Ontario": [49.5, -85.5], "Manitoba": [54.5, -97.5], "Saskatchewan": [54.0, -105.9],
+  "Alberta": [54.5, -114.5], "British Columbia": [54.0, -124.5], "Yukon": [63.5, -135.5],
+  "Northwest Territories": [64.5, -119.0], "Nunavut": [66.5, -96.0],
+};
+const SCALES = {
+  Reds: ["rgb(255,245,240)", "rgb(254,224,210)", "rgb(252,187,161)", "rgb(252,146,114)", "rgb(251,106,74)", "rgb(239,59,44)", "rgb(203,24,29)", "rgb(165,15,21)", "rgb(103,0,13)"],
+  Oranges: ["rgb(255,245,235)", "rgb(254,230,206)", "rgb(253,208,162)", "rgb(253,174,107)", "rgb(253,141,60)", "rgb(241,105,19)", "rgb(217,72,1)", "rgb(166,54,3)", "rgb(127,39,4)"],
+  Greens: ["rgb(247,252,245)", "rgb(229,245,224)", "rgb(199,233,192)", "rgb(161,217,155)", "rgb(116,196,118)", "rgb(65,171,93)", "rgb(35,139,69)", "rgb(0,109,44)", "rgb(0,68,27)"],
+  Blues: ["rgb(247,251,255)", "rgb(222,235,247)", "rgb(198,219,239)", "rgb(158,202,225)", "rgb(107,174,214)", "rgb(66,146,198)", "rgb(33,113,181)", "rgb(8,81,156)", "rgb(8,48,107)"],
+  RdYlGn: ["rgb(165,0,38)", "rgb(215,48,39)", "rgb(244,109,67)", "rgb(253,174,97)", "rgb(254,224,139)", "rgb(255,255,191)", "rgb(217,239,139)", "rgb(166,217,106)", "rgb(102,189,99)", "rgb(26,152,80)", "rgb(0,104,55)"],
+};
+const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] };
+const STEP = { M: 1, Q: 3, A: 12 };
+const TABS = ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
+              "Employment by industry", "Industry share & growth", "Population", "Data"];
+
+let DATA, REGIONS;
+const state = { focus: CANADA, compare: ["Ontario", "Quebec", "British Columbia", "Alberta"],
+                from: 2001, to: 2026, real: false, tab: "Map", mapChoice: "Unemployment rate",
+                industry: ALL_INDUSTRIES, dataKpis: null };
+
+// ── Number and date formatting ──────────────────────────────────────────────
+const num = (v, d = 0) => v.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
+/** "+1.2" / "−1.2"; a change that rounds to zero is just "0.0", with no sign. */
+const signed = (v, d = 1) => Math.abs(v) < 0.5 / 10 ** d ? num(0, d) : (v >= 0 ? "+" : "−") + num(Math.abs(v), d);
+/** Good/bad colouring for a change, ignoring changes that round to zero. */
+const direction = (v, d = 1) => Math.abs(v) < 0.5 / 10 ** d ? null : v > 0;
+function money(v, d = 2) {
+  for (const [size, suffix] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]])
+    if (Math.abs(v) >= size) return `$${num(v / size, d)}${suffix}`;
+  return `$${num(v)}`;
+}
+function moneyShort(v) {
+  for (const [size, suffix] of [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"], [1, ""]])
+    if (Math.abs(v) >= size) {
+      const s = v / size, d = Math.abs(s) >= 100 ? 0 : Math.abs(s) >= 10 ? 1 : 2;
+      return `$${num(s, d)}${suffix}`;
+    }
+  return `$${num(v)}`;
+}
+function people(v) {
+  if (Math.abs(v) >= 1e6) return `${num(v / 1e6, 2)}M`;
+  if (Math.abs(v) >= 1e3) return `${num(v / 1e3, 1)}K`;
+  return num(v);
+}
+const monthYear = d => d.toLocaleString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
+const shortMonthYear = d => d.toLocaleString("en-CA", { month: "short", year: "numeric", timeZone: "UTC" });
+const year = d => String(d.getUTCFullYear());
+const iso = d => d.toISOString().slice(0, 10);
+const yearsBefore = (d, n) => new Date(Date.UTC(d.getUTCFullYear() - n, d.getUTCMonth(), 1));
+const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ── Data access ─────────────────────────────────────────────────────────────
+const cache = new Map();
+/** Points {d, v, prev, chg, pct, freq} for one KPI/region/category; prev is a year earlier. */
+function points(kpi, geo, category = "") {
+  const key = `${kpi}|${category}|${geo}`;
+  if (cache.has(key)) return cache.get(key);
+  const rec = DATA.series[key];
+  let out = [];
+  if (rec) {
+    const [y, m] = rec.s.split("-").map(Number), step = STEP[rec.f], lag = 12 / step;
+    out = rec.v.map((v, i) => {
+      const months = m - 1 + i * step;
+      const prev = i >= lag ? rec.v[i - lag] : null;
+      const ok = v != null && prev != null;
+      return { d: new Date(Date.UTC(y + Math.floor(months / 12), months % 12, 1)), v, prev,
+               chg: ok ? v - prev : null, pct: ok ? (v / prev - 1) * 100 : null, freq: rec.f };
+    }).filter(p => p.v != null);
+  }
+  cache.set(key, out);
+  return out;
+}
+const last = pts => pts.length ? pts[pts.length - 1] : null;
+const inYears = pts => pts.filter(p => p.d.getUTCFullYear() >= state.from && p.d.getUTCFullYear() <= state.to);
+/** Latest point of one KPI for every region that has it: {region: point}. */
+function latestBy(kpi, category = "") {
+  const out = {};
+  for (const r of REGIONS) { const p = last(points(kpi, r, category)); if (p) out[r] = p; }
+  return out;
+}
+const maxDate = byRegion => new Date(Math.max(...Object.values(byRegion).map(p => +p.d)));
+const without = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
+const gdpKpi = () => state.real ? "gdp_real" : "gdp_nominal";
+const perCapitaKpi = () => state.real ? "gdp_per_capita_real" : "gdp_per_capita";
+const dollarsNote = () => state.real ? "chained 2017 $" : "current $";
+
+// ── Charts ──────────────────────────────────────────────────────────────────
+const baseLayout = (title, extra = {}) => ({
+  title: { text: title, font: { size: 16 }, x: 0.01, xanchor: "left" },
+  font: { family: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size: 12 },
+  paper_bgcolor: "#fff", plot_bgcolor: "#fff", ...extra,
+});
+const gridAxis = extra => ({ gridcolor: "#eceff3", zerolinecolor: "#d0d7de", automargin: true, ...extra });
+
+/** Line per region; `reference` (Canada) is drawn dashed grey. `pick` picks the y value. */
+function lineChart(el, regions, kpi, title, yTitle, { category = "", yFormat, reference, pick = p => p.v,
+                                                     hline } = {}) {
+  const trace = (geo, dash) => {
+    const pts = inYears(points(kpi, geo, category)).filter(p => pick(p) != null);
+    return { x: pts.map(p => iso(p.d)), y: pts.map(pick), name: geo, mode: "lines", type: "scatter",
+             line: { color: dash ? "#888" : GEO_COLOURS[geo], dash: dash ? "dash" : "solid", width: 2 } };
+  };
+  const traces = regions.map(g => trace(g, false));
+  if (reference) traces.push(trace(CANADA, true));
+  const shapes = [], annotations = [];
+  if (hline) {
+    shapes.push({ type: "line", xref: "paper", x0: 0, x1: 1, y0: hline.y, y1: hline.y,
+                  line: { color: hline.color, dash: hline.dash || "solid", width: 1 } });
+    if (hline.text) annotations.push({ xref: "paper", x: 0, y: hline.y, text: hline.text, showarrow: false,
+                                       xanchor: "left", yanchor: "bottom", font: { color: hline.color } });
+  }
+  Plotly.react(el, traces, baseLayout(title, {
+    hovermode: "x unified", legend: { orientation: "h", y: -0.15 }, margin: { t: 50, b: 10, l: 10, r: 10 },
+    xaxis: gridAxis({}), yaxis: gridAxis({ title: { text: yTitle }, tickformat: yFormat }),
+    shapes, annotations, height: 420,
+  }), PLOT_CONFIG);
+}
+
+/** Horizontal bars sorted by value; `canada` adds a dashed reference line. */
+function rankedBar(el, items, title, xTitle, fmt, { canada, highlight, rowHeight = 32 } = {}) {
+  items = items.filter(i => i.value != null).sort((a, b) => a.value - b.value);
+  const labels = items.map(i => i.label);
+  const layout = baseLayout(title, {
+    showlegend: false, margin: { t: 50, b: 10, l: 10, r: 60 }, height: Math.max(300, rowHeight * items.length + 80),
+    xaxis: gridAxis({ title: { text: xTitle } }), yaxis: gridAxis({ categoryorder: "array", categoryarray: labels }),
+    shapes: [], annotations: [],
+  });
+  if (canada != null) {
+    layout.shapes.push({ type: "line", yref: "paper", y0: 0, y1: 1, x0: canada, x1: canada,
+                         line: { color: "#888", dash: "dash", width: 1 } });
+    layout.annotations.push({ yref: "paper", y: 1, x: canada, text: "Canada", showarrow: false, yanchor: "bottom" });
+  }
+  Plotly.react(el, [{
+    type: "bar", orientation: "h", x: items.map(i => i.value), y: labels,
+    marker: { color: labels.map(l => l === highlight ? "#d62728" : "#1f77b4") },
+    text: items.map(i => fmt(i.value)), textposition: "outside", cliponaxis: false,
+    hovertemplate: "%{y}: %{text}<extra></extra>",
+  }], layout, PLOT_CONFIG);
+}
+
+/** Bubble map: one bubble per region, coloured by value, sized by population. Click = new headline region. */
+function provinceMap(el, values, title, scale, fmt) {
+  const pop = latestBy("population");
+  const geos = Object.keys(values).filter(g => GEO_POSITIONS[g]);
+  let sizes = geos.map(g => Math.sqrt(Math.max(pop[g] ? pop[g].v : 0, 0)));
+  const biggest = Math.max(...sizes);
+  sizes = sizes.map(s => Math.max(s, biggest * 0.25));
+  const colours = SCALES[scale];
+  const anchors = [...Object.values(GEO_POSITIONS), [43.0, -96.0], [71.0, -96.0]];
+  Plotly.react(el, [
+    { type: "scattergeo", lat: geos.map(g => GEO_POSITIONS[g][0]), lon: geos.map(g => GEO_POSITIONS[g][1]),
+      mode: "markers+text", text: geos.map(g => fmt(values[g])), customdata: geos, textposition: "middle center",
+      textfont: { color: "black", size: 11 }, hovertemplate: "<b>%{customdata}</b><br>%{text}<extra></extra>",
+      marker: { size: sizes, sizemode: "area", sizeref: 2 * biggest / 55 ** 2, color: geos.map(g => values[g]),
+                colorscale: colours.map((c, i) => [i / (colours.length - 1), c]), showscale: true,
+                colorbar: { title: { text: "" }, thickness: 14 },
+                line: { color: "black", width: geos.map(g => g === state.focus ? 3 : 0.5) } } },
+    { type: "scattergeo", lat: anchors.map(a => a[0]), lon: anchors.map(a => a[1]), mode: "markers",
+      marker: { size: 1, opacity: 0 }, hoverinfo: "skip", showlegend: false },
+  ], baseLayout(title, {
+    height: 560, margin: { t: 50, b: 0, l: 0, r: 0 }, showlegend: false,
+    geo: { resolution: 50, showcountries: true, countrycolor: "#666", showland: true, landcolor: "#f4f4f4",
+           showlakes: true, lakecolor: "#e6f0fa", showocean: true, oceancolor: "#eef4fa",
+           projection: { type: "conic conformal", rotation: { lon: -96 }, parallels: [49, 77] },
+           fitbounds: "locations" },
+  }), PLOT_CONFIG);
+  if (!el.dataset.bound) {
+    el.dataset.bound = "1";
+    el.on("plotly_click", e => {
+      const p = e.points.find(p => p.customdata);
+      if (p && p.customdata !== state.focus) setFocus(p.customdata);
+    });
+  }
+}
+
+/** Each industry's share of all jobs and job growth for one region's latest month, or null. */
+function industrySnapshot(geo) {
+  const total = last(points("employment", geo, ALL_INDUSTRIES));
+  if (!total) return null;
+  const rows = [];
+  for (const cat of DATA.industries) {
+    if (INDUSTRY_TOTALS.includes(cat)) continue;
+    const p = points("employment", geo, cat).find(p => +p.d === +total.d);
+    if (p) rows.push({ industry: cat, ...p, share: p.v / total.v * 100 });
+  }
+  return { rows, month: total.d, total: total.v };
+}
+
+/** Two panels sharing one list of industries: share of jobs (left), job growth (right). */
+function shareGrowthChart(el, snap, title, region, canada) {
+  const data = [...snap.rows].sort((a, b) => a.share - b.share);
+  const order = data.map(r => r.industry);
+  const traces = [];
+  if (canada) {
+    const byName = Object.fromEntries(canada.rows.map(r => [r.industry, r]));
+    const c = order.map(n => byName[n] || {});
+    const grey = { color: "#9e9e9e" };
+    traces.push({ type: "bar", orientation: "h", y: order, x: c.map(r => r.share), marker: grey, width: 0.25,
+                  name: "Canada", legendgroup: "canada", xaxis: "x", yaxis: "y",
+                  hovertemplate: "%{y}<br>Canada: %{x:.1f}% of jobs<extra></extra>" });
+    traces.push({ type: "bar", orientation: "h", y: order, x: c.map(r => r.pct), marker: grey, width: 0.25,
+                  name: "Canada", legendgroup: "canada", showlegend: false, xaxis: "x2", yaxis: "y",
+                  hovertemplate: "%{y}<br>Canada: %{x:+.1f}%<extra></extra>" });
+  }
+  traces.push({ type: "bar", orientation: "h", y: order, x: data.map(r => r.share), marker: { color: "#5b6abf" },
+                width: 0.45, name: region, showlegend: !!canada, xaxis: "x", yaxis: "y",
+                text: data.map(r => `${num(r.share, 1)}%`), textposition: "outside", cliponaxis: false,
+                customdata: data.map(r => `${people(r.v)} jobs (was ${people(r.prev)})`),
+                hovertemplate: "%{y}<br>%{x:.1f}% of jobs<br>%{customdata}<extra></extra>" });
+  traces.push({ type: "bar", orientation: "h", y: order, x: data.map(r => r.pct), width: 0.45, showlegend: false,
+                marker: { color: data.map(r => r.pct >= 0 ? "#2ca02c" : "#d62728") }, xaxis: "x2", yaxis: "y",
+                name: region, text: data.map(r => `${signed(r.pct)}%`), textposition: "outside", cliponaxis: false,
+                customdata: data.map(r => `${r.chg >= 0 ? "+" : "−"}${num(Math.abs(r.chg))} jobs`),
+                hovertemplate: "%{y}<br>%{x:+.1f}% (%{customdata})<extra></extra>" });
+
+  let span = Math.max(...data.map(r => Math.abs(r.pct)));
+  let topShare = Math.max(...data.map(r => r.share));
+  if (canada) {
+    span = Math.max(span, ...canada.rows.map(r => Math.abs(r.pct)));
+    topShare = Math.max(topShare, ...canada.rows.map(r => r.share));
+  }
+  const panelTitle = (text, x) => ({ text: `<b>${text}</b>`, xref: "paper", yref: "paper", x, y: 1, xanchor: "center",
+                                     yanchor: "bottom", showarrow: false, font: { size: 13 } });
+  Plotly.react(el, traces, baseLayout(title, {
+    barmode: "group", bargap: 0.2, height: Math.max(420, (canada ? 38 : 30) * order.length + 150),
+    margin: { t: 80, b: 10, l: 10, r: 30 }, legend: { orientation: "h", y: -0.06, x: 0.5, xanchor: "center" },
+    xaxis: gridAxis({ domain: [0, 0.485], range: [0, topShare * 1.25], ticksuffix: "%" }),
+    xaxis2: gridAxis({ domain: [0.515, 1], range: [-span * 1.35, span * 1.35], ticksuffix: "%", zeroline: false }),
+    yaxis: gridAxis({ categoryorder: "array", categoryarray: order }),
+    annotations: [panelTitle("Share of all jobs", 0.2425), panelTitle("Job growth, past 12 months", 0.7575)],
+    shapes: [{ type: "line", xref: "x2", yref: "paper", x0: 0, x1: 0, y0: 0, y1: 1, line: { color: "#999", width: 1 } }],
+  }), PLOT_CONFIG);
+}
+
+// ── Page sections ───────────────────────────────────────────────────────────
+function renderCards() {
+  const cards = [];
+  const headline = (kpi, label, fmt, { kind = "pct", inverse = false } = {}) => {
+    const p = last(points(kpi, state.focus));
+    if (!p) return cards.push({ label, value: "n/a", title: "Not published for this region" });
+    const period = p.freq === "A" ? year(p.d) : shortMonthYear(p.d);
+    let delta = null, good = null;
+    if (p.prev != null) {
+      const change = kind === "pts" ? p.chg : p.pct;
+      delta = kind === "pts" ? `${signed(change)} pts y/y` : `${signed(change)}% y/y`;
+      const up = direction(change); good = up == null ? null : up !== inverse;
+    }
+    cards.push({ label: `${label} · ${period}`, value: fmt(p.v), delta, good,
+                 title: `${DATA.kpis[kpi].label}, ${period}. Change is versus one year earlier.` });
+  };
+  headline(gdpKpi(), "GDP", moneyShort);
+  const growth = points("gdp_real", state.focus).filter(p => p.pct != null);
+  if (growth.length >= 2) {
+    const [prev, now] = growth.slice(-2), diff = now.pct - prev.pct;
+    cards.push({ label: `Growth · ${year(now.d)}`, value: `${signed(now.pct)}%`, delta: `${signed(diff)} pts`,
+                 good: direction(diff),
+                 title: "Real (inflation-adjusted) GDP growth; change is versus the prior year's growth rate." });
+  } else cards.push({ label: "Growth", value: "n/a" });
+  headline(perCapitaKpi(), "Per capita", moneyShort);
+  headline("population", "Population", people);
+  headline("unemployment_rate", "Jobless", v => `${num(v, 1)}%`, { kind: "pts", inverse: true });
+  headline("inflation_rate", "Inflation", v => `${num(v, 1)}%`, { kind: "pts", inverse: true });
+
+  document.getElementById("glance-title").textContent = `${state.focus} at a glance`;
+  document.getElementById("cards").innerHTML = cards.map(c => `
+    <div class="card" title="${escapeHtml(c.title || "")}">
+      <div class="label">${escapeHtml(c.label)}</div>
+      <div class="value">${escapeHtml(c.value)}</div>
+      ${c.delta ? `<div class="delta ${c.good == null ? "flat" : c.good ? "good" : "bad"}">${
+        c.delta.startsWith("−") ? "↓ " : c.delta.startsWith("+") ? "↑ " : ""}${escapeHtml(c.delta)}</div>` : ""}
+    </div>`).join("");
+
+  const monthly = last(points("gdp_real_monthly", CANADA));
+  document.getElementById("monthly-gdp").textContent = state.focus === CANADA && monthly
+    ? `Most recent monthly real GDP (${monthYear(monthly.d)}): ${money(monthly.v)} annualized, ` +
+      `${signed(monthly.pct)}% vs a year earlier.` : "";
+}
+
+const MAP_CHOICES = () => ["Unemployment rate", "Inflation rate", `GDP per capita (${dollarsNote()})`,
+                           "Real GDP growth", "Population growth"];
+
+function realGrowthAt(date) {
+  const out = {};
+  for (const r of REGIONS) {
+    const p = points("gdp_real", r).find(p => +p.d === +date);
+    if (p && p.pct != null) out[r] = p.pct;
+  }
+  return out;
+}
+const values = byRegion => Object.fromEntries(Object.entries(byRegion).map(([g, p]) => [g, p.v]));
+
+function renderMap() {
+  const select = document.getElementById("map-choice");
+  const choices = MAP_CHOICES();
+  if (!choices.includes(state.mapChoice)) state.mapChoice = choices.find(c => c.startsWith(state.mapChoice.slice(0, 6))) || choices[0];
+  select.innerHTML = choices.map(c => `<option${c === state.mapChoice ? " selected" : ""}>${escapeHtml(c)}</option>`).join("");
+  let vals, title, scale, fmt;
+  const choice = state.mapChoice;
+  if (choice === "Unemployment rate") {
+    const u = latestBy("unemployment_rate");
+    vals = values(u); title = `Unemployment rate, ${monthYear(maxDate(u))}`; scale = "Reds"; fmt = v => `${num(v, 1)}%`;
+  } else if (choice === "Inflation rate") {
+    const i = latestBy("inflation_rate");
+    vals = values(i); title = `Inflation (CPI, 12-month change), ${monthYear(maxDate(i))}`; scale = "Oranges";
+    fmt = v => `${num(v, 1)}%`;
+  } else if (choice.startsWith("GDP per capita")) {
+    const pc = latestBy(perCapitaKpi());
+    vals = values(pc); title = `GDP per person, ${year(maxDate(pc))} (${dollarsNote()})`; scale = "Greens";
+    fmt = v => `$${num(v / 1e3)}K`;
+  } else if (choice === "Real GDP growth") {
+    const gdpYear = maxDate(latestBy(gdpKpi()));
+    vals = realGrowthAt(gdpYear); title = `Real GDP growth, ${year(gdpYear)}`; scale = "RdYlGn"; fmt = v => `${signed(v)}%`;
+  } else {
+    const p = latestBy("population");
+    vals = Object.fromEntries(Object.entries(p).filter(([, x]) => x.pct != null).map(([g, x]) => [g, x.pct]));
+    title = `Population growth, year to ${monthYear(maxDate(p))}`; scale = "Blues"; fmt = v => `${signed(v)}%`;
+  }
+  vals = without(vals, CANADA);
+  provinceMap(document.getElementById("map"), vals, title, scale, fmt);
+  const missing = Object.keys(GEO_POSITIONS).filter(g => !(g in vals));
+  document.getElementById("map-caption").textContent = "Click a bubble to make it the headline region. " +
+    "Bubble size shows population." + (missing.length ? ` Not published for: ${missing.join(", ")}.` : "");
+}
+
+function renderOverview() {
+  const gdp = latestBy(gdpKpi()), gdpYear = maxDate(gdp), growth = realGrowthAt(gdpYear);
+  const pc = latestBy(perCapitaKpi()), pop = latestBy("population");
+  const un = latestBy("unemployment_rate"), inf = latestBy("inflation_rate");
+  const canadaGdp = gdp[CANADA] ? gdp[CANADA].v : null;
+  const cell = (v, f) => v == null ? "—" : f(v);
+  const rows = REGIONS.map(r => {
+    const share = gdp[r] && canadaGdp ? gdp[r].v / canadaGdp * 100 : null;
+    return `<tr class="${r === state.focus ? "focus" : ""}"><td>${escapeHtml(r)}</td>
+      <td>${cell(gdp[r] && gdp[r].v, v => num(v / 1e9, 1))}</td>
+      <td>${cell(share, v => `<span class="bar"><span style="width:${Math.max(v, 0.5) * 0.9}px"></span>${num(v, 1)}%</span>`)}</td>
+      <td>${cell(growth[r], v => `${signed(v)}%`)}</td>
+      <td>${cell(pc[r] && pc[r].v, v => num(v))}</td>
+      <td>${cell(pop[r] && pop[r].v, v => num(v / 1e6, 2))}</td>
+      <td>${cell(pop[r] && pop[r].pct, v => `${signed(v, 2)}%`)}</td>
+      <td>${cell(un[r] && un[r].v, v => `${num(v, 1)}%`)}</td>
+      <td>${cell(inf[r] && inf[r].v, v => `${num(v, 1)}%`)}</td></tr>`;
+  }).join("");
+  document.getElementById("overview").innerHTML = `<table><thead><tr><th>Region</th>
+    <th title="${dollarsNote()}">GDP ${year(gdpYear)} ($B)</th><th title="Share of Canada's GDP">Share of GDP</th>
+    <th title="Real GDP, vs previous year">Real growth ${year(gdpYear)}</th>
+    <th title="${dollarsNote()}">GDP per capita ($)</th><th>Population (M)</th><th>Pop. growth (1 yr)</th>
+    <th>Unemployment</th><th title="CPI, 12-month change">Inflation</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.getElementById("overview-caption").textContent = `Latest available period for each measure. ` +
+    `Unemployment and inflation are ${monthYear(maxDate(un))}; population is ${monthYear(maxDate(pop))}. ` +
+    "The Labour Force Survey and the provincial CPI don't cover the territories.";
+}
+
+function renderGdp() {
+  lineChart(document.getElementById("gdp-monthly"), [CANADA], "gdp_real_monthly", "Canada's real GDP, monthly",
+            "Chained 2017 $ (annualized)");
+  const gdp = without(latestBy(gdpKpi()), CANADA);
+  rankedBar(document.getElementById("gdp-ranked"), Object.entries(gdp).map(([g, p]) => ({ label: g, value: p.v })),
+            `GDP by province/territory, ${year(maxDate(gdp))} (${dollarsNote()})`, "GDP", v => money(v),
+            { highlight: state.focus });
+  const hasCompare = state.compare.length > 0;
+  document.getElementById("gdp-compare").hidden = !hasCompare;
+  document.getElementById("gdp-empty").hidden = hasCompare;
+  if (hasCompare) {
+    lineChart(document.getElementById("gdp-trend"), state.compare, gdpKpi(), `GDP over time (${dollarsNote()})`, "GDP");
+    lineChart(document.getElementById("gdp-growth"), state.compare, "gdp_real", "Real GDP growth, year over year",
+              "% change", { pick: p => p.pct, reference: true, hline: { y: 0, color: "#ccc" } });
+  }
+}
+
+function renderPerCapita() {
+  const pc = latestBy(perCapitaKpi());
+  rankedBar(document.getElementById("pc-ranked"),
+            Object.entries(without(pc, CANADA)).map(([g, p]) => ({ label: g, value: p.v })),
+            `GDP per person, ${year(maxDate(pc))} (${dollarsNote()})`, "Dollars per person", v => `$${num(v / 1e3)}K`,
+            { canada: pc[CANADA] && pc[CANADA].v, highlight: state.focus });
+  lineChart(document.getElementById("pc-trend"), state.compare, perCapitaKpi(),
+            `GDP per person over time (${dollarsNote()})`, "Dollars per person", { yFormat: "$,.0f", reference: true });
+}
+
+function renderRateTab(kpi, rankedId, trendId, rankedTitle, xTitle, trendTitle, yTitle, hline) {
+  const latest = latestBy(kpi);
+  rankedBar(document.getElementById(rankedId),
+            Object.entries(without(latest, CANADA)).map(([g, p]) => ({ label: g, value: p.v })),
+            `${rankedTitle}, ${monthYear(maxDate(latest))}`, xTitle, v => `${num(v, 1)}%`,
+            { canada: latest[CANADA] && latest[CANADA].v, highlight: state.focus });
+  lineChart(document.getElementById(trendId), state.compare, kpi, trendTitle, yTitle, { reference: true, hline });
+}
+
+function renderIndustry() {
+  const select = document.getElementById("industry");
+  const industries = [...DATA.industries].sort((a, b) =>
+    (a !== ALL_INDUSTRIES) - (b !== ALL_INDUSTRIES) || INDUSTRY_TOTALS.includes(a) - INDUSTRY_TOTALS.includes(b)
+    || a.localeCompare(b));
+  select.innerHTML = industries.map(i => `<option${i === state.industry ? " selected" : ""}>${escapeHtml(i)}</option>`).join("");
+  const snap = industrySnapshot(state.focus);
+  document.getElementById("ind-body").hidden = !snap;
+  const empty = document.getElementById("ind-empty");
+  empty.hidden = !!snap;
+  if (!snap) {
+    empty.textContent = `The Labour Force Survey doesn't publish employment by industry for ${state.focus}. ` +
+                        "Pick Canada or a province as the headline region.";
+    return;
+  }
+  rankedBar(document.getElementById("ind-ranked"), snap.rows.map(r => ({ label: r.industry, value: r.v })),
+            `Jobs by industry in ${state.focus}, ${monthYear(snap.month)}`, "People employed", people,
+            { highlight: state.industry });
+  lineChart(document.getElementById("ind-trend"), state.compare, "employment", `${state.industry}: people employed`,
+            "People", { category: state.industry, yFormat: ",.0f" });
+  document.getElementById("ind-changes-title").innerHTML = `<b>Biggest changes over the past year in ` +
+    `${escapeHtml(state.focus)}</b> (${monthYear(yearsBefore(snap.month, 1))} to ${monthYear(snap.month)})`;
+  const rows = [...snap.rows].sort((a, b) => b.chg - a.chg).map(r => `<tr><td>${escapeHtml(r.industry)}</td>
+    <td>${num(r.v)}</td><td>${num(r.prev)}</td><td>${r.chg >= 0 ? "+" : "−"}${num(Math.abs(r.chg))}</td>
+    <td>${signed(r.pct)}%</td></tr>`).join("");
+  document.getElementById("ind-changes").innerHTML = `<table><thead><tr><th>Industry</th><th>Jobs now</th>
+    <th>A year ago</th><th>Change</th><th>% change</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderShareGrowth() {
+  const snap = industrySnapshot(state.focus);
+  const empty = document.getElementById("sg-empty"), chart = document.getElementById("sg-chart");
+  empty.hidden = !!snap; chart.hidden = !snap;
+  if (!snap) {
+    empty.textContent = `The Labour Force Survey doesn't publish employment by industry for ${state.focus}. ` +
+                        "Pick Canada or a province as the headline region.";
+    document.getElementById("sg-caption").textContent = "";
+    return;
+  }
+  const canada = state.focus === CANADA ? null : industrySnapshot(CANADA);
+  shareGrowthChart(chart, snap, `Jobs by industry in ${state.focus}: how big, and how fast they're growing ` +
+                   `(${monthYear(snap.month)})`, state.focus, canada);
+  const growing = [...snap.rows].sort((a, b) => b.pct - a.pct);
+  const top = growing[0], bottom = growing[growing.length - 1];
+  const jobs = snap.rows.reduce((s, r) => s + r.v, 0);
+  document.getElementById("sg-caption").textContent =
+    `Left: each industry's share of the ${people(jobs)} jobs in ${state.focus}. Right: change in jobs from ` +
+    `${monthYear(yearsBefore(snap.month, 1))} to ${monthYear(snap.month)}. Fastest growing: ${top.industry} ` +
+    `(${signed(top.pct)}%); weakest: ${bottom.industry} (${signed(bottom.pct)}%).` +
+    (canada ? " Thin grey bars show Canada for comparison." : "") +
+    " Labour Force Survey, seasonally adjusted; hover a bar for job counts.";
+}
+
+function renderPopulation() {
+  const pop = latestBy("population");
+  rankedBar(document.getElementById("pop-ranked"),
+            Object.entries(without(pop, CANADA)).map(([g, p]) => ({ label: g, value: p.pct })),
+            `Population growth, year to ${monthYear(maxDate(pop))}`, "% change", v => `${signed(v, 2)}%`,
+            { canada: pop[CANADA] && pop[CANADA].pct, highlight: state.focus });
+  lineChart(document.getElementById("pop-trend"), state.compare, "population", "Population", "People",
+            { yFormat: ",.0f" });
+}
+
+/** Rows for the Data tab: chosen KPIs, headline + compared regions, chosen years. */
+function dataRows() {
+  const rows = [];
+  for (const kpi of state.dataKpis) {
+    const categories = kpi === "employment" ? DATA.industries : [""];
+    for (const geo of [state.focus, ...state.compare.filter(g => g !== state.focus)])
+      for (const cat of categories)
+        for (const p of inYears(points(kpi, geo, cat)))
+          rows.push([kpi, DATA.kpis[kpi].label, cat, geo, iso(p.d), { M: "monthly", Q: "quarterly", A: "annual" }[p.freq],
+                     p.v, DATA.kpis[kpi].unit]);
+  }
+  return rows;
+}
+const DATA_HEADER = ["kpi", "kpi_label", "category", "geo", "ref_date", "frequency", "value", "unit"];
+
+function renderData() {
+  const kpis = Object.keys(DATA.kpis).sort();
+  if (!state.dataKpis) state.dataKpis = kpis.filter(k => k !== "employment");
+  document.getElementById("data-kpis").innerHTML = kpis.map(k => `<label title="${escapeHtml(DATA.kpis[k].label)}">
+    <input type="checkbox" value="${k}"${state.dataKpis.includes(k) ? " checked" : ""}> ${k}</label>`).join("");
+  const rows = dataRows(), shown = rows.slice(0, 300);
+  document.getElementById("data-caption").textContent = `${num(rows.length)} rows for ${state.focus}` +
+    (state.compare.length ? ` and ${state.compare.length} compared regions` : "") + `, ${state.from}–${state.to}.` +
+    (rows.length > shown.length ? ` Showing the first ${shown.length}; the download has them all.` : "") +
+    " Employment has a row per industry, so it's off by default.";
+  document.getElementById("data-table").innerHTML = `<table><thead><tr>${DATA_HEADER.map(h => `<th>${h}</th>`).join("")}
+    </tr></thead><tbody>${shown.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function downloadCsv() {
+  const quote = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const csv = [DATA_HEADER, ...dataRows()].map(r => r.map(quote).join(",")).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  link.download = "canada_kpis.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+const RENDER_TAB = {
+  "Map": renderMap, "Provinces compared": renderOverview, "GDP": renderGdp, "GDP per capita": renderPerCapita,
+  "Unemployment": () => renderRateTab("unemployment_rate", "un-ranked", "un-trend", "Unemployment rate", "%",
+                                      "Unemployment rate, monthly", "% of labour force"),
+  "Inflation": () => renderRateTab("inflation_rate", "inf-ranked", "inf-trend", "Inflation",
+                                   "% change in prices over 12 months", "Inflation rate, monthly",
+                                   "% change vs a year earlier",
+                                   { y: 2, color: "#2ca02c", dash: "dot", text: "Bank of Canada 2% target" }),
+  "Employment by industry": renderIndustry, "Industry share & growth": renderShareGrowth,
+  "Population": renderPopulation, "Data": renderData,
+};
+
+function render() {
+  renderCards();
+  for (const panel of document.querySelectorAll(".panel")) panel.hidden = panel.dataset.tab !== state.tab;
+  for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", b.textContent === state.tab);
+  RENDER_TAB[state.tab]();
+}
+
+function setFocus(region) {
+  state.focus = region;
+  document.getElementById("focus").value = region;
+  render();
+}
+
+// ── Controls ────────────────────────────────────────────────────────────────
+function setupControls() {
+  const focus = document.getElementById("focus");
+  focus.innerHTML = REGIONS.map(r => `<option>${escapeHtml(r)}</option>`).join("");
+  focus.value = state.focus;
+  focus.addEventListener("change", () => setFocus(focus.value));
+
+  const compare = document.getElementById("compare");
+  const summary = document.getElementById("compare-summary");
+  const updateSummary = () => summary.textContent = state.compare.length
+    ? (state.compare.length <= 2 ? state.compare.join(", ") : `${state.compare.length} regions`) : "None";
+  compare.innerHTML = REGIONS.filter(r => r !== CANADA).map(r => `<label><input type="checkbox" value="${escapeHtml(r)}"
+    ${state.compare.includes(r) ? "checked" : ""}><span class="swatch" style="background:${GEO_COLOURS[r]}"></span>
+    ${escapeHtml(r)}</label>`).join("");
+  compare.addEventListener("change", () => {
+    state.compare = [...compare.querySelectorAll("input:checked")].map(i => i.value);
+    updateSummary(); render();
+  });
+  updateSummary();
+  document.addEventListener("click", e => {          // close the compare list when clicking elsewhere
+    const box = document.querySelector("details.compare");
+    if (box.open && !box.contains(e.target)) box.open = false;
+  });
+
+  const lastYear = Math.max(...Object.values(DATA.series).map(s => {
+    const [y, m] = s.s.split("-").map(Number); return y + Math.floor((m - 1 + (s.v.length - 1) * STEP[s.f]) / 12);
+  }));
+  state.to = lastYear; state.from = lastYear - 25;
+  const yearOptions = sel => { for (let y = 1976; y <= lastYear; y++) sel.add(new Option(y, y)); };
+  const from = document.getElementById("year-from"), to = document.getElementById("year-to");
+  yearOptions(from); yearOptions(to);
+  from.value = state.from; to.value = state.to;
+  const onYears = () => {
+    state.from = Math.min(+from.value, +to.value); state.to = Math.max(+from.value, +to.value);
+    from.value = state.from; to.value = state.to; render();
+  };
+  from.addEventListener("change", onYears); to.addEventListener("change", onYears);
+
+  const real = document.getElementById("real");
+  real.addEventListener("change", () => { state.real = real.checked; render(); });
+
+  document.getElementById("tabs").innerHTML = TABS.map(t =>
+    `<button role="tab" aria-selected="false">${escapeHtml(t)}</button>`).join("");
+  document.getElementById("tabs").addEventListener("click", e => {
+    if (e.target.tagName === "BUTTON") { state.tab = e.target.textContent; render(); }
+  });
+  document.getElementById("map-choice").addEventListener("change", e => { state.mapChoice = e.target.value; renderMap(); });
+  document.getElementById("industry").addEventListener("change", e => { state.industry = e.target.value; renderIndustry(); });
+  document.getElementById("data-kpis").addEventListener("change", e => {
+    state.dataKpis = [...document.querySelectorAll("#data-kpis input:checked")].map(i => i.value); renderData();
+  });
+  document.getElementById("download").addEventListener("click", downloadCsv);
+}
+
+async function main() {
+  try {
+    DATA = await (await fetch("data.json")).json();
+  } catch (error) {
+    document.getElementById("loading").textContent = `Couldn't load the data (${error}).`;
+    return;
+  }
+  REGIONS = DATA.regions.map(r => r.name);
+  const built = new Date(DATA.built);
+  document.getElementById("built").textContent = "Statistics Canada data, updated " +
+    built.toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }) + ".";
+  document.getElementById("sources").innerHTML = `<table><thead><tr><th>Table</th><th>Title</th><th>Released</th>
+    </tr></thead><tbody>${Object.entries(DATA.sources).map(([pid, s]) => `<tr><td>${pid}</td>
+    <td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.release_time.replace("T", " "))}</td></tr>`).join("")}
+    </tbody></table>`;
+  setupControls();
+  document.getElementById("loading").hidden = true;
+  document.getElementById("app").hidden = false;
+  render();
+}
+main();
+</script>
+</body>
+</html>
