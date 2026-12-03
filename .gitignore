@@ -4,3 +4,8 @@ data/raw/
 data/clean/[0-9]*.parquet
 __pycache__/
 .DS_Store
+# Large source downloads and copies: rebuilt by pipeline.py / build_kpis.py, still in git history
+data/gdp_industry/
+data/unemployment_by_age.csv
+data/unemployment_by_industry.csv
+data/clean/kpis.csv
