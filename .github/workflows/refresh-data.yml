@@ -1,0 +1,71 @@
+# Refresh the dashboard from Statistics Canada every weekday and republish the page.
+#
+# build_kpis.py first asks StatCan when each source table was last released; if nothing
+# is new it stops without downloading. Only when something changed does this commit the
+# new KPI files and docs/ to main, which GitHub Pages then serves.
+#
+# Run it by hand any time: GitHub > Actions > "Refresh StatCan data" > Run workflow.
+name: Refresh StatCan data
+
+on:
+  schedule:
+    - cron: "0 15 * * 1-5"   # 15:00 UTC on weekdays (StatCan publishes at 8:30 Eastern)
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push the refreshed files
+  pages: write      # ask GitHub Pages to rebuild
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Rebuild KPIs if StatCan released new data
+        run: python build_kpis.py
+
+      - name: Check for a new release
+        id: changes
+        run: |
+          if git diff --quiet -- data/clean/kpis_sources.json; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "No new StatCan release; the page stays as it is."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+            git diff -- data/clean/kpis_sources.json
+          fi
+
+      - name: Rebuild the page
+        if: steps.changes.outputs.new == 'true'
+        run: python export_site.py
+
+      - name: Commit and push
+        if: steps.changes.outputs.new == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/clean/kpis.parquet data/clean/kpis_latest.csv data/clean/kpis_sources.json docs
+          git commit -m "Refresh StatCan data ($(date -u +%Y-%m-%d))"
+          git push
+
+      - name: Rebuild GitHub Pages
+        if: steps.changes.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will rebuild on its own."

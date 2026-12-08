@@ -121,4 +121,6 @@ A static copy of the dashboard is published at https://metricmarauder.github.io/
 - `python export_site.py` writes `docs/index.html` and `docs/data.json` from `data/clean/kpis.parquet`.
 - `python export_site.py --publish` does that, commits `docs/` and pushes (run it on `main`).
 
-The page doesn't check StatCan on its own. To update it, on `main`: `python build_kpis.py && python export_site.py --publish`.
+The page updates itself: the GitHub Actions workflow `.github/workflows/refresh-data.yml` runs every weekday at 15:00 UTC (after StatCan's 8:30 Eastern releases). It asks StatCan whether any source table has a new release and, only if one does, rebuilds the KPIs and the page and pushes them to `main`. To run it now: GitHub → Actions → "Refresh StatCan data" → Run workflow.
+
+To update by hand instead, on `main`: `python build_kpis.py && python export_site.py --publish`.
