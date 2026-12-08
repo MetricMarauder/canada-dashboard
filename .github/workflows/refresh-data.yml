@@ -1,4 +1,4 @@
-# Refresh the dashboard from Statistics Canada every weekday and republish the page.
+# Refresh the dashboard from Statistics Canada every Monday and republish the page.
 #
 # build_kpis.py first asks StatCan when each source table was last released; if nothing
 # is new it stops without downloading. Only when something changed does this commit the
@@ -9,7 +9,7 @@ name: Refresh StatCan data
 
 on:
   schedule:
-    - cron: "0 15 * * 1-5"   # 15:00 UTC on weekdays (StatCan publishes at 8:30 Eastern)
+    - cron: "0 8 * * 1"   # Mondays 08:00 UTC = 3 am Toronto in winter, 4 am in summer (GitHub uses UTC)
   workflow_dispatch:
 
 permissions:
