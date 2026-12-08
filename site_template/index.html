@@ -339,6 +339,44 @@ function rankedBar(el, items, title, xTitle, fmt, { canada, highlight, rowHeight
   }], layout, PLOT_CONFIG);
 }
 
+/**
+ * Province and territory borders. Plotly's own world map (the same file it already downloads)
+ * holds each province's outline; draw only the lines two provinces share, so the coast and
+ * the US border aren't drawn twice.
+ */
+const CANADA_SUBUNITS = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"]);
+let provinceBorders = null, provinceBordersLoading = false;
+
+function loadProvinceBorders(onReady) {
+  if (provinceBordersLoading) return;
+  provinceBordersLoading = true;
+  fetch("https://cdn.plot.ly/un/world_50m.json").then(r => r.json()).then(topo => {
+    const [sx, sy] = topo.transform.scale, [tx, ty] = topo.transform.translate;
+    const arcs = topo.arcs.map(arc => {
+      let x = 0, y = 0;
+      return arc.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]);
+    });
+    const arcIds = geometry => (geometry.type === "Polygon" ? [geometry.arcs] : geometry.arcs)
+      .flat(2).map(a => (a < 0 ? ~a : a));
+    const uses = new Map();
+    for (const g of topo.objects.subunits.geometries) {
+      if (!CANADA_SUBUNITS.has(g.id)) continue;
+      const ids = arcIds(g);
+      const [lon, lat] = arcs[ids[0]][0];
+      if (lat < 41 || lon > -50) continue;  // same two-letter code in Australia or Brazil
+      for (const i of new Set(ids)) uses.set(i, (uses.get(i) || 0) + 1);
+    }
+    const lat = [], lon = [];
+    for (const [i, n] of uses) {
+      if (n < 2) continue;
+      for (const [x, y] of arcs[i]) { lon.push(x); lat.push(y); }
+      lon.push(null); lat.push(null);
+    }
+    provinceBorders = { lat, lon };
+    onReady();
+  }).catch(() => {});  // the map still works without the borders
+}
+
 /** Bubble map: one bubble per region, coloured by value, sized by population. Click = new headline region. */
 function provinceMap(el, values, title, scale, fmt) {
   const pop = latestBy("population");
@@ -348,7 +386,13 @@ function provinceMap(el, values, title, scale, fmt) {
   sizes = sizes.map(s => Math.max(s, biggest * 0.25));
   const colours = SCALES[scale];
   const anchors = [...Object.values(GEO_POSITIONS), [43.0, -96.0], [71.0, -96.0]];
+  if (!provinceBorders) loadProvinceBorders(() => { if (state.tab === "Map") render(); });
+  const borders = provinceBorders
+    ? [{ type: "scattergeo", mode: "lines", lat: provinceBorders.lat, lon: provinceBorders.lon,
+         line: { color: "#555", width: 1.2 }, hoverinfo: "skip", showlegend: false }]
+    : [];
   Plotly.react(el, [
+    ...borders,
     { type: "scattergeo", lat: geos.map(g => GEO_POSITIONS[g][0]), lon: geos.map(g => GEO_POSITIONS[g][1]),
       mode: "markers+text", text: geos.map(g => fmt(values[g])), customdata: geos, textposition: "middle center",
       textfont: { color: "black", size: 11 }, hovertemplate: "<b>%{customdata}</b><br>%{text}<extra></extra>",
@@ -360,7 +404,8 @@ function provinceMap(el, values, title, scale, fmt) {
       marker: { size: 1, opacity: 0 }, hoverinfo: "skip", showlegend: false },
   ], baseLayout(title, {
     height: 560, margin: { t: 50, b: 0, l: 0, r: 0 }, showlegend: false,
-    geo: { resolution: 50, showcountries: true, countrycolor: "#666", showland: true, landcolor: "#f4f4f4",
+    geo: { resolution: 50, showcountries: true, countrycolor: "#666",
+           showland: true, landcolor: "#f4f4f4",
            showlakes: true, lakecolor: "#e6f0fa", showocean: true, oceancolor: "#eef4fa",
            projection: { type: "conic conformal", rotation: { lon: -96 }, parallels: [49, 77] },
            fitbounds: "locations" },
