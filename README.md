@@ -91,6 +91,10 @@ streamlit run kpi_dashboard.py
   balance, Canada's biggest trading partners, and trade between provinces: how much of
   each province's sales go to the rest of Canada versus abroad.
 
+**Light and dark mode:** the web page follows the device's setting and has a button to switch; the Streamlit app uses its own theme setting (⋮ menu → Settings), and its map is drawn in colours that suit both.
+
+**Keep both versions together:** every change to the dashboard goes into both `kpi_dashboard.py` (Streamlit) and `site_template/index.html` (the web page), so they show the same things.
+
 **Data refresh:** every 3 hours the dashboard asks StatCan whether any source table has
 a new release and rebuilds the KPI file only if one has. **Check StatCan now** in the
 sidebar does the same check immediately; the sidebar also lists each table's release date.

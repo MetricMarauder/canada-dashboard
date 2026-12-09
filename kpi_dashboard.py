@@ -18,6 +18,7 @@ import os
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import requests
 import streamlit as st
 from plotly.subplots import make_subplots
 
@@ -172,7 +173,10 @@ def ranked_bar(latest, title, x_title, text_format, canada_value=None, highlight
                  color_discrete_map={"Selected": "#d62728", "Other": "#1f77b4"},
                  text=data["value"].map(text_format),
                  labels={"value": x_title, label_col: ""}, title=title)
-    fig.update_traces(textposition="outside", cliponaxis=False)
+    # With negative bars, "auto" puts long bars' labels inside so they don't run into the
+    # region names (same as the web page).
+    fig.update_traces(textposition="auto" if (data["value"] < 0).any() else "outside",
+                      cliponaxis=False, insidetextanchor="middle")
     # Colouring splits the bars into two groups; keep them sorted by value anyway.
     fig.update_yaxes(categoryorder="array", categoryarray=data[label_col].tolist())
     fig.update_layout(showlegend=False, margin=dict(t=50, b=10, r=60),
@@ -181,6 +185,62 @@ def ranked_bar(latest, title, x_title, text_format, canada_value=None, highlight
         fig.add_vline(x=canada_value, line_dash="dash", line_color="#888",
                       annotation_text="Canada", annotation_position="top")
     return fig
+
+
+# Map colours that work on both of Streamlit's themes. Streamlit doesn't rerun the app
+# when the viewer switches between light and dark, so instead of picking colours for one
+# theme the map uses see-through greys and blues over the app's own background.
+MAP_COLOURS = dict(land="rgba(128,128,128,0.16)", ocean="rgba(70,130,200,0.12)",
+                   lake="rgba(70,130,200,0.22)", country="rgba(128,128,128,0.9)",
+                   border="rgba(128,128,128,0.75)", outline="rgba(128,128,128,0.95)")
+CANADA_SUBUNITS = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
+
+
+@st.cache_data(show_spinner=False)
+def province_borders():
+    """
+    Lines between provinces and territories, from the world map Plotly itself uses.
+    Draws only the lines two provinces share, so the coast and the US border aren't
+    drawn twice. Returns (lats, lons) with None between lines, or None if offline.
+    """
+    try:
+        topo = requests.get("https://cdn.plot.ly/un/world_50m.json", timeout=20).json()
+    except (requests.RequestException, ValueError):
+        return None
+    (sx, sy), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]
+    arcs = []
+    for arc in topo["arcs"]:
+        x = y = 0
+        points = []
+        for dx, dy in arc:
+            x += dx
+            y += dy
+            points.append((x * sx + tx, y * sy + ty))
+        arcs.append(points)
+
+    def arc_ids(geometry):
+        polygons = [geometry["arcs"]] if geometry["type"] == "Polygon" else geometry["arcs"]
+        return [a if a >= 0 else ~a for polygon in polygons for ring in polygon for a in ring]
+
+    uses = {}
+    for g in topo["objects"]["subunits"]["geometries"]:
+        if g.get("id") not in CANADA_SUBUNITS:
+            continue
+        ids = arc_ids(g)
+        lon, lat = arcs[ids[0]][0]
+        if lat < 41 or lon > -50:   # same two-letter code in Australia or Brazil
+            continue
+        for i in set(ids):
+            uses[i] = uses.get(i, 0) + 1
+    lats, lons = [], []
+    for i, n in uses.items():
+        if n >= 2:
+            for x, y in arcs[i]:
+                lons.append(x)
+                lats.append(y)
+            lons.append(None)
+            lats.append(None)
+    return lats, lons
 
 
 def province_map(values, title, colour_scale, text_format, sizes, highlight=None):
@@ -197,6 +257,7 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
     data["size"] = data["geo"].map(sizes).fillna(0).clip(lower=0) ** 0.5
     data["size"] = data["size"].clip(lower=data["size"].max() * 0.25)
 
+    colours = MAP_COLOURS
     fig = px.scatter_geo(data, lat="lat", lon="lon", color="value", size="size",
                          size_max=55, text="label", hover_name="geo",
                          custom_data=["geo"], color_continuous_scale=colour_scale,
@@ -207,7 +268,14 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
                       textfont=dict(color="black", size=11),
                       marker=dict(line=dict(width=[3 if g == highlight else 0.5
                                                    for g in data["geo"]],
-                                            color="black")))
+                                            color=colours["outline"])))
+    borders = province_borders()
+    if borders:
+        fig.add_scattergeo(lat=borders[0], lon=borders[1], mode="lines",
+                           line=dict(color=colours["border"], width=1.2),
+                           hoverinfo="skip", showlegend=False)
+        # Draw the borders under the bubbles.
+        fig.data = (fig.data[-1],) + fig.data[:-1]
     # Invisible anchors at every region (plus the far north and south) so the map is
     # framed the same way even when a measure isn't published for the territories.
     anchors = list(GEO_POSITIONS.values()) + [(43.0, -96.0), (71.0, -96.0)]
@@ -215,11 +283,11 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
                        mode="markers", marker=dict(size=1, opacity=0),
                        hoverinfo="skip", showlegend=False)
     # Conic projection (how Canada is usually mapped), zoomed to fit the anchors; this
-    # works at any screen width. Plotly's maps have no province borders; bubbles mark
-    # each region instead.
-    fig.update_geos(resolution=50, showcountries=True, countrycolor="#666",
-                    showland=True, landcolor="#f4f4f4", showlakes=True,
-                    lakecolor="#e6f0fa", showocean=True, oceancolor="#eef4fa",
+    # works at any screen width.
+    fig.update_geos(resolution=50, showcountries=True, countrycolor=colours["country"],
+                    coastlinecolor=colours["country"], bgcolor="rgba(0,0,0,0)",
+                    showland=True, landcolor=colours["land"], showlakes=True,
+                    lakecolor=colours["lake"], showocean=True, oceancolor=colours["ocean"],
                     projection_type="conic conformal", projection_rotation_lon=-96,
                     projection_parallels=[49, 77], fitbounds="locations")
     fig.update_layout(height=560, margin=dict(t=50, b=0, l=0, r=0),
@@ -661,6 +729,13 @@ TRADE_PARTNERS = ["United States", "European Union", "China", "United Kingdom", 
                   "South Korea", "India"]
 
 
+# Same series colours as the web page.
+TRADE_COLOURS = {"Exports": "#1f77b4", "Imports": "#ff7f0e", "Balance": "#2ca02c",
+                 "Sales to other provinces": "#9467bd", "Purchases from other provinces": "#8c564b",
+                 "Exports to other countries": "#1f77b4", "Imports from other countries": "#ff7f0e",
+                 "To other provinces": "#9467bd", "To other countries": "#1f77b4"}
+
+
 def signed_money(value):
     return ("−" if value < 0 else "") + money_short(abs(value))
 
@@ -669,7 +744,7 @@ def flows_chart(region, parts, title):
     """Several dollar KPIs for one region over time, in billions."""
     rows = pd.concat([series(view, kpi, [region]).assign(series=name) for kpi, name in parts])
     fig = px.line(rows.assign(value=rows["value"] / 1e9), x="ref_date", y="value", color="series",
-                  labels={"ref_date": "", "value": "Billions of dollars", "series": ""}, title=title)
+                  color_discrete_map=TRADE_COLOURS, labels={"ref_date": "", "value": "Billions of dollars", "series": ""}, title=title)
     fig.update_layout(hovermode="x unified", legend=dict(orientation="h", y=-0.15), margin=dict(t=50, b=10))
     fig.update_yaxes(tickprefix="$", ticksuffix="B")
     return fig
@@ -680,7 +755,7 @@ def paired_bar(frame, names, title):
     long = frame.melt(id_vars="label", value_vars=names, var_name="series", value_name="value").dropna()
     order = frame.sort_values(names[0])["label"].tolist()
     fig = px.bar(long, x="value", y="label", color="series", barmode="group", orientation="h",
-                 text=long["value"].map(money_short), title=title,
+                 color_discrete_map=TRADE_COLOURS, text=long["value"].map(money_short), title=title,
                  labels={"value": "Dollars", "label": "", "series": ""})
     fig.update_traces(textposition="outside", cliponaxis=False)
     fig.update_yaxes(categoryorder="array", categoryarray=order)
