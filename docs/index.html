@@ -6,13 +6,34 @@
 <title>Canada Economic Dashboard</title>
 <meta name="description" content="GDP, GDP per capita, population, unemployment, inflation and jobs by industry for Canada and its provinces and territories, from Statistics Canada.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍁</text></svg>">
+<script>
+  // Saved choice first, otherwise follow the device's light/dark setting.
+  (function () {
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <style>
   :root {
     color-scheme: light;
     --bg: #ffffff; --panel: #f6f7f9; --border: #e1e4e8; --text: #1f2328; --muted: #656d76;
     --accent: #d62728; --good: #1a7f37; --bad: #cf222e; --info-bg: #ddf4ff; --info-border: #54aeff;
+    --field: #ffffff; --focus-row: #fff4e5; --shadow: rgba(0,0,0,.12); --link: #0969da;
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1117; --panel: #161b22; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --accent: #ff6b6b; --good: #3fb950; --bad: #f85149; --info-bg: #0c2d6b; --info-border: #1f6feb;
+    --field: #0d1117; --focus-row: #3b2a0a; --shadow: rgba(0,0,0,.5); --link: #58a6ff;
+  }
+  a { color: var(--link); }
+  .title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  button.theme { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+                 border: 1px solid var(--border); background: var(--panel); color: var(--text); white-space: nowrap; }
+  button.theme:hover { border-color: var(--muted); }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -30,18 +51,18 @@
               padding: 12px 14px; margin-top: 16px; }
   .control { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
   select { font: inherit; font-size: 0.95rem; color: var(--text); padding: 6px 8px;
-           border: 1px solid var(--border); border-radius: 6px; background: #fff; max-width: 100%; }
+           border: 1px solid var(--border); border-radius: 6px; background: var(--field); max-width: 100%; }
   .years { display: flex; gap: 6px; align-items: center; color: var(--text); }
   .toggle { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 0.95rem; }
   .toggle input { width: 18px; height: 18px; }
   details.compare { position: relative; }
   details.compare summary { list-style: none; cursor: pointer; font-size: 0.95rem; color: var(--text);
-                            padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+                            padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--field); }
   details.compare summary::-webkit-details-marker { display: none; }
   details.compare summary::after { content: " ▾"; color: var(--muted); }
-  .compare-list { position: absolute; z-index: 10; top: 110%; left: 0; background: #fff; min-width: 240px;
+  .compare-list { position: absolute; z-index: 10; top: 110%; left: 0; background: var(--panel); min-width: 240px;
                   border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-                  box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+                  box-shadow: 0 8px 24px var(--shadow); }
   .compare-list label { display: flex; gap: 8px; align-items: center; padding: 3px 0; color: var(--text); }
   .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
@@ -76,13 +97,13 @@
   th { background: var(--panel); font-weight: 600; position: sticky; top: 0; }
   th:first-child, td:first-child { text-align: left; }
   tr:last-child td { border-bottom: none; }
-  tr.focus td { background: #fff4e5; font-weight: 600; }
+  tr.focus td { background: var(--focus-row); font-weight: 600; }
   .bar { display: inline-flex; align-items: center; gap: 6px; }
   .bar span { display: inline-block; height: 8px; background: #5b6abf; border-radius: 4px; }
   .data-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 10px; }
   .data-controls label { display: flex; gap: 5px; align-items: center; font-size: 0.88rem; }
   button.download { font: inherit; font-size: 0.9rem; padding: 7px 14px; border-radius: 6px; cursor: pointer;
-                    border: 1px solid var(--border); background: #fff; margin: 10px 0; }
+                    border: 1px solid var(--border); background: var(--field); color: var(--text); margin: 10px 0; }
   button.download:hover { background: var(--panel); }
   footer { margin-top: 32px; color: var(--muted); font-size: 0.82rem; }
   #loading { padding: 40px 0; color: var(--muted); }
@@ -90,7 +111,10 @@
 </head>
 <body>
 <main>
-  <h1>🍁 Canada Economic Dashboard</h1>
+  <div class="title-row">
+    <h1>🍁 Canada Economic Dashboard</h1>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode"></button>
+  </div>
   <div class="sub" id="built">Loading data…</div>
   <details class="sources"><summary>Source tables and release dates</summary><div id="sources"></div></details>
 
@@ -300,12 +324,26 @@ const perCapitaKpi = () => state.real ? "gdp_per_capita_real" : "gdp_per_capita"
 const dollarsNote = () => state.real ? "chained 2017 $" : "current $";
 
 // ── Charts ──────────────────────────────────────────────────────────────────
-const baseLayout = (title, extra = {}) => ({
-  title: { text: title, font: { size: 16 }, x: 0.01, xanchor: "left" },
-  font: { family: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size: 12 },
-  paper_bgcolor: "#fff", plot_bgcolor: "#fff", ...extra,
-});
-const gridAxis = extra => ({ gridcolor: "#eceff3", zerolinecolor: "#d0d7de", automargin: true, ...extra });
+const THEMES = {
+  light: { bg: "#ffffff", text: "#1f2328", muted: "#656d76", grid: "#eceff3", zero: "#d0d7de",
+           land: "#f4f4f4", ocean: "#eef4fa", lake: "#e6f0fa", country: "#666666", border: "#555555",
+           outline: "#000000", hoverBg: "#ffffff" },
+  dark:  { bg: "#0d1117", text: "#e6edf3", muted: "#8b949e", grid: "#21262d", zero: "#30363d",
+           land: "#262c36", ocean: "#0b1622", lake: "#0f1f30", country: "#8b949e", border: "#6e7681",
+           outline: "#e6edf3", hoverBg: "#161b22" },
+};
+const theme = () => THEMES[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
+const baseLayout = (title, extra = {}) => {
+  const t = theme();
+  return {
+    title: { text: title, font: { size: 16, color: t.text }, x: 0.01, xanchor: "left" },
+    font: { family: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", size: 12, color: t.text },
+    paper_bgcolor: t.bg, plot_bgcolor: t.bg,
+    hoverlabel: { bgcolor: t.hoverBg, bordercolor: t.zero, font: { color: t.text } },
+    modebar: { bgcolor: "rgba(0,0,0,0)", color: t.muted, activecolor: t.text }, ...extra,
+  };
+};
+const gridAxis = extra => ({ gridcolor: theme().grid, zerolinecolor: theme().zero, automargin: true, ...extra });
 
 /** Line per region; `reference` (Canada) is drawn dashed grey. `pick` picks the y value. */
 function lineChart(el, regions, kpi, title, yTitle, { category = "", yFormat, reference, pick = p => p.v,
@@ -405,7 +443,7 @@ function provinceMap(el, values, title, scale, fmt) {
   if (!provinceBorders) loadProvinceBorders(() => { if (state.tab === "Map") render(); });
   const borders = provinceBorders
     ? [{ type: "scattergeo", mode: "lines", lat: provinceBorders.lat, lon: provinceBorders.lon,
-         line: { color: "#555", width: 1.2 }, hoverinfo: "skip", showlegend: false }]
+         line: { color: theme().border, width: 1.2 }, hoverinfo: "skip", showlegend: false }]
     : [];
   Plotly.react(el, [
     ...borders,
@@ -415,14 +453,14 @@ function provinceMap(el, values, title, scale, fmt) {
       marker: { size: sizes, sizemode: "area", sizeref: 2 * biggest / 55 ** 2, color: geos.map(g => values[g]),
                 colorscale: colours.map((c, i) => [i / (colours.length - 1), c]), showscale: true,
                 colorbar: { title: { text: "" }, thickness: 14 },
-                line: { color: "black", width: geos.map(g => g === state.focus ? 3 : 0.5) } } },
+                line: { color: theme().outline, width: geos.map(g => g === state.focus ? 3 : 0.5) } } },
     { type: "scattergeo", lat: anchors.map(a => a[0]), lon: anchors.map(a => a[1]), mode: "markers",
       marker: { size: 1, opacity: 0 }, hoverinfo: "skip", showlegend: false },
   ], baseLayout(title, {
     height: 560, margin: { t: 50, b: 0, l: 0, r: 0 }, showlegend: false,
-    geo: { resolution: 50, showcountries: true, countrycolor: "#666",
-           showland: true, landcolor: "#f4f4f4",
-           showlakes: true, lakecolor: "#e6f0fa", showocean: true, oceancolor: "#eef4fa",
+    geo: { resolution: 50, showcountries: true, countrycolor: theme().country, bgcolor: theme().bg,
+           showland: true, landcolor: theme().land, coastlinecolor: theme().country, framecolor: theme().zero,
+           showlakes: true, lakecolor: theme().lake, showocean: true, oceancolor: theme().ocean,
            projection: { type: "conic conformal", rotation: { lon: -96 }, parallels: [49, 77] },
            fitbounds: "locations" },
   }), PLOT_CONFIG);
@@ -625,7 +663,7 @@ function renderGdp() {
   if (hasCompare) {
     lineChart(document.getElementById("gdp-trend"), state.compare, gdpKpi(), `GDP over time (${dollarsNote()})`, "GDP");
     lineChart(document.getElementById("gdp-growth"), state.compare, "gdp_real", "Real GDP growth, year over year",
-              "% change", { pick: p => p.pct, reference: true, hline: { y: 0, color: "#ccc" } });
+              "% change", { pick: p => p.pct, reference: true, hline: { y: 0, color: theme().zero } });
   }
 }
 
@@ -955,7 +993,34 @@ function setupControls() {
   document.getElementById("download").addEventListener("click", downloadCsv);
 }
 
+// ── Light / dark mode ───────────────────────────────────────────────────────
+function setupTheme() {
+  const button = document.getElementById("theme");
+  const label = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    button.textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
+  };
+  const apply = dark => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    label();
+    if (DATA) render();   // redraw the open tab's charts in the new colours
+  };
+  button.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    apply(dark);
+  });
+  // Follow the device's setting until someone picks a mode with the button.
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (err) {}
+    if (!saved) apply(e.matches);
+  });
+  label();
+}
+
 async function main() {
+  setupTheme();
   try {
     DATA = await (await fetch("data.json")).json();
   } catch (error) {
