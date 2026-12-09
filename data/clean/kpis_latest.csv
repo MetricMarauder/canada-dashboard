@@ -241,6 +241,34 @@ employment,Employment,Transportation and warehousing,Saskatchewan,SK,province,20
 employment,Employment,Utilities,Saskatchewan,SK,province,2026-11-01,monthly,6700.0,persons,14100355,7100.0,-400.0,-5.633802816901412
 employment,Employment,Wholesale and retail trade,Saskatchewan,SK,province,2026-11-01,monthly,95400.0,persons,14100355,98000.0,-2600.0,-2.6530612244897944
 employment,Employment,Wholesale trade,Saskatchewan,SK,province,2026-11-01,monthly,24600.0,persons,14100355,27000.0,-2400.0,-8.888888888888891
+exports_12m,"Exports to other countries (goods, last 12 months)",,Canada,CA,country,2026-10-01,monthly,847676498000.0,dollars,12100175,782188945000.0,65487553000.0,8.37234448512949
+exports_12m,"Exports to other countries (goods, last 12 months)",,Alberta,AB,province,2026-10-01,monthly,202614196000.0,dollars,12100175,179391866000.0,23222330000.0,12.945029514325924
+exports_12m,"Exports to other countries (goods, last 12 months)",,British Columbia,BC,province,2026-10-01,monthly,58787089000.0,dollars,12100175,54583170000.0,4203919000.0,7.70185938266319
+exports_12m,"Exports to other countries (goods, last 12 months)",,Manitoba,MB,province,2026-10-01,monthly,18898457000.0,dollars,12100175,20129887000.0,-1231430000.0,-6.117421324819161
+exports_12m,"Exports to other countries (goods, last 12 months)",,New Brunswick,NB,province,2026-10-01,monthly,17976130000.0,dollars,12100175,16124321000.0,1851809000.0,11.484570420050556
+exports_12m,"Exports to other countries (goods, last 12 months)",,Newfoundland and Labrador,NL,province,2026-10-01,monthly,17629338000.0,dollars,12100175,14049363000.0,3579975000.0,25.481404388227414
+exports_12m,"Exports to other countries (goods, last 12 months)",,Nova Scotia,NS,province,2026-10-01,monthly,6655721000.0,dollars,12100175,6671571000.0,-15850000.0,-0.23757522778368179
+exports_12m,"Exports to other countries (goods, last 12 months)",,Ontario,ON,province,2026-10-01,monthly,293682658000.0,dollars,12100175,264971459000.0,28711199000.0,10.835581729577903
+exports_12m,"Exports to other countries (goods, last 12 months)",,Prince Edward Island,PE,province,2026-10-01,monthly,2684996000.0,dollars,12100175,2514476000.0,170520000.0,6.781532215857289
+exports_12m,"Exports to other countries (goods, last 12 months)",,Quebec,QC,province,2026-10-01,monthly,119263006000.0,dollars,12100175,118547134000.0,715872000.0,0.6038711994505119
+exports_12m,"Exports to other countries (goods, last 12 months)",,Saskatchewan,SK,province,2026-10-01,monthly,49092945000.0,dollars,12100175,44088481000.0,5004464000.0,11.350955819956688
+exports_12m,"Exports to other countries (goods, last 12 months)",,Northwest Territories,NT,territory,2026-10-01,monthly,621253000.0,dollars,12100175,1012644000.0,-391391000.0,-38.650404288180255
+exports_12m,"Exports to other countries (goods, last 12 months)",,Nunavut,NU,territory,2026-10-01,monthly,2006086000.0,dollars,12100175,1455258000.0,550828000.0,37.850882798788945
+exports_12m,"Exports to other countries (goods, last 12 months)",,Yukon,YT,territory,2026-10-01,monthly,278341000.0,dollars,12100175,214297000.0,64044000.0,29.885626023696087
+exports_us_share,Share of exports going to the United States (last 12 months),,Canada,CA,country,2026-10-01,monthly,68.39546364301822,percent,12100175,73.61784562168671,-5.222381978668494,
+exports_us_share,Share of exports going to the United States (last 12 months),,Alberta,AB,province,2026-10-01,monthly,82.77962764267515,percent,12100175,86.06441721276259,-3.2847895700874403,
+exports_us_share,Share of exports going to the United States (last 12 months),,British Columbia,BC,province,2026-10-01,monthly,47.474910689998616,percent,12100175,51.902564471795976,-4.4276537817973605,
+exports_us_share,Share of exports going to the United States (last 12 months),,Manitoba,MB,province,2026-10-01,monthly,64.3363688368844,percent,12100175,66.99147392133895,-2.655105084454547,
+exports_us_share,Share of exports going to the United States (last 12 months),,New Brunswick,NB,province,2026-10-01,monthly,90.9787312397051,percent,12100175,90.15725995531842,0.8214712843866749,
+exports_us_share,Share of exports going to the United States (last 12 months),,Newfoundland and Labrador,NL,province,2026-10-01,monthly,31.94527213670757,percent,12100175,37.504739538725,-5.559467402017429,
+exports_us_share,Share of exports going to the United States (last 12 months),,Nova Scotia,NS,province,2026-10-01,monthly,70.26998277121291,percent,12100175,69.11766359077944,1.1523191804334658,
+exports_us_share,Share of exports going to the United States (last 12 months),,Ontario,ON,province,2026-10-01,monthly,64.59271388098101,percent,12100175,73.74471527516478,-9.15200139418377,
+exports_us_share,Share of exports going to the United States (last 12 months),,Prince Edward Island,PE,province,2026-10-01,monthly,73.04804178479223,percent,12100175,79.0016687373433,-5.953626952551062,
+exports_us_share,Share of exports going to the United States (last 12 months),,Quebec,QC,province,2026-10-01,monthly,69.05945587184009,percent,12100175,72.73644844083704,-3.676992568996951,
+exports_us_share,Share of exports going to the United States (last 12 months),,Saskatchewan,SK,province,2026-10-01,monthly,54.37262930549389,percent,12100175,54.88341501264242,-0.5107857071485356,
+exports_us_share,Share of exports going to the United States (last 12 months),,Northwest Territories,NT,territory,2026-10-01,monthly,1.0894112382555898,percent,12100175,0.2156730302060744,0.8737382080495154,
+exports_us_share,Share of exports going to the United States (last 12 months),,Nunavut,NU,territory,2026-10-01,monthly,0.0228305267072299,percent,12100175,0.03662580793233915,-0.013795281225109247,
+exports_us_share,Share of exports going to the United States (last 12 months),,Yukon,YT,territory,2026-10-01,monthly,32.67898009994934,percent,12100175,88.55606938034597,-55.87708928039663,
 gdp_nominal,GDP (current dollars),,Canada,CA,country,2025-01-01,annual,3247208000000.0,dollars,36100222,3109092000000.0,138116000000.0,4.442325926669266
 gdp_nominal,GDP (current dollars),,Alberta,AB,province,2025-01-01,annual,482370000000.0,dollars,36100222,474050000000.0,8320000000.0,1.7550891256196577
 gdp_nominal,GDP (current dollars),,British Columbia,BC,province,2025-01-01,annual,448072000000.0,dollars,36100222,429805000000.0,18267000000.0,4.25006689079932
@@ -298,6 +326,20 @@ gdp_real,Real GDP (chained 2017 dollars),,Northwest Territories,NT,territory,202
 gdp_real,Real GDP (chained 2017 dollars),,Nunavut,NU,territory,2025-01-01,annual,4256000000.0,chained 2017 dollars,36100222,4231000000.0,25000000.0,0.5908768612621129
 gdp_real,Real GDP (chained 2017 dollars),,Yukon,YT,territory,2025-01-01,annual,3403000000.0,chained 2017 dollars,36100222,3378000000.0,25000000.0,0.7400828892835998
 gdp_real_monthly,"Real GDP, monthly (Canada)",,Canada,CA,country,2026-09-01,monthly,2383264000000.0,"chained 2017 dollars, annualized",36100434,2351987000000.0,31277000000.0,1.3298117719187985
+imports_12m,"Imports from other countries (goods, last 12 months)",,Canada,CA,country,2026-10-01,monthly,833455718000.0,dollars,12100175,789871118000.0,43584600000.0,5.5179381808970085
+imports_12m,"Imports from other countries (goods, last 12 months)",,Alberta,AB,province,2026-10-01,monthly,36803700000.0,dollars,12100175,40757290000.0,-3953590000.0,-9.700326003029147
+imports_12m,"Imports from other countries (goods, last 12 months)",,British Columbia,BC,province,2026-10-01,monthly,82958607000.0,dollars,12100175,75332664000.0,7625943000.0,10.12302312845328
+imports_12m,"Imports from other countries (goods, last 12 months)",,Manitoba,MB,province,2026-10-01,monthly,35331414000.0,dollars,12100175,31691033000.0,3640381000.0,11.487101098913378
+imports_12m,"Imports from other countries (goods, last 12 months)",,New Brunswick,NB,province,2026-10-01,monthly,18465102000.0,dollars,12100175,15599064000.0,2866038000.0,18.37314084998947
+imports_12m,"Imports from other countries (goods, last 12 months)",,Newfoundland and Labrador,NL,province,2026-10-01,monthly,3378723000.0,dollars,12100175,5296339000.0,-1917616000.0,-36.20644373405857
+imports_12m,"Imports from other countries (goods, last 12 months)",,Nova Scotia,NS,province,2026-10-01,monthly,13780026000.0,dollars,12100175,11644590000.0,2135436000.0,18.33843870844745
+imports_12m,"Imports from other countries (goods, last 12 months)",,Ontario,ON,province,2026-10-01,monthly,502287067000.0,dollars,12100175,477364731000.0,24922336000.0,5.220816365673242
+imports_12m,"Imports from other countries (goods, last 12 months)",,Prince Edward Island,PE,province,2026-10-01,monthly,245784000.0,dollars,12100175,164672000.0,81112000.0,49.25670423630004
+imports_12m,"Imports from other countries (goods, last 12 months)",,Quebec,QC,province,2026-10-01,monthly,119828360000.0,dollars,12100175,114637912000.0,5190448000.0,4.527688885331416
+imports_12m,"Imports from other countries (goods, last 12 months)",,Saskatchewan,SK,province,2026-10-01,monthly,19710254000.0,dollars,12100175,17003010000.0,2707244000.0,15.922145549523293
+imports_12m,"Imports from other countries (goods, last 12 months)",,Northwest Territories,NT,territory,2026-10-01,monthly,90396000.0,dollars,12100175,44743000.0,45653000.0,102.03383769528193
+imports_12m,"Imports from other countries (goods, last 12 months)",,Nunavut,NU,territory,2026-10-01,monthly,484268000.0,dollars,12100175,248380000.0,235888000.0,94.97060954988324
+imports_12m,"Imports from other countries (goods, last 12 months)",,Yukon,YT,territory,2026-10-01,monthly,92018000.0,dollars,12100175,86691000.0,5327000.0,6.1448131870667
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Canada,CA,country,2026-10-01,monthly,3.085299455535395,percent,derived,2.163164400494444,0.9221350550409513,
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Alberta,AB,province,2026-10-01,monthly,3.34872979214782,percent,derived,1.8224573780129205,1.5262724141348993,
 inflation_rate,"Inflation rate (CPI, 12-month change)",,British Columbia,BC,province,2026-10-01,monthly,2.509410288582181,percent,derived,2.0486555697823317,0.4607547187998495,
@@ -309,6 +351,76 @@ inflation_rate,"Inflation rate (CPI, 12-month change)",,Ontario,ON,province,2026
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Prince Edward Island,PE,province,2026-10-01,monthly,5.244338498212153,percent,derived,1.3897280966767456,3.8546104015354077,
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Quebec,QC,province,2026-10-01,monthly,3.3763044812768594,percent,derived,3.166561114629518,0.2097433666473414,
 inflation_rate,"Inflation rate (CPI, 12-month change)",,Saskatchewan,SK,province,2026-10-01,monthly,3.7170263788968816,percent,derived,2.268546903740054,1.4484794751568275,
+international_exports,Exports to other countries (goods and services),,Alberta,AB,province,2024-01-01,annual,199504000000.0,dollars,36100697,192849000000.0,6655000000.0,3.4508864448350884
+international_exports,Exports to other countries (goods and services),,British Columbia,BC,province,2024-01-01,annual,96316000000.0,dollars,36100697,96557000000.0,-241000000.0,-0.2495935043549391
+international_exports,Exports to other countries (goods and services),,Manitoba,MB,province,2024-01-01,annual,23246000000.0,dollars,36100697,23254000000.0,-8000000.0,-0.03440268340930697
+international_exports,Exports to other countries (goods and services),,New Brunswick,NB,province,2024-01-01,annual,19393000000.0,dollars,36100697,18781000000.0,612000000.0,3.258612427453267
+international_exports,Exports to other countries (goods and services),,Newfoundland and Labrador,NL,province,2024-01-01,annual,15897000000.0,dollars,36100697,15884000000.0,13000000.0,0.08184336439183149
+international_exports,Exports to other countries (goods and services),,Nova Scotia,NS,province,2024-01-01,annual,11415000000.0,dollars,36100697,10831000000.0,584000000.0,5.391930569661163
+international_exports,Exports to other countries (goods and services),,Ontario,ON,province,2024-01-01,annual,413239000000.0,dollars,36100697,402754000000.0,10485000000.0,2.6033260998028496
+international_exports,Exports to other countries (goods and services),,Prince Edward Island,PE,province,2024-01-01,annual,2729000000.0,dollars,36100697,2632000000.0,97000000.0,3.685410334346506
+international_exports,Exports to other countries (goods and services),,Quebec,QC,province,2024-01-01,annual,178417000000.0,dollars,36100697,171125000000.0,7292000000.0,4.261212563915273
+international_exports,Exports to other countries (goods and services),,Saskatchewan,SK,province,2024-01-01,annual,44923000000.0,dollars,36100697,49658000000.0,-4735000000.0,-9.53522091103145
+international_exports,Exports to other countries (goods and services),,Northwest Territories,NT,territory,2024-01-01,annual,1600000000.0,dollars,36100697,2029000000.0,-429000000.0,-21.143420404139967
+international_exports,Exports to other countries (goods and services),,Nunavut,NU,territory,2024-01-01,annual,2352000000.0,dollars,36100697,2080000000.0,272000000.0,13.076923076923075
+international_exports,Exports to other countries (goods and services),,Yukon,YT,territory,2024-01-01,annual,287000000.0,dollars,36100697,214000000.0,73000000.0,34.11214953271029
+international_imports,Imports from other countries (goods and services),,Alberta,AB,province,2024-01-01,annual,125964000000.0,dollars,36100697,123591000000.0,2373000000.0,1.9200427215573912
+international_imports,Imports from other countries (goods and services),,British Columbia,BC,province,2024-01-01,annual,111154000000.0,dollars,36100697,108552000000.0,2602000000.0,2.397007885621627
+international_imports,Imports from other countries (goods and services),,Manitoba,MB,province,2024-01-01,annual,28677000000.0,dollars,36100697,27258000000.0,1419000000.0,5.205811138014527
+international_imports,Imports from other countries (goods and services),,New Brunswick,NB,province,2024-01-01,annual,27358000000.0,dollars,36100697,26253000000.0,1105000000.0,4.209042776063687
+international_imports,Imports from other countries (goods and services),,Newfoundland and Labrador,NL,province,2024-01-01,annual,11277000000.0,dollars,36100697,10808000000.0,469000000.0,4.339378238341962
+international_imports,Imports from other countries (goods and services),,Nova Scotia,NS,province,2024-01-01,annual,19099000000.0,dollars,36100697,18819000000.0,280000000.0,1.487858015835064
+international_imports,Imports from other countries (goods and services),,Ontario,ON,province,2024-01-01,annual,451521000000.0,dollars,36100697,439264000000.0,12257000000.0,2.790349311575735
+international_imports,Imports from other countries (goods and services),,Prince Edward Island,PE,province,2024-01-01,annual,2541000000.0,dollars,36100697,2432000000.0,109000000.0,4.481907894736836
+international_imports,Imports from other countries (goods and services),,Quebec,QC,province,2024-01-01,annual,205556000000.0,dollars,36100697,197303000000.0,8253000000.0,4.182906494072558
+international_imports,Imports from other countries (goods and services),,Saskatchewan,SK,province,2024-01-01,annual,26752000000.0,dollars,36100697,26204000000.0,548000000.0,2.0912837734696987
+international_imports,Imports from other countries (goods and services),,Northwest Territories,NT,territory,2024-01-01,annual,1633000000.0,dollars,36100697,1611000000.0,22000000.0,1.365611421477353
+international_imports,Imports from other countries (goods and services),,Nunavut,NU,territory,2024-01-01,annual,1616000000.0,dollars,36100697,1470000000.0,146000000.0,9.93197278911564
+international_imports,Imports from other countries (goods and services),,Yukon,YT,territory,2024-01-01,annual,918000000.0,dollars,36100697,952000000.0,-34000000.0,-3.57142857142857
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Alberta,AB,province,2024-01-01,annual,94776000000.0,dollars,36100697,94806000000.0,-30000000.0,-0.03164356686286007
+interprovincial_exports,Sales to other provinces and territories (goods and services),,British Columbia,BC,province,2024-01-01,annual,57494000000.0,dollars,36100697,55610000000.0,1884000000.0,3.387879877719824
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Manitoba,MB,province,2024-01-01,annual,25571000000.0,dollars,36100697,25307000000.0,264000000.0,1.0431896313273015
+interprovincial_exports,Sales to other provinces and territories (goods and services),,New Brunswick,NB,province,2024-01-01,annual,13734000000.0,dollars,36100697,13068000000.0,666000000.0,5.096418732782371
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Newfoundland and Labrador,NL,province,2024-01-01,annual,5370000000.0,dollars,36100697,4405000000.0,965000000.0,21.906923950056758
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Nova Scotia,NS,province,2024-01-01,annual,11050000000.0,dollars,36100697,10746000000.0,304000000.0,2.8289596128792116
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Ontario,ON,province,2024-01-01,annual,186659000000.0,dollars,36100697,180171000000.0,6488000000.0,3.6010234721459033
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Prince Edward Island,PE,province,2024-01-01,annual,2448000000.0,dollars,36100697,2265000000.0,183000000.0,8.079470198675498
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Quebec,QC,province,2024-01-01,annual,101100000000.0,dollars,36100697,99452000000.0,1648000000.0,1.6570808027993378
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Saskatchewan,SK,province,2024-01-01,annual,25808000000.0,dollars,36100697,26592000000.0,-784000000.0,-2.9482551143200975
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Northwest Territories,NT,territory,2024-01-01,annual,1015000000.0,dollars,36100697,963000000.0,52000000.0,5.399792315680174
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Nunavut,NU,territory,2024-01-01,annual,1530000000.0,dollars,36100697,1323000000.0,207000000.0,15.646258503401356
+interprovincial_exports,Sales to other provinces and territories (goods and services),,Yukon,YT,territory,2024-01-01,annual,644000000.0,dollars,36100697,762000000.0,-118000000.0,-15.48556430446194
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Alberta,AB,province,2024-01-01,annual,94437000000.0,dollars,36100697,90727000000.0,3710000000.0,4.089190648869678
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,British Columbia,BC,province,2024-01-01,annual,78781000000.0,dollars,36100697,78655000000.0,126000000.0,0.16019324899878562
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Manitoba,MB,province,2024-01-01,annual,29306000000.0,dollars,36100697,28620000000.0,686000000.0,2.3969252271138997
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,New Brunswick,NB,province,2024-01-01,annual,17442000000.0,dollars,36100697,16254000000.0,1188000000.0,7.3089700996677776
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Newfoundland and Labrador,NL,province,2024-01-01,annual,10256000000.0,dollars,36100697,10029000000.0,227000000.0,2.2634360354970573
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Nova Scotia,NS,province,2024-01-01,annual,20273000000.0,dollars,36100697,19060000000.0,1213000000.0,6.3641133263378835
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Ontario,ON,province,2024-01-01,annual,137264000000.0,dollars,36100697,136051000000.0,1213000000.0,0.8915774231721851
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Prince Edward Island,PE,province,2024-01-01,annual,4143000000.0,dollars,36100697,4031000000.0,112000000.0,2.7784668816670743
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Quebec,QC,province,2024-01-01,annual,96952000000.0,dollars,36100697,94435000000.0,2517000000.0,2.665325356065029
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Saskatchewan,SK,province,2024-01-01,annual,30881000000.0,dollars,36100697,30297000000.0,584000000.0,1.9275835891342297
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Northwest Territories,NT,territory,2024-01-01,annual,2811000000.0,dollars,36100697,2844000000.0,-33000000.0,-1.1603375527426185
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Nunavut,NU,territory,2024-01-01,annual,2987000000.0,dollars,36100697,2628000000.0,359000000.0,13.660578386605792
+interprovincial_imports,Purchases from other provinces and territories (goods and services),,Yukon,YT,territory,2024-01-01,annual,1571000000.0,dollars,36100697,1709000000.0,-138000000.0,-8.074897600936215
+partner_exports,"Exports by trading partner (Canada, monthly)",All countries,Canada,CA,country,2026-10-01,monthly,77389400000.0,dollars,12100011,65813899999.99999,11575500000.000008,17.588229842024262
+partner_exports,"Exports by trading partner (Canada, monthly)",China,Canada,CA,country,2026-10-01,monthly,4153100000.0000005,dollars,12100011,3463900000.0,689200000.0000005,19.89664828661337
+partner_exports,"Exports by trading partner (Canada, monthly)",European Union,Canada,CA,country,2026-10-01,monthly,3983900000.0,dollars,12100011,4198399999.9999995,-214499999.99999952,-5.109089176829262
+partner_exports,"Exports by trading partner (Canada, monthly)",India,Canada,CA,country,2026-10-01,monthly,424000000.0,dollars,12100011,249700000.0,174300000.0,69.8037645174209
+partner_exports,"Exports by trading partner (Canada, monthly)",Japan,Canada,CA,country,2026-10-01,monthly,1162700000.0,dollars,12100011,1227600000.0,-64900000.0,-5.286738351254483
+partner_exports,"Exports by trading partner (Canada, monthly)",Mexico,Canada,CA,country,2026-10-01,monthly,1033000000.0,dollars,12100011,820600000.0,212400000.0,25.88349987813794
+partner_exports,"Exports by trading partner (Canada, monthly)",South Korea,Canada,CA,country,2026-10-01,monthly,536100000.0,dollars,12100011,505700000.0,30400000.0,6.0114692505438105
+partner_exports,"Exports by trading partner (Canada, monthly)",United Kingdom,Canada,CA,country,2026-10-01,monthly,6032800000.0,dollars,12100011,5908100000.0,124700000.0,2.110661634027866
+partner_exports,"Exports by trading partner (Canada, monthly)",United States,Canada,CA,country,2026-10-01,monthly,52256800000.0,dollars,12100011,44340700000.0,7916100000.0,17.852898127454008
+partner_imports,"Imports by trading partner (Canada, monthly)",All countries,Canada,CA,country,2026-10-01,monthly,72844700000.0,dollars,12100011,66153000000.0,6691700000.0,10.11548984928876
+partner_imports,"Imports by trading partner (Canada, monthly)",China,Canada,CA,country,2026-10-01,monthly,6231600000.0,dollars,12100011,5154700000.0,1076900000.0,20.891613478960956
+partner_imports,"Imports by trading partner (Canada, monthly)",European Union,Canada,CA,country,2026-10-01,monthly,7549000000.0,dollars,12100011,5986400000.0,1562600000.0,26.102498997728183
+partner_imports,"Imports by trading partner (Canada, monthly)",India,Canada,CA,country,2026-10-01,monthly,651000000.0,dollars,12100011,544900000.0,106100000.0,19.471462653697923
+partner_imports,"Imports by trading partner (Canada, monthly)",Japan,Canada,CA,country,2026-10-01,monthly,1775500000.0,dollars,12100011,1425900000.0,349600000.0,24.51784837646398
+partner_imports,"Imports by trading partner (Canada, monthly)",Mexico,Canada,CA,country,2026-10-01,monthly,3277000000.0,dollars,12100011,3052900000.0,224100000.0,7.340561433391213
+partner_imports,"Imports by trading partner (Canada, monthly)",South Korea,Canada,CA,country,2026-10-01,monthly,1697100000.0,dollars,12100011,1126000000.0,571100000.0,50.719360568383664
+partner_imports,"Imports by trading partner (Canada, monthly)",United Kingdom,Canada,CA,country,2026-10-01,monthly,842700000.0,dollars,12100011,783400000.0,59300000.0,7.5695685473576635
+partner_imports,"Imports by trading partner (Canada, monthly)",United States,Canada,CA,country,2026-10-01,monthly,41937600000.0,dollars,12100011,39155500000.0,2782100000.0,7.105259797474184
 population,Population,,Canada,CA,country,2026-07-01,quarterly,41798407.0,persons,17100009,41608982.0,189425.0,0.45525026303214755
 population,Population,,Alberta,AB,province,2026-07-01,quarterly,5101050.0,persons,17100009,5024631.0,76419.0,1.520887802507298
 population,Population,,British Columbia,BC,province,2026-07-01,quarterly,5710598.0,persons,17100009,5702544.0,8054.0,0.14123521010973583
@@ -323,6 +435,20 @@ population,Population,,Saskatchewan,SK,province,2026-07-01,quarterly,1278402.0,p
 population,Population,,Northwest Territories,NT,territory,2026-07-01,quarterly,45904.0,persons,17100009,46031.0,-127.0,-0.2759010232234793
 population,Population,,Nunavut,NU,territory,2026-07-01,quarterly,43091.0,persons,17100009,42108.0,983.0,2.3344732592381456
 population,Population,,Yukon,YT,territory,2026-07-01,quarterly,50356.0,persons,17100009,49150.0,1206.0,2.4537131230925713
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Canada,CA,country,2026-10-01,monthly,14220780000.0,dollars,12100175,-7682173000.0,21902953000.0,-285.1140295851187
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Alberta,AB,province,2026-10-01,monthly,165810496000.0,dollars,12100175,138634576000.0,27175920000.0,19.602555714528247
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,British Columbia,BC,province,2026-10-01,monthly,-24171518000.0,dollars,12100175,-20749494000.0,-3422024000.0,16.492084096123016
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Manitoba,MB,province,2026-10-01,monthly,-16432957000.0,dollars,12100175,-11561146000.0,-4871811000.0,42.13951627286776
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,New Brunswick,NB,province,2026-10-01,monthly,-488972000.0,dollars,12100175,525257000.0,-1014229000.0,-193.09195308201507
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Newfoundland and Labrador,NL,province,2026-10-01,monthly,14250615000.0,dollars,12100175,8753024000.0,5497591000.0,62.8079050165977
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Nova Scotia,NS,province,2026-10-01,monthly,-7124305000.0,dollars,12100175,-4973019000.0,-2151286000.0,43.25915505249427
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Ontario,ON,province,2026-10-01,monthly,-208604409000.0,dollars,12100175,-212393272000.0,3788863000.0,-1.783890310800429
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Prince Edward Island,PE,province,2026-10-01,monthly,2439212000.0,dollars,12100175,2349804000.0,89408000.0,3.8049130906237183
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Quebec,QC,province,2026-10-01,monthly,-565354000.0,dollars,12100175,3909222000.0,-4474576000.0,-114.4620592025728
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Saskatchewan,SK,province,2026-10-01,monthly,29382691000.0,dollars,12100175,27085471000.0,2297220000.0,8.481373648625134
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Northwest Territories,NT,territory,2026-10-01,monthly,530857000.0,dollars,12100175,967901000.0,-437044000.0,-45.15379155512805
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Nunavut,NU,territory,2026-10-01,monthly,1521818000.0,dollars,12100175,1206878000.0,314940000.0,26.09542969546217
+trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Yukon,YT,territory,2026-10-01,monthly,186323000.0,dollars,12100175,127606000.0,58717000.0,46.01429399871479
 unemployment_rate,Unemployment rate,,Canada,CA,country,2026-11-01,monthly,6.4,percent,14100287,6.6,-0.1999999999999993,
 unemployment_rate,Unemployment rate,,Alberta,AB,province,2026-11-01,monthly,6.9,percent,14100287,6.5,0.40000000000000036,
 unemployment_rate,Unemployment rate,,British Columbia,BC,province,2026-11-01,monthly,5.9,percent,14100287,6.4,-0.5,

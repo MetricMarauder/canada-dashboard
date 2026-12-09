@@ -360,9 +360,9 @@ industries = sorted(kpis.loc[kpis["kpi"] == "employment", "category"].unique(),
 # ── Tabs ────────────────────────────────────────────────────────
 
 (map_tab, overview, gdp_tab, per_capita_tab, jobs_tab, inflation_tab, industry_tab,
- share_growth_tab, pop_tab, data_tab) = st.tabs(
+ share_growth_tab, trade_tab, pop_tab, data_tab) = st.tabs(
     ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
-     "Employment by industry", "Industry share & growth", "Population", "Data"])
+     "Employment by industry", "Industry share & growth", "Trade", "Population", "Data"])
 
 with map_tab:
     left, _ = st.columns([1, 1])
@@ -656,6 +656,130 @@ with share_growth_tab:
             f"weakest: {bottom.name} ({bottom['pct_change']:+.1f}%)."
             + (" Thin grey bars show Canada for comparison." if canada_snapshot is not None else "")
             + " Labour Force Survey, seasonally adjusted; hover a bar for job counts.")
+
+TRADE_PARTNERS = ["United States", "European Union", "China", "United Kingdom", "Mexico", "Japan",
+                  "South Korea", "India"]
+
+
+def signed_money(value):
+    return ("−" if value < 0 else "") + money_short(abs(value))
+
+
+def flows_chart(region, parts, title):
+    """Several dollar KPIs for one region over time, in billions."""
+    rows = pd.concat([series(view, kpi, [region]).assign(series=name) for kpi, name in parts])
+    fig = px.line(rows.assign(value=rows["value"] / 1e9), x="ref_date", y="value", color="series",
+                  labels={"ref_date": "", "value": "Billions of dollars", "series": ""}, title=title)
+    fig.update_layout(hovermode="x unified", legend=dict(orientation="h", y=-0.15), margin=dict(t=50, b=10))
+    fig.update_yaxes(tickprefix="$", ticksuffix="B")
+    return fig
+
+
+def paired_bar(frame, names, title):
+    """Two bars per row; `frame` has a 'label' column and one column per name."""
+    long = frame.melt(id_vars="label", value_vars=names, var_name="series", value_name="value").dropna()
+    order = frame.sort_values(names[0])["label"].tolist()
+    fig = px.bar(long, x="value", y="label", color="series", barmode="group", orientation="h",
+                 text=long["value"].map(money_short), title=title,
+                 labels={"value": "Dollars", "label": "", "series": ""})
+    fig.update_traces(textposition="outside", cliponaxis=False)
+    fig.update_yaxes(categoryorder="array", categoryarray=order)
+    fig.update_layout(legend=dict(orientation="h", y=-0.12), margin=dict(t=50, b=10, r=70),
+                      height=max(320, 44 * len(frame) + 110))
+    return fig
+
+
+with trade_tab:
+    st.subheader("Trade with other countries (goods)")
+    trade_latest = {kpi: latest_by_region(kpis, kpi)
+                    for kpi in ["exports_12m", "imports_12m", "trade_balance_12m", "exports_us_share"]}
+    cols = st.columns(4)
+    for col, (kpi, label, fmt, kind) in zip(cols, [
+            ("exports_12m", "Exports", money_short, "pct"), ("imports_12m", "Imports", money_short, "pct"),
+            ("trade_balance_12m", "Trade balance", signed_money, "money"),
+            ("exports_us_share", "Sent to the US", lambda v: f"{v:.1f}%", "pts")]):
+        rows = year_over_year(series(kpis, kpi, [focus]))
+        if rows.empty:
+            col.metric(label, "n/a")
+            continue
+        now = rows.iloc[-1]
+        delta = (None if pd.isna(now["value_year_ago"]) else
+                 f"{now['pct_change']:+.1f}% y/y" if kind == "pct" else
+                 f"{now['change']:+.1f} pts y/y" if kind == "pts" else
+                 f"{'+' if now['change'] >= 0 else '−'}{money_short(abs(now['change']))} y/y")
+        col.metric(f"{label} · 12 mo to {now['ref_date']:%b %Y}", fmt(now["value"]), delta,
+                   delta_color="normal" if kpi in ("exports_12m", "trade_balance_12m") else "off")
+
+    left, right = st.columns(2)
+    with left:
+        st.plotly_chart(flows_chart(focus, [("exports_12m", "Exports"), ("imports_12m", "Imports"),
+                                            ("trade_balance_12m", "Balance")],
+                                    f"{focus}: goods trade with other countries, 12-month totals"),
+                        use_container_width=True)
+    with right:
+        balance = trade_latest["trade_balance_12m"].drop(CANADA, errors="ignore")
+        st.plotly_chart(ranked_bar(balance, f"Trade balance by province, 12 months to "
+                                   f"{balance['ref_date'].max():%b %Y}", "Exports minus imports",
+                                   signed_money, highlight=focus), use_container_width=True)
+    left, right = st.columns(2)
+    with left:
+        exports = trade_latest["exports_12m"].drop(CANADA, errors="ignore")
+        frame = pd.DataFrame({"label": exports.index, "Exports": exports["value"].values,
+                              "Imports": trade_latest["imports_12m"]["value"].reindex(exports.index).values})
+        st.plotly_chart(paired_bar(frame, ["Exports", "Imports"], "Exports and imports by province, "
+                                   f"12 months to {exports['ref_date'].max():%b %Y}"), use_container_width=True)
+    with right:
+        share = trade_latest["exports_us_share"]
+        st.plotly_chart(ranked_bar(share.drop(CANADA, errors="ignore"),
+                                   f"Share of exports going to the United States, 12 months to "
+                                   f"{share['ref_date'].max():%b %Y}", "% of exports", lambda v: f"{v:.0f}%",
+                                   canada_value=share["value"].get(CANADA), highlight=focus),
+                        use_container_width=True)
+
+    partner_rows = []
+    for name in TRADE_PARTNERS:
+        totals = {kind: series(kpis, f"partner_{kind}", [CANADA], category=name).tail(12)
+                  for kind in ("exports", "imports")}
+        partner_rows.append({"label": name, "Exports": totals["exports"]["value"].sum(),
+                             "Imports": totals["imports"]["value"].sum()})
+    partner_end = series(kpis, "partner_exports", [CANADA], category="All countries")["ref_date"].max()
+    st.plotly_chart(paired_bar(pd.DataFrame(partner_rows), ["Exports", "Imports"],
+                               f"Canada's biggest trading partners, 12 months to {partner_end:%b %Y}"),
+                    use_container_width=True)
+    st.caption("Goods only, customs basis, from StatCan table 12-10-0175. Monthly provincial figures aren't "
+               "seasonally adjusted, so these are totals over the latest 12 months. Exports include re-exports. "
+               "Imports are credited to the province where the importer is recorded, which isn't always where "
+               "the goods end up, so provincial imports are less exact than exports. Trading partners: Canada "
+               "as a whole, balance of payments basis, seasonally adjusted (table 12-10-0011).")
+
+    st.subheader("Trade between provinces (goods and services)")
+    ipx = latest_by_region(kpis, "interprovincial_exports")
+    ipm = latest_by_region(kpis, "interprovincial_imports")
+    intx = latest_by_region(kpis, "international_exports")
+    ip_year = ipx["ref_date"].max()
+    left, right = st.columns(2)
+    with left:
+        frame = pd.DataFrame({"label": ipx.index, "To other provinces": ipx["value"].values,
+                              "To other countries": intx["value"].reindex(ipx.index).values})
+        st.plotly_chart(paired_bar(frame, ["To other provinces", "To other countries"],
+                                   f"Where each province's sales go, {ip_year:%Y}"), use_container_width=True)
+    with right:
+        ip_balance = ipx[["value", "ref_date"]].assign(value=ipx["value"] - ipm["value"].reindex(ipx.index))
+        st.plotly_chart(ranked_bar(ip_balance, f"Trade balance with the rest of Canada, {ip_year:%Y}",
+                                   "Sales to minus purchases from other provinces", signed_money,
+                                   highlight=focus), use_container_width=True)
+    ip_region = "Ontario" if focus == CANADA else focus
+    st.plotly_chart(flows_chart(ip_region, [
+        ("interprovincial_exports", "Sales to other provinces"),
+        ("interprovincial_imports", "Purchases from other provinces"),
+        ("international_exports", "Exports to other countries"),
+        ("international_imports", "Imports from other countries")],
+        f"{ip_region}: trade with the rest of Canada and the world, yearly"), use_container_width=True)
+    st.caption(f"Goods and services, current dollars, from StatCan table 36-10-0697 (latest year {ip_year:%Y}; "
+               "published about a year later). Sales to other provinces cancel out for Canada as a whole, so "
+               "there's no Canada line."
+               + (" The trend chart shows Ontario; pick a province as the headline region to see it."
+                  if focus == CANADA else ""))
 
 with pop_tab:
     left, right = st.columns([2, 3])

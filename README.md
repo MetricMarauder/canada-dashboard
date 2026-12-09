@@ -36,6 +36,13 @@ Needs `pandas`, `pyarrow` and `requests` only.
 | `employment` | Canada + 10 provinces | monthly | 14-10-0355-01 (seasonally adjusted); one row per industry in `category` (21 categories: 17 industries plus 4 totals) |
 | `cpi` | Canada + 10 provinces | monthly | 18-10-0004-01 (all-items, 2002=100) |
 | `inflation_rate` | Canada + 10 provinces | monthly | 12-month % change in `cpi` |
+| `exports_12m` | Canada + 13 | monthly | 12-10-0175-01: goods exported to other countries (domestic exports + re-exports) over the latest 12 months |
+| `imports_12m` | Canada + 13 | monthly | 12-10-0175-01: goods imported over the latest 12 months |
+| `trade_balance_12m` | Canada + 13 | monthly | `exports_12m` − `imports_12m` |
+| `exports_us_share` | Canada + 13 | monthly | % of `exports_12m` going to the United States |
+| `partner_exports`, `partner_imports` | Canada | monthly | 12-10-0011-01 (balance of payments basis, seasonally adjusted); `category` = trading partner (9: all countries, US, EU, China, UK, Mexico, Japan, South Korea, India) |
+| `interprovincial_exports`, `interprovincial_imports` | 13 provinces/territories | annual | 36-10-0697-01: goods and services sold to / bought from other provinces, current $ |
+| `international_exports`, `international_imports` | 13 | annual | 36-10-0697-01: total exports/imports minus the interprovincial part (goods and services) |
 
 The Labour Force Survey and the provincial CPI don't cover the territories.
 
@@ -79,6 +86,10 @@ streamlit run kpi_dashboard.py
 - Tabs for a province comparison table, GDP, GDP per capita, unemployment, inflation
   (with the Bank of Canada 2% target), employment by industry (jobs by industry and the
   biggest changes over the past year), population, and the raw data with CSV download.
+- **Trade**: goods trade with other countries for the headline region (12-month exports,
+  imports, balance and the share sent to the US), every province's exports, imports and
+  balance, Canada's biggest trading partners, and trade between provinces: how much of
+  each province's sales go to the rest of Canada versus abroad.
 
 **Data refresh:** every 3 hours the dashboard asks StatCan whether any source table has
 a new release and rebuilds the KPI file only if one has. **Check StatCan now** in the

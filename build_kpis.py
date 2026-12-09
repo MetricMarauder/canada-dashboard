@@ -39,6 +39,16 @@ unemployment_rate     Unemployment rate by province      14-10-0287-01  15+, bot
 employment            Employment by industry, monthly    14-10-0355-01  seasonally adjusted; category = industry
 cpi                   Consumer Price Index, monthly      18-10-0004-01  all-items, 2002=100, not seasonally adjusted
 inflation_rate        12-month % change in the CPI       derived
+exports_12m           Exports to other countries, 12 months   12-10-0175-01  goods, customs basis (domestic exports + re-exports)
+imports_12m           Imports from other countries, 12 months 12-10-0175-01  goods, customs basis
+trade_balance_12m     exports_12m - imports_12m           derived
+exports_us_share      % of 12-month exports going to the United States   derived
+partner_exports       Canada's exports by trading partner  12-10-0011-01  balance of payments basis, seasonally adjusted, monthly; category = partner
+partner_imports       Canada's imports by trading partner  12-10-0011-01  same
+interprovincial_exports  Sales to other provinces, annual    36-10-0697-01  goods and services, current $
+interprovincial_imports  Purchases from other provinces      36-10-0697-01  same
+international_exports    Exports to other countries, annual  36-10-0697-01  total exports minus interprovincial exports
+international_imports    Imports from other countries        36-10-0697-01  total imports minus interprovincial imports
 
 The Labour Force Survey (unemployment, employment) and the provincial CPI do not
 cover the territories.
@@ -178,7 +188,74 @@ KPI_SPECS = [
         "where": {"products_and_product_groups": "All-items"},
         "read_filters": {"Products and product groups": ["All-items"]},
     },
+    # Trade. KPIs whose name starts with "_" are building blocks for the derived
+    # trade KPIs below and are dropped before saving.
+    {
+        "kpi": "_trade_all",
+        "kpi_label": "Merchandise trade with all countries, monthly",
+        "pid": "12100175",
+        "frequency": "monthly",
+        "unit": "dollars",
+        "category_col": "trade",   # Import / Domestic export / Re-export
+        "where": {
+            "north_american_product_classification_system_napcs": "Total of all merchandise",
+            "principal_trading_partners": "All countries",
+        },
+        "read_filters": {
+            "North American Product Classification System (NAPCS)": ["Total of all merchandise"],
+            "Principal trading partners": ["All countries", "United States"],
+        },
+    },
+    {
+        "kpi": "_trade_us",
+        "kpi_label": "Merchandise trade with the United States, monthly",
+        "pid": "12100175",
+        "frequency": "monthly",
+        "unit": "dollars",
+        "category_col": "trade",
+        "where": {
+            "north_american_product_classification_system_napcs": "Total of all merchandise",
+            "principal_trading_partners": "United States",
+        },
+        "read_filters": {
+            "North American Product Classification System (NAPCS)": ["Total of all merchandise"],
+            "Principal trading partners": ["All countries", "United States"],
+        },
+    },
+    {
+        "kpi": "partner_exports",
+        "kpi_label": "Exports by trading partner (Canada, monthly)",
+        "pid": "12100011",
+        "frequency": "monthly",
+        "unit": "dollars",
+        "category_col": "principal_trading_partners",
+        "where": {"trade": "Export", "basis": "Balance of payments",
+                  "seasonal_adjustment": "Seasonally adjusted"},
+    },
+    {
+        "kpi": "partner_imports",
+        "kpi_label": "Imports by trading partner (Canada, monthly)",
+        "pid": "12100011",
+        "frequency": "monthly",
+        "unit": "dollars",
+        "category_col": "principal_trading_partners",
+        "where": {"trade": "Import", "basis": "Balance of payments",
+                  "seasonal_adjustment": "Seasonally adjusted"},
+    },
+    {
+        "kpi": "_interprovincial",
+        "kpi_label": "Interprovincial and international trade, annual",
+        "pid": "36100697",
+        "frequency": "annual",
+        "unit": "dollars",
+        "category_col": "estimates",
+        "where": {"prices": "Current Prices"},
+    },
 ]
+
+# Trading partners kept for the partner charts (the table has 28).
+TRADE_PARTNERS = ["All countries", "United States", "European Union", "China", "United Kingdom",
+                  "Mexico", "Japan", "South Korea", "India"]
 
 OUTPUT_COLUMNS = ["kpi", "kpi_label", "category", "geo", "geo_code", "geo_level",
                   "ref_date", "frequency", "value", "unit", "source_pid"]
@@ -251,6 +328,68 @@ def inflation(kpis):
     out["value"] = (merged["value"] / merged["value_year_ago"] - 1) * 100
     return derived(out, "inflation_rate", "Inflation rate (CPI, 12-month change)",
                    "monthly", "percent")
+
+
+def rolling_12_months(rows):
+    """Sum of the latest 12 months per region; a month is left out unless all 12 are there."""
+    out = []
+    for geo, g in rows.groupby("geo"):
+        monthly = g.set_index("ref_date")["value"].sort_index().asfreq("MS")
+        total = monthly.rolling(12, min_periods=12).sum().dropna()
+        out.append(pd.DataFrame({"geo": geo, "ref_date": total.index, "value": total.values}))
+    return pd.concat(out, ignore_index=True)
+
+
+def trade(kpis):
+    """
+    Goods trade with other countries by province (12-month totals, since the monthly
+    figures aren't seasonally adjusted), and trade between provinces.
+    """
+    def flows(kpi):
+        rows = kpis[kpis["kpi"] == kpi]
+        wide = rows.pivot_table(index=["geo", "ref_date"], columns="category", values="value")
+        exports = (wide["Domestic export"] + wide["Re-export"].fillna(0)).rename("value").reset_index()
+        imports = wide["Import"].rename("value").reset_index()
+        return rolling_12_months(exports.dropna()), rolling_12_months(imports.dropna())
+
+    exports, imports = flows("_trade_all")
+    us_exports, _ = flows("_trade_us")
+    balance = exports.merge(imports, on=["geo", "ref_date"], suffixes=("_x", "_m"))
+    balance = balance.assign(value=balance["value_x"] - balance["value_m"])[["geo", "ref_date", "value"]]
+    share = exports.merge(us_exports, on=["geo", "ref_date"], suffixes=("", "_us"))
+    share = share.assign(value=share["value_us"] / share["value"] * 100)[["geo", "ref_date", "value"]]
+
+    flows_12m = [
+        derived(exports, "exports_12m", "Exports to other countries (goods, last 12 months)",
+                "monthly", "dollars"),
+        derived(imports, "imports_12m", "Imports from other countries (goods, last 12 months)",
+                "monthly", "dollars"),
+        derived(balance, "trade_balance_12m", "Trade balance with other countries (goods, last 12 months)",
+                "monthly", "dollars"),
+        derived(share, "exports_us_share", "Share of exports going to the United States (last 12 months)",
+                "monthly", "percent"),
+    ]
+    for part in flows_12m:
+        part["source_pid"] = "12100175"
+
+    ip = kpis[kpis["kpi"] == "_interprovincial"].pivot_table(
+        index=["geo", "ref_date"], columns="category", values="value")
+    between = {
+        "interprovincial_exports": ("Sales to other provinces and territories (goods and services)",
+                                    ip["Interprovincial exports"]),
+        "interprovincial_imports": ("Purchases from other provinces and territories (goods and services)",
+                                    ip["Interprovincial imports"]),
+        "international_exports": ("Exports to other countries (goods and services)",
+                                  ip["Total exports"] - ip["Interprovincial exports"]),
+        "international_imports": ("Imports from other countries (goods and services)",
+                                  ip["Total imports"] - ip["Interprovincial imports"]),
+    }
+    annual = []
+    for kpi, (label, values) in between.items():
+        part = derived(values.rename("value").dropna().reset_index(), kpi, label, "annual", "dollars")
+        part["source_pid"] = "36100697"
+        annual.append(part)
+    return pd.concat(flows_12m + annual, ignore_index=True)
 
 
 def add_geo_columns(kpis):
@@ -342,7 +481,11 @@ def build(force=False):
                    "Real GDP per capita (chained 2017 dollars)",
                    "chained 2017 dollars per person"),
         inflation(kpis),
+        trade(kpis),
     ], ignore_index=True)
+    kpis = kpis[~kpis["kpi"].str.startswith("_")]
+    partners = kpis["kpi"].isin(["partner_exports", "partner_imports"])
+    kpis = kpis[~partners | kpis["category"].isin(TRADE_PARTNERS)]
 
     kpis = add_geo_columns(kpis)
     kpis = kpis[OUTPUT_COLUMNS].sort_values(["kpi", "geo", "category", "ref_date"])

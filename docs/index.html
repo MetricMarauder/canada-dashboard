@@ -19,6 +19,7 @@
   main { max-width: 1400px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 1.9rem; margin: 0 0 4px; }
   h2 { font-size: 1.3rem; margin: 24px 0 12px; }
+  h3 { font-size: 1.1rem; margin: 22px 0 10px; }
   .sub, .caption { color: var(--muted); font-size: 0.88rem; }
   .caption { margin: 6px 0 14px; }
   details.sources { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
@@ -167,6 +168,19 @@
       <div class="caption" id="sg-caption"></div>
     </section>
 
+    <section class="panel" data-tab="Trade">
+      <h3>Trade with other countries (goods)</h3>
+      <div class="cards" id="trade-cards"></div>
+      <div class="row even"><div class="chart" id="trade-flows"></div><div class="chart" id="trade-balance"></div></div>
+      <div class="row even"><div class="chart" id="trade-exports"></div><div class="chart" id="trade-us"></div></div>
+      <div class="chart" id="trade-partners"></div>
+      <div class="caption" id="trade-caption"></div>
+      <h3>Trade between provinces (goods and services)</h3>
+      <div class="row even"><div class="chart" id="ip-destinations"></div><div class="chart" id="ip-balance"></div></div>
+      <div class="chart" id="ip-trend"></div>
+      <div class="caption" id="ip-caption"></div>
+    </section>
+
     <section class="panel" data-tab="Population">
       <div class="row"><div class="chart" id="pop-ranked"></div><div class="chart" id="pop-trend"></div></div>
     </section>
@@ -212,7 +226,7 @@ const SCALES = {
 const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] };
 const STEP = { M: 1, Q: 3, A: 12 };
 const TABS = ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
-              "Employment by industry", "Industry share & growth", "Population", "Data"];
+              "Employment by industry", "Industry share & growth", "Trade", "Population", "Data"];
 
 let DATA, REGIONS;
 const state = { focus: CANADA, compare: ["Ontario", "Quebec", "British Columbia", "Alberta"],
@@ -334,7 +348,9 @@ function rankedBar(el, items, title, xTitle, fmt, { canada, highlight, rowHeight
   Plotly.react(el, [{
     type: "bar", orientation: "h", x: items.map(i => i.value), y: labels,
     marker: { color: labels.map(l => l === highlight ? "#d62728" : "#1f77b4") },
-    text: items.map(i => fmt(i.value)), textposition: "outside", cliponaxis: false,
+    // With negative bars, "auto" puts long bars' labels inside so they don't run into the region names.
+    text: items.map(i => fmt(i.value)), textposition: items.some(i => i.value < 0) ? "auto" : "outside",
+    cliponaxis: false, insidetextanchor: "middle",
     hovertemplate: "%{y}: %{text}<extra></extra>",
   }], layout, PLOT_CONFIG);
 }
@@ -695,6 +711,132 @@ function renderPopulation() {
             { yFormat: ",.0f" });
 }
 
+// ── Trade ───────────────────────────────────────────────────────────────────
+const PARTNERS = ["United States", "European Union", "China", "United Kingdom", "Mexico", "Japan",
+                  "South Korea", "India"];
+
+/** Sum of the latest 12 monthly values of one series (null unless all 12 are there). */
+function last12(kpi, geo, category) {
+  const pts = points(kpi, geo, category).slice(-12);
+  return pts.length === 12 ? { v: pts.reduce((s, p) => s + p.v, 0), d: pts[11].d } : null;
+}
+
+/** Exports and imports over time for one region, with the balance as bars. */
+function tradeFlowsChart(el, geo, kpis, title) {
+  const series = kpis.map(([kpi, name, colour]) => {
+    const pts = inYears(points(kpi, geo));
+    return { x: pts.map(p => iso(p.d)), y: pts.map(p => p.v / 1e9), name, type: "scatter", mode: "lines",
+             line: { color: colour, width: 2 }, hovertemplate: "%{y:$,.1f}B" };
+  });
+  Plotly.react(el, series, baseLayout(title, {
+    hovermode: "x unified", legend: { orientation: "h", y: -0.15 }, margin: { t: 50, b: 10, l: 10, r: 10 },
+    xaxis: gridAxis({}), yaxis: gridAxis({ title: { text: "Billions of dollars" }, tickprefix: "$", ticksuffix: "B",
+                                          tickformat: ",~r" }),
+    height: 420,
+  }), PLOT_CONFIG);
+}
+
+/** Two bars per row (e.g. exports and imports), sorted by the first. */
+function pairedBar(el, rows, names, colours, title, xTitle, fmt) {
+  rows = rows.filter(r => r.a != null).sort((x, y) => x.a - y.a);
+  const labels = rows.map(r => r.label);
+  Plotly.react(el, ["a", "b"].map((k, i) => ({
+    type: "bar", orientation: "h", name: names[i], x: rows.map(r => r[k]), y: labels,
+    marker: { color: colours[i] }, text: rows.map(r => r[k] == null ? "" : fmt(r[k])),
+    textposition: "outside", cliponaxis: false, hovertemplate: `${names[i]}: %{text}<extra>%{y}</extra>`,
+  })), baseLayout(title, {
+    barmode: "group", legend: { orientation: "h", y: -0.12 }, margin: { t: 50, b: 10, l: 10, r: 70 },
+    height: Math.max(320, 44 * rows.length + 110), xaxis: gridAxis({ title: { text: xTitle } }),
+    yaxis: gridAxis({ categoryorder: "array", categoryarray: labels }),
+  }), PLOT_CONFIG);
+}
+
+function renderTrade() {
+  const geo = state.focus;
+  const ex = last(points("exports_12m", geo)), im = last(points("imports_12m", geo));
+  const bal = last(points("trade_balance_12m", geo)), us = last(points("exports_us_share", geo));
+  const signedMoney = v => (v < 0 ? "−" : "+") + moneyShort(Math.abs(v));
+  // kind: "pct" = % change, "money" = dollar change, "pts" = percentage-point change
+  const card = (label, p, fmt, kind, goodWhenUp) => {
+    if (!p) return `<div class="card"><div class="label">${label}</div><div class="value">n/a</div></div>`;
+    let delta = "", cls = "flat";
+    if (p.prev != null) {
+      const change = kind === "pct" ? p.pct : p.chg;
+      delta = kind === "pct" ? `${signed(change)}% y/y` : kind === "pts" ? `${signed(change)} pts y/y`
+        : `${signedMoney(change)} y/y`;
+      const up = direction(change, kind === "money" ? -9 : 1);
+      if (up != null) cls = goodWhenUp == null ? "flat" : up === goodWhenUp ? "good" : "bad";
+      delta = (delta.startsWith("−") ? "↓ " : delta.startsWith("+") ? "↑ " : "") + delta;
+    }
+    return `<div class="card" title="12 months to ${monthYear(p.d)}; change is versus the 12 months a year earlier.">
+      <div class="label">${label} · 12 mo to ${shortMonthYear(p.d)}</div>
+      <div class="value">${fmt(p.v)}</div><div class="delta ${cls}">${escapeHtml(delta)}</div></div>`;
+  };
+  document.getElementById("trade-cards").innerHTML =
+    card("Exports", ex, moneyShort, "pct", true) + card("Imports", im, moneyShort, "pct", null) +
+    card("Trade balance", bal, v => (v < 0 ? "−" : "") + moneyShort(Math.abs(v)), "money", true) +
+    card("Sent to the US", us, v => `${num(v, 1)}%`, "pts", null);
+
+  tradeFlowsChart(document.getElementById("trade-flows"), geo,
+    [["exports_12m", "Exports", "#1f77b4"], ["imports_12m", "Imports", "#ff7f0e"],
+     ["trade_balance_12m", "Balance", "#2ca02c"]], `${geo}: goods trade with other countries, 12-month totals`);
+
+  const balance = without(latestBy("trade_balance_12m"), CANADA);
+  rankedBar(document.getElementById("trade-balance"),
+            Object.entries(balance).map(([g, p]) => ({ label: g, value: p.v })),
+            `Trade balance by province, 12 months to ${shortMonthYear(maxDate(balance))}`,
+            "Exports minus imports", v => (v < 0 ? "−" : "") + moneyShort(Math.abs(v)), { highlight: geo });
+
+  const exp = without(latestBy("exports_12m"), CANADA), imp = latestBy("imports_12m");
+  pairedBar(document.getElementById("trade-exports"),
+            Object.entries(exp).map(([g, p]) => ({ label: g, a: p.v, b: imp[g] ? imp[g].v : null })),
+            ["Exports", "Imports"], ["#1f77b4", "#ff7f0e"],
+            `Exports and imports by province, 12 months to ${shortMonthYear(maxDate(exp))}`, "Dollars", moneyShort);
+
+  const share = latestBy("exports_us_share");
+  rankedBar(document.getElementById("trade-us"),
+            Object.entries(without(share, CANADA)).map(([g, p]) => ({ label: g, value: p.v })),
+            `Share of exports going to the United States, 12 months to ${shortMonthYear(maxDate(share))}`,
+            "% of exports", v => `${num(v, 0)}%`, { canada: share[CANADA] && share[CANADA].v, highlight: geo });
+
+  const partners = PARTNERS.map(name => ({ label: name, a: (last12("partner_exports", CANADA, name) || {}).v,
+                                           b: (last12("partner_imports", CANADA, name) || {}).v }));
+  const partnerEnd = last12("partner_exports", CANADA, "All countries");
+  pairedBar(document.getElementById("trade-partners"), partners, ["Exports", "Imports"], ["#1f77b4", "#ff7f0e"],
+            `Canada's biggest trading partners, 12 months to ${partnerEnd ? shortMonthYear(partnerEnd.d) : ""}`,
+            "Dollars", moneyShort);
+
+  document.getElementById("trade-caption").textContent =
+    "Goods only, customs basis, from StatCan table 12-10-0175. Monthly provincial figures aren't seasonally " +
+    "adjusted, so these are totals over the latest 12 months. Exports include re-exports. Imports are " +
+    "credited to the province where the importer is recorded, which isn't always where the goods end up, " +
+    "so provincial imports are less exact than exports. Trading partners: Canada as a whole, balance of " +
+    "payments basis, seasonally adjusted (table 12-10-0011).";
+
+  // Between provinces
+  const ipx = latestBy("interprovincial_exports"), ipYear = maxDate(ipx);
+  const intx = latestBy("international_exports"), ipm = latestBy("interprovincial_imports");
+  pairedBar(document.getElementById("ip-destinations"),
+            Object.entries(ipx).map(([g, p]) => ({ label: g, a: p.v, b: intx[g] ? intx[g].v : null })),
+            ["To other provinces", "To other countries"], ["#9467bd", "#1f77b4"],
+            `Where each province's sales go, ${year(ipYear)}`, "Dollars", moneyShort);
+  rankedBar(document.getElementById("ip-balance"),
+            Object.entries(ipx).filter(([g]) => ipm[g]).map(([g, p]) => ({ label: g, value: p.v - ipm[g].v })),
+            `Trade balance with the rest of Canada, ${year(ipYear)}`, "Sales to minus purchases from other provinces",
+            v => (v < 0 ? "−" : "") + moneyShort(Math.abs(v)), { highlight: geo });
+  const ipGeo = geo === CANADA ? "Ontario" : geo;
+  tradeFlowsChart(document.getElementById("ip-trend"), ipGeo,
+    [["interprovincial_exports", "Sales to other provinces", "#9467bd"],
+     ["interprovincial_imports", "Purchases from other provinces", "#8c564b"],
+     ["international_exports", "Exports to other countries", "#1f77b4"],
+     ["international_imports", "Imports from other countries", "#ff7f0e"]],
+    `${ipGeo}: trade with the rest of Canada and the world, yearly`);
+  document.getElementById("ip-caption").textContent =
+    `Goods and services, current dollars, from StatCan table 36-10-0697 (latest year ${year(ipYear)}; ` +
+    "published about a year later). Sales to other provinces cancel out for Canada as a whole, so there's no " +
+    "Canada line." + (geo === CANADA ? " The trend chart shows Ontario; pick a province as the headline region to see it." : "");
+}
+
 /** Rows for the Data tab: chosen KPIs, headline + compared regions, chosen years. */
 function dataRows() {
   const rows = [];
@@ -742,7 +884,7 @@ const RENDER_TAB = {
                                    "% change in prices over 12 months", "Inflation rate, monthly",
                                    "% change vs a year earlier",
                                    { y: 2, color: "#2ca02c", dash: "dot", text: "Bank of Canada 2% target" }),
-  "Employment by industry": renderIndustry, "Industry share & growth": renderShareGrowth,
+  "Employment by industry": renderIndustry, "Industry share & growth": renderShareGrowth, "Trade": renderTrade,
   "Population": renderPopulation, "Data": renderData,
 };
 

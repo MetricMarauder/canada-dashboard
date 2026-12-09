@@ -1,4 +1,12 @@
 {
+  "12100011": {
+    "title": "International merchandise trade for all countries and by Principal Trading Partners, monthly",
+    "release_time": "2026-12-08T08:30"
+  },
+  "12100175": {
+    "title": "International merchandise trade by province, commodity, and Principal Trading Partners",
+    "release_time": "2026-12-08T08:30"
+  },
   "14100287": {
     "title": "Labour force characteristics, monthly, seasonally adjusted and trend-cycle",
     "release_time": "2026-12-04T08:30"
@@ -22,5 +30,9 @@
   "36100434": {
     "title": "Gross domestic product (GDP) at basic prices, by industry, monthly",
     "release_time": "2026-11-30T08:30"
+  },
+  "36100697": {
+    "title": "Interprovincial trade, summary level",
+    "release_time": "2025-12-05T08:30"
   }
 }
