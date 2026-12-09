@@ -110,7 +110,7 @@ st.line_chart(per_capita, x="ref_date", y="value", color="geo_code")
 ## Hosting online (Streamlit Community Cloud)
 
 1. Sign in at https://share.streamlit.io with your GitHub account.
-2. **Create app** → repo `MetricMarauder/canada-data`, branch `statcan-kpi-ingest`, main file `kpi_dashboard.py`, Python 3.12.
+2. **Create app** → repo `MetricMarauder/canada-dashboard`, branch `main`, main file `kpi_dashboard.py`, Python 3.12.
 3. Deploy. Packages come from `requirements.txt`; the dashboard starts from the committed `data/clean/kpis.parquet` and refreshes itself when StatCan publishes new data.
 
 ## Public web page (GitHub Pages)
@@ -124,3 +124,11 @@ A static copy of the dashboard is published at https://metricmarauder.github.io/
 The page updates itself: the GitHub Actions workflow `.github/workflows/refresh-data.yml` runs every Monday at 08:00 UTC (3 am Toronto time in winter, 4 am in summer). It asks StatCan whether any source table has a new release and, only if one does, rebuilds the KPIs and the page and pushes them to `main`. To run it now: GitHub → Actions → "Refresh StatCan data" → Run workflow.
 
 To update by hand instead, on `main`: `python build_kpis.py && python export_site.py --publish`.
+
+## First version and learning scripts
+
+`first-version/` holds the project's first pipeline and dashboard (`pipeline.py`, `dashboard.py`, `config.py`, ...) and the learning scripts from the `learn/simple-statcan-v1` branch (`app.py`, `prepare.py`, `tableTracker.py`, `excel_viewer.py`). The current dashboard and web page don't use them. Run them from the repository root, e.g. `streamlit run first-version/app.py`, so they find `data/`.
+
+## Data licence
+
+Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Source: Statistics Canada.

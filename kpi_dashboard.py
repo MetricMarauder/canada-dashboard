@@ -232,6 +232,8 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
 # ────────────────────────────────────────────────────────────────
 
 st.title("🍁 Canada Economic Dashboard")
+st.caption("Source: Statistics Canada. Contains information licensed under the "
+           "[Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).")
 
 with st.sidebar:
     st.header("Data")
