@@ -1,0 +1,45 @@
+{
+  "series": {
+    "GDPA, {ST}NGSP": {
+      "title": "GDP by state, current dollars (BEA)",
+      "release_time": "2025"
+    },
+    "GDPCA, {ST}RGSP": {
+      "title": "Real GDP by state, chained 2017 dollars (BEA)",
+      "release_time": "2025"
+    },
+    "GDPC1": {
+      "title": "Real GDP, quarterly, seasonally adjusted annual rate (BEA)",
+      "release_time": "2026 Q3"
+    },
+    "{ST}POP": {
+      "title": "Resident population by state (Census Bureau)",
+      "release_time": "2025"
+    },
+    "UNRATE, {ST}UR": {
+      "title": "Unemployment rate, seasonally adjusted (BLS)",
+      "release_time": "November 2026"
+    },
+    "PAYEMS, {ST}NA, {ST}CONS, ...": {
+      "title": "Jobs by industry, nonfarm payrolls, seasonally adjusted (BLS)",
+      "release_time": "November 2026"
+    },
+    "CPIAUCNS": {
+      "title": "Consumer Price Index, all items, US city average (BLS)",
+      "release_time": "November 2026"
+    },
+    "EXPTOTUS, EXPTOT{ST}": {
+      "title": "Goods exports by state of origin (Census Bureau)",
+      "release_time": "October 2026"
+    },
+    "IMPTOTUS, IMPTOT{ST}": {
+      "title": "Goods imports by state (Census Bureau)",
+      "release_time": "October 2026"
+    },
+    "EXPCA, EXPMX, ...": {
+      "title": "Goods exports and imports by trading partner (Census Bureau)",
+      "release_time": "October 2026"
+    }
+  },
+  "checksum": "1b3b378b0c505662bfd543130df4e7cb3cef9fb5825778805bbbe26d66a88563"
+}

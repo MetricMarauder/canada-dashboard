@@ -1,15 +1,18 @@
 """
-Export the KPI dashboard as a static website (GitHub Pages serves it from docs/ on main).
+Export the KPI dashboards as a static website (GitHub Pages serves it from docs/ on main).
 
-GitHub Pages can't run Python, so this writes the KPI data to docs/data.json and
-copies site_template/index.html next to it; the page draws every chart in the
-browser with Plotly.js.
+GitHub Pages can't run Python, so this writes each page's KPI data to a data.json and
+copies its page template next to it; the page draws every chart in the browser with
+Plotly.js. Two pages:
 
-    python export_site.py              # write docs/index.html + docs/data.json
+    docs/index.html + data.json      Canada (site_template/index.html, from build_kpis.py)
+    docs/us/index.html + data.json   United States (site_template/us.html, from build_us_kpis.py)
+
+    python export_site.py              # write both pages
     python export_site.py --publish    # ...then commit them and push (run on main)
 
-Run build_kpis.py first if you want the latest StatCan data.
-Live page: https://metricmarauder.github.io/canada-dashboard/
+Run build_kpis.py and build_us_kpis.py first if you want the latest data.
+Live pages: https://metricmarauder.github.io/canada-dashboard/ and .../canada-dashboard/us/
 """
 
 import argparse
@@ -21,10 +24,14 @@ import subprocess
 import pandas as pd
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
-KPI_PATH = os.path.join(PROJECT_DIR, "data", "clean", "kpis.parquet")
-SOURCES_PATH = os.path.join(PROJECT_DIR, "data", "clean", "kpis_sources.json")
-TEMPLATE = os.path.join(PROJECT_DIR, "site_template", "index.html")
+CLEAN_DIR = os.path.join(PROJECT_DIR, "data", "clean")
 SITE_DIR = os.path.join(PROJECT_DIR, "docs")
+# Page: (KPI file, sources file, template, folder under docs/)
+PAGES = {
+    "Canada": ("kpis.parquet", "kpis_sources.json", "index.html", ""),
+    "United States": ("us_kpis.parquet", "us_kpis_sources.json", "us.html", "us"),
+}
+LEVEL_ORDER = {"country": 0, "province": 1, "state": 1, "district": 1, "territory": 2}
 PAGES_BRANCH = "main"
 
 # The CPI index itself isn't charted (inflation_rate is), so leave it out to keep the file small.
@@ -60,14 +67,15 @@ def series_records(kpis):
     return out
 
 
-def export():
-    kpis = pd.read_parquet(KPI_PATH)
+def export_page(name, kpi_file, sources_file, template, folder):
+    kpis = pd.read_parquet(os.path.join(CLEAN_DIR, kpi_file))
     kpis = kpis[~kpis["kpi"].isin(SKIP_KPIS)]
-    with open(SOURCES_PATH, encoding="utf-8") as f:
+    with open(os.path.join(CLEAN_DIR, sources_file), encoding="utf-8") as f:
         sources = json.load(f)
+    sources = sources.get("series", sources)   # the US file also holds a checksum
 
     geos = (kpis[["geo", "geo_code", "geo_level"]].drop_duplicates("geo")
-            .assign(order=lambda d: d["geo_level"].map({"country": 0, "province": 1, "territory": 2}))
+            .assign(order=lambda d: d["geo_level"].map(LEVEL_ORDER))
             .sort_values(["order", "geo"]))
     data = {
         "built": pd.Timestamp.now().isoformat(timespec="minutes"),
@@ -81,14 +89,24 @@ def export():
         "series": series_records(kpis),
     }
 
-    os.makedirs(SITE_DIR, exist_ok=True)
-    with open(os.path.join(SITE_DIR, "data.json"), "w", encoding="utf-8") as f:
+    out_dir = os.path.join(SITE_DIR, folder)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"))
-    shutil.copyfile(TEMPLATE, os.path.join(SITE_DIR, "index.html"))
+    shutil.copyfile(os.path.join(PROJECT_DIR, "site_template", template), os.path.join(out_dir, "index.html"))
+    size = os.path.getsize(os.path.join(out_dir, "data.json")) / 1e6
+    print(f"{name}: wrote {os.path.relpath(out_dir, PROJECT_DIR)}/index.html and data.json "
+          f"({len(data['series'])} series, {size:.1f} MB)")
+
+
+def export():
+    for name, files in PAGES.items():
+        if os.path.exists(os.path.join(CLEAN_DIR, files[0])):
+            export_page(name, *files)
+        else:
+            print(f"{name}: no {files[0]} yet, skipped (run its build script first)")
     # Tell GitHub Pages to serve the files as they are (no Jekyll processing).
     open(os.path.join(SITE_DIR, ".nojekyll"), "w").close()
-    size = os.path.getsize(os.path.join(SITE_DIR, "data.json")) / 1e6
-    print(f"Wrote {SITE_DIR}/index.html and data.json ({len(data['series'])} series, {size:.1f} MB)")
 
 
 def git(*args, check=True):
@@ -109,7 +127,7 @@ def publish():
     git("commit", "-m", f"Update dashboard page ({pd.Timestamp.now():%Y-%m-%d})", "--", "docs")
     git("push")
     print("Pushed. GitHub Pages updates in a minute or two: "
-          "https://metricmarauder.github.io/canada-dashboard/")
+          "https://metricmarauder.github.io/canada-dashboard/ (and /us/)")
 
 
 if __name__ == "__main__":

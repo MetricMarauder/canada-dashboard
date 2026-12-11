@@ -1,6 +1,8 @@
 # Canada Data
 
 Download any Statistics Canada table, clean it, and build a KPI file for a dashboard.
+A second dashboard does the same for the United States from FRED (see
+[United States](#united-states)).
 
 ## Quick start
 
@@ -74,7 +76,8 @@ file, add an entry to `KPI_SPECS` in `build_kpis.py`.
 streamlit run kpi_dashboard.py
 ```
 
-[kpi_dashboard.py](kpi_dashboard.py) shows:
+The app has two pages, picked in the sidebar: **Canada** ([canada_dashboard.py](canada_dashboard.py))
+and **United States** ([us_dashboard.py](us_dashboard.py)). The Canada page shows:
 
 - Headline cards for any region: GDP, real growth, GDP per capita, population,
   unemployment and inflation, each with its change from a year earlier.
@@ -93,13 +96,40 @@ streamlit run kpi_dashboard.py
 
 **Light and dark mode:** the web page follows the device's setting and has a button to switch; the Streamlit app uses its own theme setting (⋮ menu → Settings), and its map is drawn in colours that suit both.
 
-**Keep both versions together:** every change to the dashboard goes into both `kpi_dashboard.py` (Streamlit) and `site_template/index.html` (the web page), so they show the same things.
+**Keep both versions together:** every change to a dashboard goes into both the Streamlit page and the web page, so they show the same things: `canada_dashboard.py` with `site_template/index.html`, and `us_dashboard.py` with `site_template/us.html`.
 
 **Data refresh:** every 3 hours the dashboard asks StatCan whether any source table has
 a new release and rebuilds the KPI file only if one has. **Check StatCan now** in the
 sidebar does the same check immediately; the sidebar also lists each table's release date.
 
 Needs `streamlit` and `plotly` as well.
+
+## United States
+
+```bash
+python build_us_kpis.py
+```
+
+Downloads the US figures from [FRED](https://fred.stlouisfed.org/) (the St. Louis Fed's free
+data service; no API key needed) and writes `data/clean/us_kpis.parquet` in the same layout
+as the Canada file, plus `us_kpis_sources.json`. It's about a thousand series in batches of
+12 (FRED's limit), so it takes 5-15 minutes; it rewrites the file only if a number changed.
+
+| `kpi` | Regions | Frequency | FRED series |
+|---|---|---|---|
+| `gdp_nominal`, `gdp_real` | US + 50 states + DC | annual | `GDPA`, `GDPCA`; states `{ST}NGSP`, `{ST}RGSP` (BEA, from 1997) |
+| `gdp_real_quarterly` | US | quarterly | `GDPC1` (seasonally adjusted annual rate) |
+| `population` | US + 51 | annual | `{ST}POP` (Census, July 1); US = sum of the states and DC |
+| `gdp_per_capita`, `gdp_per_capita_real` | US + 51 | annual | GDP ÷ population |
+| `unemployment_rate` | US + 51 | monthly | `UNRATE`, `{ST}UR` (seasonally adjusted) |
+| `employment` | US + 51 | monthly | `PAYEMS` and 11 supersectors (`USCONS`, `MANEMP`, ...); states `{ST}NA`, `{ST}CONS`, ... (or the BLS id `SMS{fips}00000{sector}00000001` where FRED has only that); `category` = industry |
+| `cpi`, `inflation_rate` | US | monthly | `CPIAUCNS` (BLS publishes no state CPI) |
+| `exports_12m`, `imports_12m`, `trade_balance_12m` | US + 51 | monthly | `EXPTOTUS`/`IMPTOTUS`, `EXPTOT{ST}`/`IMPTOT{ST}` (goods, Census), summed over 12 months |
+| `partner_exports`, `partner_imports` | US | monthly | `EXPCA`, `IMPCA`, ...; `category` = partner (all countries, Canada, Mexico, China, EU, Japan, Germany, UK, South Korea, India) |
+
+The US page has the same tabs as the Canada one, with a state map (click a state to pick it)
+and a "States compared" table. There's no interprovincial-style trade section: there's no
+official data on trade between US states.
 
 ## Using the KPI file in your own Streamlit code
 
@@ -130,15 +160,19 @@ st.line_chart(per_capita, x="ref_date", y="value", color="geo_code")
 
 ## Public web page (GitHub Pages)
 
-A static copy of the dashboard is published at https://metricmarauder.github.io/canada-dashboard/, served by GitHub Pages from the `docs/` folder on `main`.
+Static copies of both dashboards are published by GitHub Pages from the `docs/` folder on `main`:
 
-- `site_template/index.html` is the page; it draws every chart in the browser with Plotly.js.
-- `python export_site.py` writes `docs/index.html` and `docs/data.json` from `data/clean/kpis.parquet`.
+- Canada: https://metricmarauder.github.io/canada-dashboard/ (`site_template/index.html` → `docs/`)
+- United States: https://metricmarauder.github.io/canada-dashboard/us/ (`site_template/us.html` → `docs/us/`)
+
+Each page links to the other at the top and draws every chart in the browser with Plotly.js.
+
+- `python export_site.py` writes both pages and their `data.json` files from the KPI files.
 - `python export_site.py --publish` does that, commits `docs/` and pushes (run it on `main`).
 
-The page updates itself: the GitHub Actions workflow `.github/workflows/refresh-data.yml` runs every Monday at 08:00 UTC (3 am Toronto time in winter, 4 am in summer). It asks StatCan whether any source table has a new release and, only if one does, rebuilds the KPIs and the page and pushes them to `main`. To run it now: GitHub → Actions → "Refresh StatCan data" → Run workflow.
+The pages update themselves: the GitHub Actions workflow `.github/workflows/refresh-data.yml` runs every Monday at 08:00 UTC (3 am Toronto time in winter, 4 am in summer). It asks StatCan whether any source table has a new release, downloads the latest US figures from FRED, and only if something changed rebuilds the pages and pushes them to `main`. To run it now: GitHub → Actions → "Refresh StatCan data" → Run workflow.
 
-To update by hand instead, on `main`: `python build_kpis.py && python export_site.py --publish`.
+To update by hand instead, on `main`: `python build_kpis.py && python build_us_kpis.py && python export_site.py --publish`.
 
 ## First version and learning scripts
 
@@ -146,4 +180,6 @@ To update by hand instead, on `main`: `python build_kpis.py && python export_sit
 
 ## Data licence
 
-Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Source: Statistics Canada.
+Canada: contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Source: Statistics Canada.
+
+United States: U.S. Bureau of Economic Analysis, Bureau of Labor Statistics and Census Bureau figures (US government works, public domain), retrieved from FRED, Federal Reserve Bank of St. Louis.

@@ -30,6 +30,11 @@
     --field: #0d1117; --focus-row: #3b2a0a; --shadow: rgba(0,0,0,.5); --link: #58a6ff;
   }
   a { color: var(--link); }
+  nav.site { display: flex; gap: 6px; margin-bottom: 10px; }
+  nav.site a { text-decoration: none; color: var(--muted); font-size: 0.9rem; padding: 4px 12px;
+               border: 1px solid var(--border); border-radius: 999px; }
+  nav.site a:hover { color: var(--text); border-color: var(--muted); }
+  nav.site a[aria-current="page"] { color: var(--text); background: var(--panel); font-weight: 600; }
   .title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   button.theme { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 999px; cursor: pointer;
                  border: 1px solid var(--border); background: var(--panel); color: var(--text); white-space: nowrap; }
@@ -111,6 +116,7 @@
 </head>
 <body>
 <main>
+  <nav class="site"><a href="./" aria-current="page">🍁 Canada</a><a href="us/">🇺🇸 United States</a></nav>
   <div class="title-row">
     <h1>🍁 Canada Economic Dashboard</h1>
     <button class="theme" id="theme" type="button" aria-label="Switch between light and dark mode"></button>
