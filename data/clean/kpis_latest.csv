@@ -1,15 +1,15 @@
 kpi,kpi_label,category,geo,geo_code,geo_level,ref_date,frequency,value,unit,source_pid,value_year_ago,change_year_ago,pct_change_year_ago
-cpi,Consumer Price Index (2002=100),,Canada,CA,country,2026-10-01,monthly,170.4,"index, 2002=100",18100004,165.3,5.099999999999994,3.085299455535395
-cpi,Consumer Price Index (2002=100),,Alberta,AB,province,2026-10-01,monthly,179.0,"index, 2002=100",18100004,173.2,5.800000000000011,3.34872979214782
-cpi,Consumer Price Index (2002=100),,British Columbia,BC,province,2026-10-01,monthly,163.4,"index, 2002=100",18100004,159.4,4.0,2.509410288582181
-cpi,Consumer Price Index (2002=100),,Manitoba,MB,province,2026-10-01,monthly,173.2,"index, 2002=100",18100004,166.2,7.0,4.211793020457288
-cpi,Consumer Price Index (2002=100),,New Brunswick,NB,province,2026-10-01,monthly,173.0,"index, 2002=100",18100004,165.0,8.0,4.8484848484848575
-cpi,Consumer Price Index (2002=100),,Newfoundland and Labrador,NL,province,2026-10-01,monthly,173.3,"index, 2002=100",18100004,165.2,8.100000000000023,4.903147699757882
-cpi,Consumer Price Index (2002=100),,Nova Scotia,NS,province,2026-10-01,monthly,178.8,"index, 2002=100",18100004,168.8,10.0,5.924170616113744
-cpi,Consumer Price Index (2002=100),,Ontario,ON,province,2026-10-01,monthly,170.6,"index, 2002=100",18100004,166.4,4.199999999999989,2.524038461538458
-cpi,Consumer Price Index (2002=100),,Prince Edward Island,PE,province,2026-10-01,monthly,176.6,"index, 2002=100",18100004,167.8,8.799999999999983,5.244338498212153
-cpi,Consumer Price Index (2002=100),,Quebec,QC,province,2026-10-01,monthly,168.4,"index, 2002=100",18100004,162.9,5.5,3.3763044812768594
-cpi,Consumer Price Index (2002=100),,Saskatchewan,SK,province,2026-10-01,monthly,173.0,"index, 2002=100",18100004,166.8,6.199999999999989,3.7170263788968816
+cpi,Consumer Price Index (2002=100),,Canada,CA,country,2026-11-01,monthly,169.3,"index, 2002=100",18100004,165.4,3.9000000000000057,2.3579201934703864
+cpi,Consumer Price Index (2002=100),,Alberta,AB,province,2026-11-01,monthly,178.0,"index, 2002=100",18100004,173.4,4.599999999999994,2.6528258362168433
+cpi,Consumer Price Index (2002=100),,British Columbia,BC,province,2026-11-01,monthly,162.4,"index, 2002=100",18100004,159.5,2.9000000000000057,1.81818181818183
+cpi,Consumer Price Index (2002=100),,Manitoba,MB,province,2026-11-01,monthly,171.8,"index, 2002=100",18100004,166.5,5.300000000000011,3.1831831831831803
+cpi,Consumer Price Index (2002=100),,New Brunswick,NB,province,2026-11-01,monthly,171.6,"index, 2002=100",18100004,165.9,5.699999999999989,3.435804701627476
+cpi,Consumer Price Index (2002=100),,Newfoundland and Labrador,NL,province,2026-11-01,monthly,171.7,"index, 2002=100",18100004,165.6,6.099999999999994,3.6835748792270584
+cpi,Consumer Price Index (2002=100),,Nova Scotia,NS,province,2026-11-01,monthly,177.0,"index, 2002=100",18100004,169.1,7.900000000000006,4.671791839148431
+cpi,Consumer Price Index (2002=100),,Ontario,ON,province,2026-11-01,monthly,169.7,"index, 2002=100",18100004,166.6,3.0999999999999943,1.8607442977190747
+cpi,Consumer Price Index (2002=100),,Prince Edward Island,PE,province,2026-11-01,monthly,174.9,"index, 2002=100",18100004,168.2,6.700000000000017,3.9833531510107045
+cpi,Consumer Price Index (2002=100),,Quebec,QC,province,2026-11-01,monthly,167.2,"index, 2002=100",18100004,162.6,4.599999999999994,2.829028290282909
+cpi,Consumer Price Index (2002=100),,Saskatchewan,SK,province,2026-11-01,monthly,171.2,"index, 2002=100",18100004,166.7,4.5,2.699460107978413
 employment,Employment,Accommodation and food services,Canada,CA,country,2026-11-01,monthly,1192900.0,persons,14100355,1196100.0,-3200.0,-0.26753615918401197
 employment,Employment,Agriculture,Canada,CA,country,2026-11-01,monthly,222200.0,persons,14100355,230700.0,-8500.0,-3.68443866493281
 employment,Employment,"Business, building and other support services",Canada,CA,country,2026-11-01,monthly,685400.0,persons,14100355,671000.0,14400.0,2.146050670640842
@@ -340,17 +340,17 @@ imports_12m,"Imports from other countries (goods, last 12 months)",,Saskatchewan
 imports_12m,"Imports from other countries (goods, last 12 months)",,Northwest Territories,NT,territory,2026-10-01,monthly,90396000.0,dollars,12100175,44743000.0,45653000.0,102.03383769528193
 imports_12m,"Imports from other countries (goods, last 12 months)",,Nunavut,NU,territory,2026-10-01,monthly,484268000.0,dollars,12100175,248380000.0,235888000.0,94.97060954988324
 imports_12m,"Imports from other countries (goods, last 12 months)",,Yukon,YT,territory,2026-10-01,monthly,92018000.0,dollars,12100175,86691000.0,5327000.0,6.1448131870667
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Canada,CA,country,2026-10-01,monthly,3.085299455535395,percent,derived,2.163164400494444,0.9221350550409513,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Alberta,AB,province,2026-10-01,monthly,3.34872979214782,percent,derived,1.8224573780129205,1.5262724141348993,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,British Columbia,BC,province,2026-10-01,monthly,2.509410288582181,percent,derived,2.0486555697823317,0.4607547187998495,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Manitoba,MB,province,2026-10-01,monthly,4.211793020457288,percent,derived,2.9739776951672736,1.2378153252900148,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,New Brunswick,NB,province,2026-10-01,monthly,4.8484848484848575,percent,derived,2.103960396039617,2.7445244524452406,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Newfoundland and Labrador,NL,province,2026-10-01,monthly,4.903147699757882,percent,derived,2.0382952439777613,2.8648524557801203,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Nova Scotia,NS,province,2026-10-01,monthly,5.924170616113744,percent,derived,2.5516403402187304,3.3725302758950138,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Ontario,ON,province,2026-10-01,monthly,2.524038461538458,percent,derived,1.7737003058104106,0.7503381557280475,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Prince Edward Island,PE,province,2026-10-01,monthly,5.244338498212153,percent,derived,1.3897280966767456,3.8546104015354077,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Quebec,QC,province,2026-10-01,monthly,3.3763044812768594,percent,derived,3.166561114629518,0.2097433666473414,
-inflation_rate,"Inflation rate (CPI, 12-month change)",,Saskatchewan,SK,province,2026-10-01,monthly,3.7170263788968816,percent,derived,2.268546903740054,1.4484794751568275,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Canada,CA,country,2026-11-01,monthly,2.3579201934703864,percent,derived,2.224969097651419,0.13295109581896725,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Alberta,AB,province,2026-11-01,monthly,2.6528258362168433,percent,derived,1.8801410105758087,0.7726848256410346,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,British Columbia,BC,province,2026-11-01,monthly,1.81818181818183,percent,derived,2.047344849648103,-0.22916303146627293,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Manitoba,MB,province,2026-11-01,monthly,3.1831831831831803,percent,derived,3.287841191066998,-0.10465800788381774,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,New Brunswick,NB,province,2026-11-01,monthly,3.435804701627476,percent,derived,2.660891089108919,0.7749136125185574,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Newfoundland and Labrador,NL,province,2026-11-01,monthly,3.6835748792270584,percent,derived,2.1591610117211557,1.5244138675059027,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Nova Scotia,NS,province,2026-11-01,monthly,4.671791839148431,percent,derived,2.360774818401934,2.3110170207464975,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Ontario,ON,province,2026-11-01,monthly,1.8607442977190747,percent,derived,1.8960244648317914,-0.035280167112716754,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Prince Edward Island,PE,province,2026-11-01,monthly,3.9833531510107045,percent,derived,1.3863773357444042,2.5969758152663003,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Quebec,QC,province,2026-11-01,monthly,2.829028290282909,percent,derived,3.041825095057016,-0.2127968047741069,
+inflation_rate,"Inflation rate (CPI, 12-month change)",,Saskatchewan,SK,province,2026-11-01,monthly,2.699460107978413,percent,derived,2.1446078431372584,0.5548522648411547,
 international_exports,Exports to other countries (goods and services),,Alberta,AB,province,2024-01-01,annual,199504000000.0,dollars,36100697,192849000000.0,6655000000.0,3.4508864448350884
 international_exports,Exports to other countries (goods and services),,British Columbia,BC,province,2024-01-01,annual,96316000000.0,dollars,36100697,96557000000.0,-241000000.0,-0.2495935043549391
 international_exports,Exports to other countries (goods and services),,Manitoba,MB,province,2024-01-01,annual,23246000000.0,dollars,36100697,23254000000.0,-8000000.0,-0.03440268340930697
