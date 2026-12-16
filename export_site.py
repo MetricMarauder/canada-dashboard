@@ -5,7 +5,8 @@ GitHub Pages can't run Python, so this writes each page's KPI data to a data.jso
 copies its page template next to it; the page draws every chart in the browser with
 Plotly.js. Two pages:
 
-    docs/index.html + data.json      Canada (site_template/index.html, from build_kpis.py)
+    docs/index.html + data.json      Canada (site_template/index.html, from build_kpis.py;
+                                     its Job market tab from build_jobs.py)
     docs/us/index.html + data.json   United States (site_template/us.html, from build_us_kpis.py)
 
     python export_site.py              # write both pages
@@ -67,6 +68,49 @@ def series_records(kpis):
     return out
 
 
+def jobs_payload():
+    """
+    The Job market tab's data (Ontario, from build_jobs.py), or None if it hasn't been built.
+    Each occupation's quarterly vacancies and wages are lists from its first quarter on,
+    with null for quarters StatCan didn't publish.
+    """
+    names = ["jobs.csv", "jobs_forecast.csv", "jobs_outlook.csv", "jobs_accuracy.json", "jobs_sources.json"]
+    paths = [os.path.join(CLEAN_DIR, n) for n in names]
+    if not all(os.path.exists(p) for p in paths):
+        return None
+    read = dict(dtype={"noc_code": str})
+    jobs = pd.read_csv(paths[0], parse_dates=["ref_date"], **read)
+    forecast = pd.read_csv(paths[1], parse_dates=["ref_date"], **read)
+    outlook = pd.read_csv(paths[2], **read)
+    with open(paths[3], encoding="utf-8") as f:
+        accuracy = json.load(f)
+    with open(paths[4], encoding="utf-8") as f:
+        pid, source = next(iter(json.load(f).items()))
+
+    ontario = jobs[jobs["geo"] == "Ontario"]
+    occupations = []
+    for (level, code, name), rows in ontario.groupby(["level", "noc_code", "occupation"]):
+        rows = rows.set_index("ref_date").sort_index()
+        quarters = pd.date_range(rows.index[0], rows.index[-1], freq="QS")
+        rows = rows.reindex(quarters)
+        ahead = forecast[forecast["noc_code"] == code].sort_values("ref_date")
+        occupations.append({
+            "name": name, "level": level, "code": code, "s": f"{quarters[0]:%Y-%m}",
+            "vac": [compact_number(v) for v in rows["vacancies"]],
+            "wage": [compact_number(v) for v in rows["wage"]],
+            "fc": {"s": f"{ahead['ref_date'].iloc[0]:%Y-%m}" if len(ahead) else None,
+                   "v": [compact_number(v) for v in ahead["forecast"]],
+                   "lo": [compact_number(v) for v in ahead["low"]],
+                   "hi": [compact_number(v) for v in ahead["high"]]},
+        })
+    outlook_rows = [{k: (compact_number(v) if isinstance(v, float) else v) for k, v in row.items()}
+                    for row in outlook.to_dict("records")]
+    keep = ["champion", "champion_label", "baseline", "models", "periods", "scores_broad",
+            "mean_wape_broad", "champion_vs_baseline_broad"]
+    return {"source": {"pid": pid, **source}, "occupations": occupations,
+            "outlook": outlook_rows, "accuracy": {k: accuracy[k] for k in keep}}
+
+
 def export_page(name, kpi_file, sources_file, template, folder):
     kpis = pd.read_parquet(os.path.join(CLEAN_DIR, kpi_file))
     kpis = kpis[~kpis["kpi"].isin(SKIP_KPIS)]
@@ -88,6 +132,10 @@ def export_page(name, kpi_file, sources_file, template, folder):
         "industries": sorted(kpis.loc[kpis["kpi"] == "employment", "category"].unique()),
         "series": series_records(kpis),
     }
+    if name == "Canada":
+        jobs = jobs_payload()
+        if jobs:
+            data["jobs"] = jobs
 
     out_dir = os.path.join(SITE_DIR, folder)
     os.makedirs(out_dir, exist_ok=True)

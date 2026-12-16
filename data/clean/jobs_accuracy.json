@@ -1,0 +1,307 @@
+{
+  "region": "Ontario",
+  "champion": "half_growth",
+  "champion_label": "Same quarter last year, plus half the past year's growth",
+  "baseline": "seasonal_naive",
+  "baseline_label": "Same quarter last year (baseline)",
+  "horizon": 4,
+  "rule": "Replaces the baseline only if it beats it in every test period; lowest average WAPE among those.",
+  "periods": {
+    "pre_pandemic": {
+      "label": "Before the pandemic",
+      "origins": [
+        "2017-10-01",
+        "2019-10-01"
+      ]
+    },
+    "decline": {
+      "label": "Fall from the 2022 peak",
+      "origins": [
+        "2023-07-01",
+        "2024-10-01"
+      ]
+    },
+    "latest": {
+      "label": "Latest six quarters",
+      "origins": [
+        "2025-01-01",
+        "2026-04-01"
+      ]
+    }
+  },
+  "occupations_tested": {
+    "total": 1,
+    "broad": 10,
+    "major": 40
+  },
+  "models": {
+    "seasonal_naive": "Same quarter last year (baseline)",
+    "half_growth": "Same quarter last year, plus half the past year's growth",
+    "full_growth": "Same quarter last year, plus all of the past year's growth",
+    "seasonal_smoothing": "Seasonal exponential smoothing (no trend)",
+    "holt_winters": "Holt-Winters with a damped trend",
+    "ensemble": "Average of the baseline and Holt-Winters"
+  },
+  "beat_baseline_every_period": [
+    "half_growth",
+    "ensemble"
+  ],
+  "mean_wape_broad": {
+    "seasonal_naive": 14.85,
+    "half_growth": 11.06,
+    "full_growth": 12.83,
+    "seasonal_smoothing": 12.87,
+    "holt_winters": 12.97,
+    "ensemble": 12.44
+  },
+  "scores_broad": {
+    "pre_pandemic": {
+      "ensemble": {
+        "wape": 8.17,
+        "bias_pct": 0.56,
+        "beats_baseline_share": 0.538,
+        "forecasts": 288
+      },
+      "full_growth": {
+        "wape": 11.15,
+        "bias_pct": 8.64,
+        "beats_baseline_share": 0.389,
+        "forecasts": 288
+      },
+      "half_growth": {
+        "wape": 8.63,
+        "bias_pct": 2.58,
+        "beats_baseline_share": 0.455,
+        "forecasts": 288
+      },
+      "holt_winters": {
+        "wape": 9.56,
+        "bias_pct": 4.46,
+        "beats_baseline_share": 0.465,
+        "forecasts": 288
+      },
+      "seasonal_naive": {
+        "wape": 8.86,
+        "bias_pct": -3.03,
+        "beats_baseline_share": 0.0,
+        "forecasts": 288
+      },
+      "seasonal_smoothing": {
+        "wape": 7.96,
+        "bias_pct": -2.11,
+        "beats_baseline_share": 0.517,
+        "forecasts": 288
+      }
+    },
+    "decline": {
+      "ensemble": {
+        "wape": 20.08,
+        "bias_pct": 18.02,
+        "beats_baseline_share": 0.699,
+        "forecasts": 216
+      },
+      "full_growth": {
+        "wape": 14.39,
+        "bias_pct": -4.26,
+        "beats_baseline_share": 0.694,
+        "forecasts": 216
+      },
+      "half_growth": {
+        "wape": 15.7,
+        "bias_pct": 9.43,
+        "beats_baseline_share": 0.796,
+        "forecasts": 216
+      },
+      "holt_winters": {
+        "wape": 18.67,
+        "bias_pct": 11.68,
+        "beats_baseline_share": 0.657,
+        "forecasts": 216
+      },
+      "seasonal_naive": {
+        "wape": 26.08,
+        "bias_pct": 25.77,
+        "beats_baseline_share": 0.0,
+        "forecasts": 216
+      },
+      "seasonal_smoothing": {
+        "wape": 19.71,
+        "bias_pct": 16.43,
+        "beats_baseline_share": 0.565,
+        "forecasts": 216
+      }
+    },
+    "latest": {
+      "ensemble": {
+        "wape": 9.08,
+        "bias_pct": 1.58,
+        "beats_baseline_share": 0.599,
+        "forecasts": 162
+      },
+      "full_growth": {
+        "wape": 12.95,
+        "bias_pct": -11.64,
+        "beats_baseline_share": 0.438,
+        "forecasts": 162
+      },
+      "half_growth": {
+        "wape": 8.86,
+        "bias_pct": -4.34,
+        "beats_baseline_share": 0.531,
+        "forecasts": 162
+      },
+      "holt_winters": {
+        "wape": 10.69,
+        "bias_pct": -0.34,
+        "beats_baseline_share": 0.506,
+        "forecasts": 162
+      },
+      "seasonal_naive": {
+        "wape": 9.6,
+        "bias_pct": 3.84,
+        "beats_baseline_share": 0.0,
+        "forecasts": 162
+      },
+      "seasonal_smoothing": {
+        "wape": 10.95,
+        "bias_pct": 3.34,
+        "beats_baseline_share": 0.506,
+        "forecasts": 162
+      }
+    }
+  },
+  "scores_major": {
+    "pre_pandemic": {
+      "ensemble": {
+        "wape": 11.58,
+        "bias_pct": 0.27,
+        "beats_baseline_share": 0.614,
+        "forecasts": 1062
+      },
+      "full_growth": {
+        "wape": 16.38,
+        "bias_pct": 9.55,
+        "beats_baseline_share": 0.407,
+        "forecasts": 1062
+      },
+      "half_growth": {
+        "wape": 13.07,
+        "bias_pct": 3.25,
+        "beats_baseline_share": 0.475,
+        "forecasts": 1062
+      },
+      "holt_winters": {
+        "wape": 12.36,
+        "bias_pct": 3.38,
+        "beats_baseline_share": 0.542,
+        "forecasts": 1062
+      },
+      "seasonal_naive": {
+        "wape": 12.4,
+        "bias_pct": -2.44,
+        "beats_baseline_share": 0.0,
+        "forecasts": 1062
+      },
+      "seasonal_smoothing": {
+        "wape": 11.13,
+        "bias_pct": -2.74,
+        "beats_baseline_share": 0.571,
+        "forecasts": 1062
+      }
+    },
+    "decline": {
+      "ensemble": {
+        "wape": 23.76,
+        "bias_pct": 19.63,
+        "beats_baseline_share": 0.561,
+        "forecasts": 888
+      },
+      "full_growth": {
+        "wape": 18.9,
+        "bias_pct": -3.23,
+        "beats_baseline_share": 0.574,
+        "forecasts": 888
+      },
+      "half_growth": {
+        "wape": 19.26,
+        "bias_pct": 9.93,
+        "beats_baseline_share": 0.641,
+        "forecasts": 888
+      },
+      "holt_winters": {
+        "wape": 23.79,
+        "bias_pct": 14.91,
+        "beats_baseline_share": 0.516,
+        "forecasts": 888
+      },
+      "seasonal_naive": {
+        "wape": 28.16,
+        "bias_pct": 25.94,
+        "beats_baseline_share": 0.0,
+        "forecasts": 888
+      },
+      "seasonal_smoothing": {
+        "wape": 22.85,
+        "bias_pct": 17.19,
+        "beats_baseline_share": 0.563,
+        "forecasts": 888
+      }
+    },
+    "latest": {
+      "ensemble": {
+        "wape": 11.67,
+        "bias_pct": 1.67,
+        "beats_baseline_share": 0.599,
+        "forecasts": 666
+      },
+      "full_growth": {
+        "wape": 16.37,
+        "bias_pct": -11.23,
+        "beats_baseline_share": 0.414,
+        "forecasts": 666
+      },
+      "half_growth": {
+        "wape": 12.69,
+        "bias_pct": -4.26,
+        "beats_baseline_share": 0.486,
+        "forecasts": 666
+      },
+      "holt_winters": {
+        "wape": 12.67,
+        "bias_pct": 0.05,
+        "beats_baseline_share": 0.539,
+        "forecasts": 666
+      },
+      "seasonal_naive": {
+        "wape": 12.75,
+        "bias_pct": 3.7,
+        "beats_baseline_share": 0.0,
+        "forecasts": 666
+      },
+      "seasonal_smoothing": {
+        "wape": 13.43,
+        "bias_pct": 3.81,
+        "beats_baseline_share": 0.56,
+        "forecasts": 666
+      }
+    }
+  },
+  "champion_vs_baseline_broad": {
+    "pre_pandemic": {
+      "wins": 131,
+      "losses": 157,
+      "sign_test_p": 0.1406
+    },
+    "decline": {
+      "wins": 172,
+      "losses": 44,
+      "sign_test_p": 0.0
+    },
+    "latest": {
+      "wins": 86,
+      "losses": 76,
+      "sign_test_p": 0.4796
+    }
+  },
+  "range": "80% range from the model's held-out errors since 2020, by quarters ahead"
+}

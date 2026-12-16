@@ -1,0 +1,53 @@
+level,noc_code,occupation,latest_quarter,vacancies_latest,vacancies_past_year,change_past_year_pct,vacancies_next_year,growth_next_year_pct,wage_latest,wage_change_pct
+broad,0,Legislative and senior management occupations,2026-04-01,360.00,1275.00,-38.11,995.54,-21.92,91.55,2.87
+broad,1,"Business, finance and administration occupations",2026-07-01,28105.00,108920.00,-0.13,108807.43,-0.10,34.85,5.93
+broad,2,Natural and applied sciences and related occupations,2026-07-01,16925.00,68765.00,3.39,69902.94,1.65,44.95,3.81
+broad,3,Health occupations,2026-07-01,20150.00,84410.00,-16.12,77389.70,-8.32,37.40,4.18
+broad,4,"Occupations in education, law and social, community and government services",2026-07-01,14990.00,61850.00,-12.97,57716.57,-6.68,31.40,4.67
+broad,5,"Occupations in art, culture, recreation and sport",2026-07-01,3640.00,13135.00,-17.29,11933.01,-9.15,26.35,-9.61
+broad,6,Sales and service occupations,2026-07-01,56425.00,200350.00,-4.88,195056.27,-2.64,21.60,2.37
+broad,7,"Trades, transport and equipment operators and related occupations",2026-07-01,30430.00,116505.00,10.66,122318.45,4.99,29.75,3.48
+broad,8,"Natural resources, agriculture and related production occupations",2026-07-01,3570.00,14445.00,-18.20,13247.40,-8.29,24.60,1.65
+broad,9,Occupations in manufacturing and utilities,2026-07-01,8265.00,27870.00,23.92,30919.23,10.94,25.50,0.00
+major,00,Legislative and senior managers,2026-04-01,360.00,1275.00,-38.11,995.54,-21.92,91.55,2.87
+major,10,"Specialized middle management occupations in administrative services, financial and business services and communication (except broadcasting)",2026-07-01,4960.00,18385.00,3.08,18655.55,1.47,56.30,7.24
+major,11,Professional occupations in finance and business,2026-07-01,8195.00,29950.00,10.54,31465.82,5.06,36.75,1.52
+major,12,Administrative and financial supervisors and specialized administrative occupations,2026-07-01,3350.00,13055.00,-2.14,12916.90,-1.06,32.40,1.89
+major,13,Administrative occupations and transportation logistics occupations,2026-07-01,4125.00,16580.00,5.40,17008.45,2.58,27.55,2.23
+major,14,Administrative and financial support and supply chain logistics occupations,2026-07-01,7470.00,30945.00,-11.75,29072.28,-6.05,23.55,2.61
+major,20,"Specialized middle management occupations in engineering, architecture, science and information systems",2026-07-01,1755.00,6845.00,14.37,7321.73,6.96,63.25,2.18
+major,21,Professional occupations in natural and applied sciences,2026-07-01,9740.00,41195.00,1.94,41570.16,0.91,48.30,4.09
+major,22,Technical occupations related to natural and applied sciences,2026-07-01,5430.00,20730.00,3.08,21034.27,1.47,33.00,5.26
+major,30,Specialized middle management occupations in health care,2026-07-01,445.00,1810.00,-6.46,1750.82,-3.27,55.00,-2.91
+major,31,Professional occupations in health,2026-07-01,8070.00,32245.00,-17.99,29224.34,-9.37,43.90,2.21
+major,32,Technical occupations in health,2026-07-01,6705.00,27210.00,-14.76,25154.39,-7.55,37.00,4.52
+major,33,Assisting occupations in support of health services,2026-07-01,4930.00,23150.00,-15.71,21264.82,-8.14,25.80,5.09
+major,40,"Managers in public administration, in education and social and community services and in public protection services",2026-07-01,445.00,2320.00,0.87,2340.29,0.87,51.35,-0.96
+major,41,"Professional occupations in law, education, social, community and government services",2026-07-01,5440.00,22965.00,-9.84,21806.38,-5.05,39.45,9.89
+major,42,"Front-line public protection services and paraprofessional occupations in legal, social, community, education services",2026-07-01,5820.00,23530.00,-16.84,21489.90,-8.67,26.95,3.65
+major,43,Assisting occupations in education and in legal and public protection,2026-07-01,855.00,3985.00,-2.45,3936.17,-1.23,26.25,-7.89
+major,44,Care providers and legal and public protection support occupations,2026-07-01,2215.00,8180.00,-19.05,7387.42,-9.69,22.35,-1.76
+major,45,"Student monitors, crossing guards and related occupations",2026-07-01,215.00,875.00,8.70,914.31,4.49,21.15,-3.64
+major,51,Professional occupations in art and culture,2026-07-01,460.00,1710.00,-38.04,1345.06,-21.34,35.25,17.50
+major,52,"Technical occupations in art, culture and sport",2026-07-01,955.00,2740.00,2.24,2753.32,0.49,28.90,-32.16
+major,53,"Occupations in art, culture and sport",2026-07-01,880.00,2575.00,-22.03,2196.05,-14.72,24.45,7.24
+major,54,Support occupations in sport,2026-07-01,1185.00,5490.00,-9.26,5297.84,-3.50,21.35,-3.61
+major,60,Middle management occupations in retail and wholesale trade and customer services,2026-07-01,3580.00,13110.00,-4.79,12726.01,-2.93,34.50,9.35
+major,62,Retail sales and service supervisors and specialized occupations in sales and services,2026-07-01,5650.00,19340.00,-6.57,18617.03,-3.74,26.20,-1.50
+major,63,Occupations in sales and services,2026-07-01,8055.00,25735.00,-5.14,24893.52,-3.27,21.40,-1.38
+major,64,Sales and service representatives and other customer and personal services occupations,2026-07-01,16470.00,57905.00,-7.88,55720.55,-3.77,21.25,0.24
+major,65,Sales and service support occupations,2026-07-01,22670.00,84255.00,-2.22,83329.26,-1.10,18.75,2.74
+major,70,Middle management occupations in trades and transportation,2026-07-01,1320.00,4840.00,9.38,5052.40,4.39,50.95,13.35
+major,72,Technical trades and transportation officers and controllers,2026-07-01,12810.00,46425.00,10.34,48761.67,5.03,34.55,3.91
+major,73,General trades,2026-07-01,6865.00,29360.00,4.21,29918.37,1.90,26.65,0.00
+major,74,"Mail and message distribution, other transport equipment operators and related maintenance workers",2026-07-01,1960.00,7165.00,11.17,7869.47,9.83,24.00,-1.84
+major,75,"Helpers and labourers and other transport drivers, operators and labourers",2026-07-01,7475.00,28715.00,18.85,31075.42,8.22,22.10,1.61
+major,80,Middle management occupations in production and agriculture,2026-04-01,35.00,165.00,-21.85,148.27,-10.14,48.80,2.63
+major,83,Occupations in natural resources and related production,2026-07-01,345.00,1040.00,40.54,1217.92,17.11,39.95,12.22
+major,85,"Harvesting, landscaping and natural resources labourers",2026-07-01,2480.00,10925.00,-19.22,10094.52,-7.60,21.00,-4.33
+major,90,Middle management occupations in manufacturing and utilities,2026-07-01,495.00,1920.00,6.96,1992.10,3.76,49.40,-13.86
+major,92,"Processing, manufacturing and utilities supervisors and utilities operators and controllers",2026-07-01,745.00,2660.00,25.18,2988.44,12.35,34.60,-5.08
+major,93,Central control and process operators and aircraft assembly assemblers and inspectors,2026-07-01,90.00,460.00,-1.08,455.25,-1.03,32.65,18.08
+major,94,"Machine operators, assemblers and inspectors in processing, manufacturing and printing",2026-07-01,4305.00,14435.00,26.35,16167.24,12.00,24.05,6.18
+major,95,"Labourers in processing, manufacturing and utilities",2026-07-01,2630.00,8395.00,27.29,9459.87,12.68,20.65,-1.67
+total,T,"Total, all occupations",2026-07-01,182970.00,698035.00,-3.24,686020.56,-1.72,30.15,3.25
