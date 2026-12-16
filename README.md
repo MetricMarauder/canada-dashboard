@@ -90,6 +90,10 @@ and **United States** ([us_dashboard.py](us_dashboard.py)). The Canada page show
   (with the Bank of Canada 2% target and a 5-year running average for the headline
   region), employment by industry (jobs by industry and the
   biggest changes over the past year), population, and the raw data with CSV download.
+- **Job market** (Ontario): job vacancies and the average offered hourly wage by occupation
+  from the Job Vacancy and Wage Survey, which fields are forecast to have more or fewer
+  openings over the next four quarters, each occupation's trend with its forecast and an 80%
+  range, and how accurate the forecast has been (see [Job market tracker](#job-market-tracker)).
 - **Trade**: goods trade with other countries for the headline region (12-month exports,
   imports, balance and the share sent to the US), every province's exports, imports and
   balance, Canada's biggest trading partners, and trade between provinces: how much of
@@ -104,6 +108,35 @@ a new release and rebuilds the KPI file only if one has. **Check StatCan now** i
 sidebar does the same check immediately; the sidebar also lists each table's release date.
 
 Needs `streamlit` and `plotly` as well.
+
+## Job market tracker
+
+```bash
+python build_jobs.py                   # download only if StatCan released new data, then rebuild
+python build_jobs.py --forecast-only   # redo the forecast from jobs.csv (no download)
+```
+
+Source: StatCan table 14-10-0444-01 (Job Vacancy and Wage Survey: job vacancies and average
+offered hourly wage by occupation, quarterly, not seasonally adjusted, 2015 on, NOC 2021).
+The survey skipped the second and third quarters of 2020.
+
+| File (in `data/clean/`) | What's in it |
+|---|---|
+| `jobs.csv` | Ontario and Canada, every quarter: vacancies and offered wage for all occupations, the 10 broad occupational categories and the major groups |
+| `jobs_forecast.csv` | Ontario vacancies for the next 4 quarters per occupation, with an 80% range |
+| `jobs_outlook.csv` | Per occupation: vacancies over the past 4 quarters and the change from the 4 before, the forecast for the next 4 and its change, the latest wage and its change over a year |
+| `jobs_accuracy.json` | How each forecasting model did on held-out quarters, and which one is used |
+| `jobs_sources.json` | The table's release time |
+
+**How the forecast is chosen.** Each candidate model forecasts 1 to 4 quarters ahead from
+past quarters using only the data before them, and is scored against what StatCan later
+published (WAPE: total miss as a % of actual vacancies, over the 10 broad categories). The
+baseline is the same quarter last year. There are three test periods because the job market
+behaved very differently in each: before the pandemic, the fall from the 2022 peak, and the
+latest six quarters. A model replaces the baseline only if it beats it in all three; among
+those, the one with the lowest average error is used. The 80% range comes from the chosen
+model's own misses since 2020. The weekly refresh reruns all of this when StatCan publishes
+a new quarter, so the choice can change.
 
 ## United States
 
@@ -172,9 +205,11 @@ Each page links to the other at the top and draws every chart in the browser wit
 - `python export_site.py` writes both pages and their `data.json` files from the KPI files.
 - `python export_site.py --publish` does that, commits `docs/` and pushes (run it on `main`).
 
-The pages update themselves: the GitHub Actions workflow `.github/workflows/refresh-data.yml` runs every Monday at 08:00 UTC (3 am Toronto time in winter, 4 am in summer). It asks StatCan whether any source table has a new release, downloads the latest US figures from FRED, and only if something changed rebuilds the pages and pushes them to `main`. To run it now: GitHub → Actions → "Refresh StatCan data" → Run workflow.
+The pages update themselves: the GitHub Actions workflow `.github/workflows/refresh-data.yml` runs every Monday at 08:00 UTC (3 am Toronto time in winter, 4 am in summer). It asks StatCan whether any source table has a new release (including the job vacancy table, rebuilt by `build_jobs.py`), downloads the latest US figures from FRED, and only if something changed rebuilds the pages and pushes them to `main`. A manual run can tick **jobs_only** to rebuild just the job market tracker; it runs on the branch it's started from.
 
-To update by hand instead, on `main`: `python build_kpis.py && python build_us_kpis.py && python export_site.py --publish`.
+Pull requests are checked by `.github/workflows/check.yml`: it reruns the job forecast, runs both Streamlit pages headless (`tests/smoke_app.py`) and opens the exported Canada page in a browser (`tests/web_page.mjs`). To run it now: GitHub → Actions → "Refresh StatCan data" → Run workflow.
+
+To update by hand instead, on `main`: `python build_kpis.py && python build_us_kpis.py && python build_jobs.py && python export_site.py --publish`.
 
 ## First version and learning scripts
 

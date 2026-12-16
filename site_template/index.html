@@ -200,6 +200,30 @@
       <div class="caption" id="sg-caption"></div>
     </section>
 
+    <section class="panel" data-tab="Job market">
+      <div class="info" id="job-empty" hidden>No job market data in this build yet.</div>
+      <div id="job-body">
+        <p><b>Ontario job openings and offered wages by occupation</b></p>
+        <div class="cards" id="job-cards"></div>
+        <label class="control" style="max-width:340px;margin-top:14px">Occupation groups
+          <select id="job-level"><option value="broad">Broad categories (10)</option>
+            <option value="major">Major groups (about 45)</option></select></label>
+        <div class="chart" id="job-growth"></div>
+        <div class="table-wrap" id="job-table"></div>
+        <label class="control" style="max-width:520px;margin-top:14px">Occupation for the trend charts
+          <select id="job-occupation"></select></label>
+        <div class="row even"><div class="chart" id="job-trend"></div><div class="chart" id="job-wage"></div></div>
+        <details class="sources" id="job-method">
+          <summary>How the forecast works and how accurate it is</summary>
+          <p id="job-method-text"></p>
+          <div class="table-wrap" id="job-accuracy"></div>
+          <p>The shaded band on the trend chart is an 80% range taken from the model's own misses on
+            held-out quarters since 2020.</p>
+        </details>
+        <div class="caption" id="job-caption"></div>
+      </div>
+    </section>
+
     <section class="panel" data-tab="Trade">
       <h3>Trade with other countries (goods)</h3>
       <div class="cards" id="trade-cards"></div>
@@ -259,12 +283,13 @@ const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemo
 const STEP = { M: 1, Q: 3, A: 12 };
 const RUNNING_AVERAGE_YEARS = 5;
 const TABS = ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
-              "Employment by industry", "Industry share & growth", "Trade", "Population", "Data"];
+              "Employment by industry", "Industry share & growth", "Job market", "Trade", "Population", "Data"];
 
 let DATA, REGIONS;
 const state = { focus: CANADA, compare: ["Ontario", "Quebec", "British Columbia", "Alberta"],
                 from: 2001, to: 2026, real: false, tab: "Map", mapChoice: "Unemployment rate",
-                industry: ALL_INDUSTRIES, dataKpis: null };
+                industry: ALL_INDUSTRIES, dataKpis: null, jobLevel: "broad",
+                jobOccupation: "Total, all occupations" };
 
 // ── Number and date formatting ──────────────────────────────────────────────
 const num = (v, d = 0) => v.toLocaleString("en-CA", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -959,12 +984,137 @@ function downloadCsv() {
   URL.revokeObjectURL(link.href);
 }
 
+// ── Job market (Ontario, Job Vacancy and Wage Survey) ──────────────────────
+const quarterLabel = d => `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
+/** Dates for a list of quarterly values starting at "YYYY-MM". */
+function quarterDates(start, n) {
+  const [y, m] = start.split("-").map(Number);
+  return Array.from({ length: n }, (_, i) => new Date(Date.UTC(y, m - 1 + 3 * i, 1)));
+}
+const pctText = v => v == null ? "n/a" : `${signed(v)}%`;
+
+function renderJobs() {
+  const jobs = DATA.jobs;
+  document.getElementById("job-body").hidden = !jobs;
+  document.getElementById("job-empty").hidden = !!jobs;
+  if (!jobs) return;
+  const byName = Object.fromEntries(jobs.occupations.map(o => [o.name, o]));
+  const total = jobs.occupations.find(o => o.level === "total");
+  const totalOutlook = jobs.outlook.find(o => o.level === "total");
+
+  // Cards: latest quarter and the year-ahead forecast for all occupations.
+  const dates = quarterDates(total.s, total.vac.length);
+  const i = total.vac.length - 1, ago = i - 4;
+  const change = (now, then) => now != null && then != null ? (now / then - 1) * 100 : null;
+  const cards = [
+    { label: `Job vacancies · ${quarterLabel(dates[i])}`, value: people(total.vac[i]),
+      delta: change(total.vac[i], total.vac[ago]), suffix: "% y/y",
+      title: "Jobs employers were actively trying to fill, average over the quarter." },
+    { label: `Offered wage · ${quarterLabel(dates[i])}`, value: `$${num(total.wage[i], 2)}/h`,
+      delta: change(total.wage[i], total.wage[ago]), suffix: "% y/y",
+      title: "Average hourly wage offered for vacant positions." },
+    { label: "Vacancies, past 4 quarters", value: people(totalOutlook.vacancies_past_year),
+      delta: totalOutlook.change_past_year_pct, suffix: "% vs year before" },
+    { label: "Forecast, next 4 quarters", value: people(totalOutlook.vacancies_next_year),
+      delta: totalOutlook.growth_next_year_pct, suffix: "% vs past 4 quarters",
+      title: `Model: ${jobs.accuracy.champion_label}.` },
+  ];
+  document.getElementById("job-cards").innerHTML = cards.map(c => {
+    const up = c.delta == null ? null : direction(c.delta);
+    const text = c.delta == null ? "" : `${signed(c.delta)}${c.suffix}`;
+    return `<div class="card" title="${escapeHtml(c.title || "")}">
+      <div class="label">${escapeHtml(c.label)}</div><div class="value">${escapeHtml(c.value)}</div>
+      ${text ? `<div class="delta ${up == null ? "flat" : up ? "good" : "bad"}">${
+        text.startsWith("−") ? "↓ " : text.startsWith("+") ? "↑ " : ""}${escapeHtml(text)}</div>` : ""}</div>`;
+  }).join("");
+
+  // Which fields are growing: forecast change in openings, next 4 quarters vs the past 4.
+  document.getElementById("job-level").value = state.jobLevel;
+  const groups = jobs.outlook.filter(o => o.level === state.jobLevel && o.growth_next_year_pct != null)
+    .sort((a, b) => a.growth_next_year_pct - b.growth_next_year_pct);
+  const labels = groups.map(g => g.occupation);
+  Plotly.react(document.getElementById("job-growth"), [{
+    type: "bar", orientation: "h", x: groups.map(g => g.growth_next_year_pct), y: labels,
+    marker: { color: groups.map(g => g.growth_next_year_pct > 0 ? "#2ca02c" : "#d62728") },
+    text: groups.map(g => pctText(g.growth_next_year_pct)), textposition: "auto", cliponaxis: false,
+    customdata: groups.map(g => [pctText(g.change_past_year_pct), num(g.vacancies_past_year)]),
+    hovertemplate: "%{y}<br>Forecast, next 4 quarters: %{text}<br>Past 4 quarters vs the 4 before: " +
+                   "%{customdata[0]}<br>Vacancies, past 4 quarters: %{customdata[1]}<extra></extra>",
+  }], baseLayout("Which fields are growing? Forecast change in job openings, next 4 quarters vs the past 4", {
+    showlegend: false, margin: { t: 50, b: 10, l: 10, r: 40 }, height: Math.max(320, 30 * groups.length + 90),
+    xaxis: gridAxis({ title: { text: "% change in vacancies" } }),
+    yaxis: gridAxis({ categoryorder: "array", categoryarray: labels }),
+  }), PLOT_CONFIG);
+
+  const money2 = v => v == null ? "n/a" : `$${num(v, 2)}`;
+  const rows = [...groups].reverse().map(g => `<tr><td>${escapeHtml(g.occupation)}</td>
+    <td>${num(g.vacancies_past_year)}</td><td>${pctText(g.change_past_year_pct)}</td>
+    <td>${pctText(g.growth_next_year_pct)}</td><td>${money2(g.wage_latest)}</td>
+    <td>${pctText(g.wage_change_pct)}</td></tr>`).join("");
+  document.getElementById("job-table").innerHTML = `<table><thead><tr><th>Occupation</th>
+    <th>Vacancies, past 4 quarters</th><th>Change vs year before</th><th>Forecast change, next 4 quarters</th>
+    <th>Offered wage ($/h)</th><th>Wage change, 1 year</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+  // Trend and forecast for one occupation.
+  const names = [total.name, ...jobs.outlook.filter(o => o.level === state.jobLevel)
+    .sort((a, b) => b.vacancies_past_year - a.vacancies_past_year).map(o => o.occupation)];
+  if (!names.includes(state.jobOccupation)) state.jobOccupation = total.name;
+  document.getElementById("job-occupation").innerHTML = names.map(n =>
+    `<option${n === state.jobOccupation ? " selected" : ""}>${escapeHtml(n)}</option>`).join("");
+  const occ = byName[state.jobOccupation];
+  const when = quarterDates(occ.s, occ.vac.length).map(iso);
+  const traces = [];
+  if (occ.fc.s) {
+    const ahead = quarterDates(occ.fc.s, occ.fc.v.length).map(iso);
+    traces.push({ x: [...ahead, ...[...ahead].reverse()], y: [...occ.fc.hi, ...[...occ.fc.lo].reverse()],
+                  type: "scatter", fill: "toself", fillcolor: "rgba(31,119,180,0.18)", line: { width: 0 },
+                  name: "80% range", hoverinfo: "skip" });
+    let lastI = occ.vac.length - 1;
+    while (lastI > 0 && occ.vac[lastI] == null) lastI--;
+    traces.push({ x: [when[lastI], ...ahead], y: [occ.vac[lastI], ...occ.fc.v], type: "scatter",
+                  mode: "lines+markers", name: "Forecast", line: { color: "#1f77b4", dash: "dash" },
+                  hovertemplate: "%{y:,.0f}" });
+  }
+  traces.unshift({ x: when, y: occ.vac, type: "scatter", mode: "lines+markers", name: "Vacancies",
+                   line: { color: "#1f77b4" }, hovertemplate: "%{y:,.0f}" });
+  const lineLayout = (title, yTitle, yFormat) => baseLayout(title, {
+    hovermode: "x unified", legend: { orientation: "h", y: -0.15 }, margin: { t: 50, b: 10, l: 10, r: 10 },
+    xaxis: gridAxis({}), yaxis: gridAxis({ title: { text: yTitle }, tickformat: yFormat, rangemode: "tozero" }),
+    height: 420 });
+  Plotly.react(document.getElementById("job-trend"), traces,
+               lineLayout(`Job vacancies: ${occ.name}`, "Vacancies", ",.0f"), PLOT_CONFIG);
+  Plotly.react(document.getElementById("job-wage"), [{
+    x: when, y: occ.wage, type: "scatter", mode: "lines+markers", name: "Offered wage",
+    line: { color: "#1f77b4" }, hovertemplate: "$%{y:.2f}" }],
+    lineLayout(`Average offered hourly wage: ${occ.name}`, "$ per hour", ".2f"), PLOT_CONFIG);
+
+  // How the forecast works and how accurate it is.
+  const acc = jobs.accuracy, periods = Object.entries(acc.periods);
+  document.getElementById("job-method-text").innerHTML = `The forecast uses <b>${escapeHtml(
+    acc.champion_label.toLowerCase())}</b>. Each model was tested on quarters it hadn't seen: from each test ` +
+    "quarter it forecast the next 1 to 4 quarters, and those forecasts were compared with what StatCan later " +
+    "published. A model is used instead of the baseline (the same quarter last year) only if it beats it in all " +
+    "three test periods. The error is the WAPE: the forecasts' total miss as a % of actual vacancies, over the " +
+    "10 broad categories (lower is better).";
+  const models = Object.keys(acc.models).sort((a, b) => acc.mean_wape_broad[a] - acc.mean_wape_broad[b]);
+  document.getElementById("job-accuracy").innerHTML = `<table><thead><tr><th>Model</th>${periods.map(([, p]) =>
+    `<th>${escapeHtml(p.label)} (${p.origins[0].slice(0, 4)}–${p.origins[1].slice(0, 4)})</th>`).join("")}
+    <th>Average</th></tr></thead><tbody>${models.map(m => `<tr${m === acc.champion ? ' class="focus"' : ""}>
+    <td>${escapeHtml(acc.models[m])}</td>${periods.map(([p]) => `<td>${num(acc.scores_broad[p][m].wape, 1)}%</td>`).join("")}
+    <td>${num(acc.mean_wape_broad[m], 1)}%</td></tr>`).join("")}</tbody></table>`;
+  document.getElementById("job-caption").textContent = "Statistics Canada, Job Vacancy and Wage Survey, table " +
+    "14-10-0444-01, quarterly, not seasonally adjusted, occupations by NOC 2021. The survey skipped the second " +
+    "and third quarters of 2020. Small groups can have quarters StatCan doesn't publish. Released " +
+    `${jobs.source.release_time.replace("T", " ")}.`;
+}
+
 const RENDER_TAB = {
   "Map": renderMap, "Provinces compared": renderOverview, "GDP": renderGdp, "GDP per capita": renderPerCapita,
   "Unemployment": () => renderRateTab("unemployment_rate", "un-ranked", "un-trend", "Unemployment rate", "%",
                                       "Unemployment rate, monthly", "% of labour force"),
   "Inflation": renderInflation,
-  "Employment by industry": renderIndustry, "Industry share & growth": renderShareGrowth, "Trade": renderTrade,
+  "Employment by industry": renderIndustry, "Industry share & growth": renderShareGrowth,
+  "Job market": renderJobs, "Trade": renderTrade,
   "Population": renderPopulation, "Data": renderData,
 };
 
@@ -1029,6 +1179,8 @@ function setupControls() {
   });
   document.getElementById("map-choice").addEventListener("change", e => { state.mapChoice = e.target.value; renderMap(); });
   document.getElementById("industry").addEventListener("change", e => { state.industry = e.target.value; renderIndustry(); });
+  document.getElementById("job-level").addEventListener("change", e => { state.jobLevel = e.target.value; renderJobs(); });
+  document.getElementById("job-occupation").addEventListener("change", e => { state.jobOccupation = e.target.value; renderJobs(); });
   document.getElementById("data-kpis").addEventListener("change", e => {
     state.dataKpis = [...document.querySelectorAll("#data-kpis input:checked")].map(i => i.value); renderData();
   });

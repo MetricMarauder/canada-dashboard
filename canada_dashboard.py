@@ -26,6 +26,11 @@ PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 CLEAN_DIR = os.path.join(PROJECT_DIR, "data", "clean")
 KPI_PATH = os.path.join(CLEAN_DIR, "kpis.parquet")
 SOURCES_PATH = os.path.join(CLEAN_DIR, "kpis_sources.json")
+# Job market tab (build_jobs.py, refreshed by the weekly GitHub Actions run).
+JOBS_PATH = os.path.join(CLEAN_DIR, "jobs.csv")
+JOBS_FORECAST_PATH = os.path.join(CLEAN_DIR, "jobs_forecast.csv")
+JOBS_OUTLOOK_PATH = os.path.join(CLEAN_DIR, "jobs_outlook.csv")
+JOBS_ACCURACY_PATH = os.path.join(CLEAN_DIR, "jobs_accuracy.json")
 CANADA = "Canada"
 RELEASE_CHECK_HOURS = 3
 RUNNING_AVERAGE_YEARS = 5
@@ -79,6 +84,21 @@ def refresh_if_released():
 def load_kpis(file_mtime):
     """Load the KPI file. `file_mtime` makes the cache reload when the file changes."""
     return pd.read_parquet(KPI_PATH)
+
+
+@st.cache_data
+def load_jobs(file_mtime):
+    """Job market files: (quarterly data, forecast, outlook, accuracy), or None if missing."""
+    paths = (JOBS_PATH, JOBS_FORECAST_PATH, JOBS_OUTLOOK_PATH, JOBS_ACCURACY_PATH)
+    if not all(os.path.exists(p) for p in paths):
+        return None
+    read = dict(dtype={"noc_code": str})
+    jobs = pd.read_csv(JOBS_PATH, parse_dates=["ref_date"], **read)
+    forecast = pd.read_csv(JOBS_FORECAST_PATH, parse_dates=["ref_date"], **read)
+    outlook = pd.read_csv(JOBS_OUTLOOK_PATH, parse_dates=["latest_quarter"], **read)
+    with open(JOBS_ACCURACY_PATH, encoding="utf-8") as f:
+        accuracy = json.load(f)
+    return jobs, forecast, outlook, accuracy
 
 
 def load_sources():
@@ -438,9 +458,10 @@ industries = sorted(kpis.loc[kpis["kpi"] == "employment", "category"].unique(),
 # ── Tabs ────────────────────────────────────────────────────────
 
 (map_tab, overview, gdp_tab, per_capita_tab, jobs_tab, inflation_tab, industry_tab,
- share_growth_tab, trade_tab, pop_tab, data_tab) = st.tabs(
+ share_growth_tab, job_market_tab, trade_tab, pop_tab, data_tab) = st.tabs(
     ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
-     "Employment by industry", "Industry share & growth", "Trade", "Population", "Data"])
+     "Employment by industry", "Industry share & growth", "Job market", "Trade",
+     "Population", "Data"])
 
 with map_tab:
     left, _ = st.columns([1, 1])
@@ -900,6 +921,141 @@ with pop_tab:
         st.plotly_chart(line_chart(
             series(view, "population", compare), "Population", "People", y_format=",.0f"),
             use_container_width=True)
+
+with job_market_tab:
+    job_files = load_jobs(os.path.getmtime(JOBS_PATH) if os.path.exists(JOBS_PATH) else 0)
+    if job_files is None:
+        st.info("No job market data yet. Run `python build_jobs.py` in the project folder.")
+    else:
+        job_data, job_forecast, job_outlook, job_accuracy = job_files
+        on_jobs = job_data[job_data["geo"] == "Ontario"]
+        total = on_jobs[on_jobs["level"] == "total"].set_index("ref_date").sort_index()
+        total_outlook = job_outlook[job_outlook["level"] == "total"].iloc[0]
+        quarter = total.index[-1]
+        year_ago = total.loc[quarter - pd.DateOffset(years=1)] if (
+            quarter - pd.DateOffset(years=1)) in total.index else None
+
+        st.markdown("**Ontario job openings and offered wages by occupation**")
+        k1, k2, k3, k4 = st.columns(4)
+        q_label = f"Q{quarter.quarter} {quarter:%Y}"
+        k1.metric(f"Job vacancies · {q_label}", people(total.loc[quarter, "vacancies"]),
+                  None if year_ago is None else
+                  f"{(total.loc[quarter, 'vacancies'] / year_ago['vacancies'] - 1) * 100:+.1f}% y/y",
+                  help="Jobs employers were actively trying to fill, average over the quarter.")
+        k2.metric(f"Offered wage · {q_label}", f"${total.loc[quarter, 'wage']:.2f}/h",
+                  None if year_ago is None else
+                  f"{(total.loc[quarter, 'wage'] / year_ago['wage'] - 1) * 100:+.1f}% y/y",
+                  help="Average hourly wage offered for vacant positions.")
+        k3.metric("Vacancies, past 4 quarters", people(total_outlook["vacancies_past_year"]),
+                  f"{total_outlook['change_past_year_pct']:+.1f}% vs year before")
+        k4.metric("Forecast, next 4 quarters", people(total_outlook["vacancies_next_year"]),
+                  f"{total_outlook['growth_next_year_pct']:+.1f}% vs past 4 quarters",
+                  help=f"Model: {job_accuracy['champion_label']}.")
+
+        detail = st.radio("Occupation groups", ["Broad categories (10)", "Major groups (about 45)"],
+                          horizontal=True, key="job_detail")
+        level = "broad" if detail.startswith("Broad") else "major"
+        groups = job_outlook[job_outlook["level"] == level].copy()
+
+        # Which fields are growing: forecast change in openings over the next 4 quarters.
+        groups = groups.sort_values("growth_next_year_pct")
+        colours = ["#2ca02c" if v > 0 else "#d62728" for v in groups["growth_next_year_pct"]]
+        fig = go.Figure(go.Bar(
+            x=groups["growth_next_year_pct"], y=groups["occupation"], orientation="h",
+            marker_color=colours, text=groups["growth_next_year_pct"].map(lambda v: f"{v:+.1f}%"),
+            textposition="auto", cliponaxis=False,
+            customdata=groups[["change_past_year_pct", "vacancies_past_year"]],
+            hovertemplate="%{y}<br>Forecast, next 4 quarters: %{x:+.1f}%"
+                          "<br>Past 4 quarters vs the 4 before: %{customdata[0]:+.1f}%"
+                          "<br>Vacancies, past 4 quarters: %{customdata[1]:,.0f}<extra></extra>"))
+        fig.update_layout(title="Which fields are growing? Forecast change in job openings, "
+                                "next 4 quarters vs the past 4",
+                          xaxis_title="% change in vacancies", showlegend=False,
+                          height=max(320, 30 * len(groups) + 90), margin=dict(t=50, b=10, r=40))
+        st.plotly_chart(fig, use_container_width=True)
+
+        table = groups.sort_values("growth_next_year_pct", ascending=False)[[
+            "occupation", "vacancies_past_year", "change_past_year_pct",
+            "growth_next_year_pct", "wage_latest", "wage_change_pct"]]
+        table.columns = ["Occupation", "Vacancies, past 4 quarters", "Change vs year before",
+                         "Forecast change, next 4 quarters", "Offered wage ($/h)",
+                         "Wage change, 1 year"]
+        st.dataframe(table, hide_index=True, use_container_width=True, column_config={
+            "Vacancies, past 4 quarters": st.column_config.NumberColumn(format="localized"),
+            "Change vs year before": st.column_config.NumberColumn(format="%+.1f%%"),
+            "Forecast change, next 4 quarters": st.column_config.NumberColumn(format="%+.1f%%"),
+            "Offered wage ($/h)": st.column_config.NumberColumn(format="$%.2f"),
+            "Wage change, 1 year": st.column_config.NumberColumn(format="%+.1f%%"),
+        })
+
+        # Trend and forecast for one occupation (or all occupations).
+        names = ["Total, all occupations"] + groups.sort_values(
+            "vacancies_past_year", ascending=False)["occupation"].tolist()
+        chosen = st.selectbox("Occupation for the trend charts", names, key="job_occupation")
+        history = on_jobs[on_jobs["occupation"] == chosen].sort_values("ref_date")
+        ahead = job_forecast[job_forecast["occupation"] == chosen].sort_values("ref_date")
+        left, right = st.columns(2)
+        with left:
+            fig = go.Figure()
+            fig.add_scatter(x=ahead["ref_date"].tolist() + ahead["ref_date"].tolist()[::-1],
+                            y=ahead["high"].tolist() + ahead["low"].tolist()[::-1],
+                            fill="toself", fillcolor="rgba(31,119,180,0.18)", line=dict(width=0),
+                            name="80% range", hoverinfo="skip")
+            fig.add_scatter(x=history["ref_date"], y=history["vacancies"], name="Vacancies",
+                            mode="lines+markers", line=dict(color="#1f77b4"),
+                            hovertemplate="%{y:,.0f}")
+            if not ahead.empty and not history.empty:
+                joined = pd.concat([history[["ref_date"]].assign(forecast=history["vacancies"]).tail(1),
+                                    ahead[["ref_date", "forecast"]]])
+                fig.add_scatter(x=joined["ref_date"], y=joined["forecast"], name="Forecast",
+                                mode="lines+markers", line=dict(color="#1f77b4", dash="dash"),
+                                hovertemplate="%{y:,.0f}")
+            fig.update_layout(title=f"Job vacancies: {chosen}", yaxis_title="Vacancies",
+                              hovermode="x unified", legend=dict(orientation="h", y=-0.15),
+                              margin=dict(t=50, b=10))
+            fig.update_yaxes(tickformat=",.0f", rangemode="tozero")
+            st.plotly_chart(fig, use_container_width=True)
+        with right:
+            fig = px.line(history, x="ref_date", y="wage", markers=True,
+                          labels={"ref_date": "", "wage": "$ per hour"},
+                          title=f"Average offered hourly wage: {chosen}")
+            fig.update_traces(hovertemplate="$%{y:.2f}")
+            fig.update_layout(margin=dict(t=50, b=10))
+            st.plotly_chart(fig, use_container_width=True)
+
+        with st.expander("How the forecast works and how accurate it is"):
+            periods = job_accuracy["periods"]
+            st.markdown(
+                f"The forecast uses **{job_accuracy['champion_label'].lower()}**. Each model was "
+                "tested on quarters it hadn't seen: from each test quarter it forecast the next "
+                "1 to 4 quarters, and those forecasts were compared with what StatCan later "
+                "published. A model is used instead of the baseline (the same quarter last year) "
+                "only if it beats it in all three test periods. The error is the WAPE: the "
+                "forecasts' total miss as a % of actual vacancies, over the 10 broad categories "
+                "(lower is better).")
+            scores = job_accuracy["scores_broad"]
+            rows = [{"Model": job_accuracy["models"][m],
+                     **{f"{periods[p]['label']} ({periods[p]['origins'][0][:4]}–{periods[p]['origins'][1][:4]})":
+                        scores[p][m]["wape"] for p in periods},
+                     "Average": job_accuracy["mean_wape_broad"][m]}
+                    for m in job_accuracy["models"]]
+            st.dataframe(pd.DataFrame(rows).sort_values("Average"), hide_index=True,
+                         use_container_width=True,
+                         column_config={c: st.column_config.NumberColumn(format="%.1f%%")
+                                        for c in rows[0] if c != "Model"})
+            st.caption("The shaded band on the trend chart is an 80% range taken from the "
+                       "model's own misses on held-out quarters since 2020.")
+
+        sources_note = ""
+        jobs_sources_path = os.path.join(CLEAN_DIR, "jobs_sources.json")
+        if os.path.exists(jobs_sources_path):
+            with open(jobs_sources_path, encoding="utf-8") as f:
+                release = next(iter(json.load(f).values()))["release_time"].replace("T", " ")
+            sources_note = f" Released {release}."
+        st.caption("Statistics Canada, Job Vacancy and Wage Survey, table 14-10-0444-01, "
+                   "quarterly, not seasonally adjusted, occupations by NOC 2021. The survey "
+                   "skipped the second and third quarters of 2020. Small groups can have "
+                   "quarters StatCan doesn't publish." + sources_note)
 
 with data_tab:
     all_kpis = sorted(kpis["kpi"].unique())

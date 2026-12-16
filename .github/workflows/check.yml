@@ -1,0 +1,57 @@
+# Check a pull request before it's merged: rebuild the job market forecast from the committed
+# data, run both Streamlit pages headless, export the web pages, and open the Canada page in a
+# browser (every tab, plus the Job market tab's controls). Nothing is committed.
+name: Check the dashboards
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Rebuild the job market forecast from the committed data
+        run: |
+          python build_jobs.py --forecast-only
+          git diff --stat -- data/clean
+
+      - name: Run the Streamlit pages
+        run: python tests/smoke_app.py
+
+      - name: Export the web pages
+        run: python export_site.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Open the Canada web page in a browser
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          (cd docs && python -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          SCREENSHOT=job-market.png node tests/web_page.mjs
+
+      - name: Keep the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: job-market-screenshot
+          path: job-market.png
+          if-no-files-found: ignore
