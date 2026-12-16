@@ -128,7 +128,8 @@ as the Canada file, plus `us_kpis_sources.json`. It's about a thousand series in
 | `exports_12m`, `imports_12m`, `trade_balance_12m` | US + 51 | monthly | `EXPTOTUS`/`IMPTOTUS`, `EXPTOT{ST}`/`IMPTOT{ST}` (goods, Census), summed over 12 months |
 | `partner_exports`, `partner_imports` | US | monthly | `EXPCA`, `IMPCA`, ...; `category` = partner (all countries, Canada, Mexico, China, EU, Japan, Germany, UK, South Korea, India) |
 
-The US page has the same tabs as the Canada one, with a state map (click a state to pick it)
+The US page has the same tabs as the Canada one (the Inflation tab shows the US monthly rate
+with the same 5-year running average), with a state map (click a state to pick it)
 and a "States compared" table. There's no interprovincial-style trade section: there's no
 official data on trade between US states.
 

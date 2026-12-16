@@ -22,6 +22,7 @@ KPI_PATH = os.path.join(CLEAN_DIR, "us_kpis.parquet")
 SOURCES_PATH = os.path.join(CLEAN_DIR, "us_kpis_sources.json")
 US = "United States"
 ALL_INDUSTRIES = "Total nonfarm"
+RUNNING_AVERAGE_YEARS = 5
 TRADE_PARTNERS = ["Canada", "Mexico", "China", "European Union", "Japan", "Germany",
                   "United Kingdom", "South Korea", "India"]
 # Same series colours as the web page.
@@ -58,6 +59,18 @@ def year_over_year(rows):
     out["pct_change"] = (out["value"] / out["value_year_ago"] - 1) * 100
     out["change"] = out["value"] - out["value_year_ago"]
     return out
+
+
+def running_average(rows, months=RUNNING_AVERAGE_YEARS * 12):
+    """
+    Average of each month and the ones before it, for one region's monthly rows.
+    The line starts once the history covers a full window. Months with no rate
+    (October 2025 and 2026: October 2025 CPI was never published) are left out of the average.
+    """
+    monthly = rows.set_index("ref_date")["value"].sort_index().asfreq("MS")
+    average = monthly.rolling(months, min_periods=1).mean()
+    full_window = average.index >= monthly.index[0] + pd.DateOffset(months=months - 1)
+    return average[full_window & monthly.notna()]
 
 
 def state_date(latest):
@@ -468,14 +481,27 @@ with jobs_tab:
     st.caption("Seasonally adjusted, people aged 16 and over (BLS).")
 
 with inflation_tab:
-    fig = line_chart(series(view, "inflation_rate", [US]), "US inflation rate, monthly",
-                     "% change vs a year earlier", colours)
+    # The US monthly rate with its running average (there's no CPI for each state).
+    # Average the full history first, so the first year shown has its earlier months too.
+    average = running_average(series(kpis, "inflation_rate", [US]))
+    average = average[average.index.year.isin(range(years[0], years[1] + 1))]
+    monthly_rate = series(view, "inflation_rate", [US])
+    fig = go.Figure()
+    fig.add_scatter(x=monthly_rate["ref_date"], y=monthly_rate["value"], name="Monthly rate",
+                    mode="lines", line=dict(color="#999", width=1.5), hovertemplate="%{y:.1f}%")
+    fig.add_scatter(x=average.index, y=average, name=f"{RUNNING_AVERAGE_YEARS}-year running average",
+                    mode="lines", line=dict(color="#d62728", width=3), hovertemplate="%{y:.1f}%")
     fig.add_hline(y=2, line_dash="dot", line_color="#2ca02c", annotation_text="Federal Reserve 2% goal",
                   annotation_position="top left")
+    fig.update_layout(title="US inflation trend", yaxis_title="% change vs a year earlier",
+                      hovermode="x unified", legend=dict(orientation="h", y=-0.15), margin=dict(t=50, b=10))
     st.plotly_chart(fig, use_container_width=True)
     inf = series(kpis, "inflation_rate", [US]).iloc[-1]
     st.caption(f"12-month change in the all-items Consumer Price Index for all urban consumers (not seasonally "
-               f"adjusted): {inf['value']:.1f}% in {inf['ref_date']:%B %Y}. The Fed's 2% goal is set on a "
+               f"adjusted): {inf['value']:.1f}% in {inf['ref_date']:%B %Y}. The running average is the mean of "
+               f"the latest {RUNNING_AVERAGE_YEARS * 12} monthly rates ({RUNNING_AVERAGE_YEARS} years); October 2025 CPI "
+               "wasn't published (government shutdown), so the October 2025 and October 2026 rates are missing "
+               "and left out of the average. The Fed's 2% goal is set on a "
                "different measure (PCE prices), which usually runs a little lower. The BLS doesn't publish a "
                "CPI for each state, so there's no state breakdown.")
 

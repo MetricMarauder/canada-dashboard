@@ -235,6 +235,7 @@ const SCALES = {
 };
 const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] };
 const STEP = { M: 1, Q: 3, A: 12 };
+const RUNNING_AVERAGE_YEARS = 5;
 const TABS = ["Map", "States compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
               "Jobs by industry", "Industry share & growth", "Trade", "Population", "Data"];
 const TRADE_COLOURS = { Exports: "#1f77b4", Imports: "#ff7f0e", Balance: "#2ca02c" };
@@ -297,6 +298,21 @@ function points(kpi, geo, category = "") {
   }
   cache.set(key, out);
   return out;
+}
+/**
+ * Average of each month and the ones before it, for one region's monthly points.
+ * The line starts once the history covers a full window. Months with no rate
+ * (October 2025 and 2026: October 2025 CPI was never published) are left out of the average.
+ */
+function runningAverage(pts, months = RUNNING_AVERAGE_YEARS * 12) {
+  if (!pts.length) return [];
+  const start = +pts[0].d;
+  return pts.flatMap((p, i) => {
+    const from = Date.UTC(p.d.getUTCFullYear(), p.d.getUTCMonth() - months + 1, 1);
+    if (from < start) return [];
+    const window = pts.slice(Math.max(0, i - months + 1), i + 1).filter(q => +q.d >= from);
+    return [{ d: p.d, v: window.reduce((sum, q) => sum + q.v, 0) / window.length }];
+  });
 }
 const last = pts => pts.length ? pts[pts.length - 1] : null;
 const inYears = pts => pts.filter(p => p.d.getUTCFullYear() >= state.from && p.d.getUTCFullYear() <= state.to);
@@ -666,11 +682,30 @@ function renderUnemployment() {
 }
 
 function renderInflation() {
-  lineChart(document.getElementById("inf-trend"), [COUNTRY], "inflation_rate", "US inflation rate, monthly",
-            "% change vs a year earlier", { hline: { y: 2, color: "#2ca02c", dash: "dot", text: "Federal Reserve 2% goal" } });
-  const p = last(points("inflation_rate", COUNTRY));
+  // The US monthly rate with its running average (there's no CPI for each state).
+  const target = { y: 2, color: "#2ca02c", dash: "dot", text: "Federal Reserve 2% goal" };
+  const monthly = points("inflation_rate", COUNTRY);
+  const trace = (pts, name, line) => ({ type: "scatter", mode: "lines", name, line,
+    x: pts.map(p => iso(p.d)), y: pts.map(p => p.v), hovertemplate: "%{y:.1f}%" });
+  Plotly.react(document.getElementById("inf-trend"), [
+    trace(inYears(monthly), "Monthly rate", { color: "#999", width: 1.5 }),
+    // Average the full history first, so the first year shown has its earlier months too.
+    trace(inYears(runningAverage(monthly)), `${RUNNING_AVERAGE_YEARS}-year running average`,
+          { color: "#d62728", width: 3 }),
+  ], baseLayout("US inflation trend", {
+    hovermode: "x unified", legend: { orientation: "h", y: -0.15 }, margin: { t: 50, b: 10, l: 10, r: 10 },
+    xaxis: gridAxis({}), yaxis: gridAxis({ title: { text: "% change vs a year earlier" } }), height: 420,
+    shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: target.y, y1: target.y,
+               line: { color: target.color, dash: target.dash, width: 1 } }],
+    annotations: [{ xref: "paper", x: 0, y: target.y, text: target.text, showarrow: false,
+                    xanchor: "left", yanchor: "bottom", font: { color: target.color } }],
+  }), PLOT_CONFIG);
+  const p = last(monthly);
   document.getElementById("inf-caption").textContent = `12-month change in the all-items Consumer Price Index for ` +
-    `all urban consumers (not seasonally adjusted): ${num(p.v, 1)}% in ${monthYear(p.d)}. The Fed's 2% goal is ` +
+    `all urban consumers (not seasonally adjusted): ${num(p.v, 1)}% in ${monthYear(p.d)}. The running average is ` +
+    `the mean of the latest ${RUNNING_AVERAGE_YEARS * 12} monthly rates (${RUNNING_AVERAGE_YEARS} years); October ` +
+    "2025 CPI wasn't published (government shutdown), so the October 2025 and October 2026 rates are missing and " +
+    "left out of the average. The Fed's 2% goal is " +
     "set on a different measure (PCE prices), which usually runs a little lower. The BLS doesn't publish a CPI " +
     "for each state, so there's no state breakdown.";
 }
