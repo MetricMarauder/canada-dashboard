@@ -80,7 +80,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/clean/kpis.parquet data/clean/kpis_latest.csv data/clean/kpis_sources.json \
                   data/clean/us_kpis.parquet data/clean/us_kpis_sources.json docs
-          for f in data/clean/jobs_*.parquet data/clean/jobs_*.json; do
+          for f in data/clean/jobs.csv data/clean/jobs_*.csv data/clean/jobs_*.json; do
             if [ -e "$f" ]; then git add "$f"; fi   # job tracker files, if its build succeeded
           done
           git commit -m "Refresh StatCan and FRED data ($(date -u +%Y-%m-%d))"

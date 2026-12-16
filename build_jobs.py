@@ -17,27 +17,17 @@ import sys
 
 import pandas as pd
 
-from statcan_ingest import (CLEAN_DIR, clean_table, download_table, get_metadata_many,
-                            read_table, wds_json)
+from statcan_ingest import CLEAN_DIR, clean_table, download_table, get_metadata_many, read_table
 
-RAW_PATH = os.path.join(CLEAN_DIR, "jobs_raw.parquet")
+JOBS_PATH = os.path.join(CLEAN_DIR, "jobs.csv")
 SOURCES_PATH = os.path.join(CLEAN_DIR, "jobs_sources.json")
+
+# 14-10-0444-01: job vacancies and average offered hourly wage by occupation (NOC 2021),
+# quarterly, not seasonally adjusted, 2015 on. Its occupation list runs from all
+# occupations down to unit groups; we keep the 10 broad categories and the major groups.
+PID = "14100444"
 GEOS = ["Ontario", "Canada"]
-QUARTERLY = 9   # StatCan frequencyCode for quarterly tables
-
-
-def find_tables():
-    """JVWS tables with job vacancies by occupation, quarterly (current and archived)."""
-    cubes = wds_json("GET", "getAllCubesListLite")
-    found = []
-    for t in cubes:
-        title = t.get("cubeTitleEn", "")
-        low = title.lower()
-        if "job vacanc" in low and "occupation" in low and t.get("frequencyCode") == QUARTERLY:
-            found.append({"pid": str(t["productId"]), "title": title,
-                          "start": t.get("cubeStartDate"), "end": t.get("cubeEndDate"),
-                          "archived": t.get("archived")})
-    return sorted(found, key=lambda t: t["pid"])
+LEVELS = {1: "broad", 2: "major"}   # digits in the NOC code -> level name
 
 
 def load_sources():
@@ -47,45 +37,53 @@ def load_sources():
     return {}
 
 
+def tidy(table):
+    """Cleaned StatCan rows -> one row per quarter, region and occupation: vacancies, wage."""
+    noc = table["national_occupational_classification"]
+    code = noc.str.extract(r"\[(\d+)\]\s*$")[0]
+    total = noc.str.lower().str.startswith("total")
+    level = code.str.len().map(LEVELS)
+    keep = total | level.notna()
+    rows = table[keep].assign(
+        noc_code=code[keep].fillna("T"),
+        level=level[keep].fillna("total"),
+        occupation=noc[keep].str.replace(r"\s*\[\d+\]\s*$", "", regex=True),
+    )
+    stat = rows["statistics"].str.lower()
+    rows = rows.assign(measure=None)
+    rows.loc[stat.str.contains("vacanc"), "measure"] = "vacancies"
+    rows.loc[stat.str.contains("wage"), "measure"] = "wage"
+    rows = rows.dropna(subset=["measure"])
+    wide = (rows.pivot_table(index=["ref_date", "geo", "level", "noc_code", "occupation"],
+                             columns="measure", values="value", aggfunc="first")
+            .reset_index())
+    wide.columns.name = None
+    for column in ("vacancies", "wage"):
+        if column not in wide:
+            wide[column] = float("nan")
+    return wide.sort_values(["geo", "level", "noc_code", "ref_date"])[
+        ["ref_date", "geo", "level", "noc_code", "occupation", "vacancies", "wage"]]
+
+
 def fetch(force=False):
-    """Download the occupation tables if any has a new release. Returns True if data changed."""
-    tables = find_tables()
-    if not tables:
-        raise SystemExit("StatCan lists no quarterly job vacancy table by occupation")
-    for t in tables:
-        print(f"  found {t['pid']}  {t['start']} to {t['end']}  archived={t['archived']}  {t['title']}")
-    metas = get_metadata_many([t["pid"] for t in tables])
-    previous = load_sources().get("tables", {})
-    if not force and os.path.exists(RAW_PATH) and all(
-            previous.get(pid, {}).get("release_time") == m["releaseTime"] for pid, m in metas.items()):
-        print("Job vacancy tables: no new release since the last build")
+    """Download the table if StatCan has a new release. Returns True if jobs.csv changed."""
+    meta = get_metadata_many([PID])[PID]
+    previous = load_sources().get(PID, {})
+    if not force and os.path.exists(JOBS_PATH) and previous.get("release_time") == meta["releaseTime"]:
+        print(f"[{PID}] no new release since the last build ({meta['releaseTime']})")
         return False
 
-    parts, info = [], {}
-    for pid, meta in metas.items():
-        zip_path = download_table(pid, force=force, meta=meta)
-        raw = read_table(zip_path, filters={"GEO": GEOS})
-        table = clean_table(raw)
-        table.insert(0, "source_pid", pid)
-        print(f"[{pid}] {len(table):,} Ontario/Canada rows, columns: {list(table.columns)}")
-        parts.append(table)
-        info[pid] = {
-            "title": meta["cubeTitleEn"], "release_time": meta["releaseTime"],
-            "start": meta.get("cubeStartDate"), "end": meta.get("cubeEndDate"),
-            "archived": meta.get("archiveStatusEn"),
-            "dimensions": {d["dimensionNameEn"]: len(d.get("member", []))
-                           for d in meta.get("dimension", [])},
-        }
-    raw = pd.concat(parts, ignore_index=True)
-    # Dimension columns differ between tables; keep them all as text.
-    for column in raw.columns:
-        if raw[column].dtype == object:
-            raw[column] = raw[column].fillna("")
+    zip_path = download_table(PID, force=force, meta=meta)
+    table = clean_table(read_table(zip_path, filters={"GEO": GEOS}))
+    print(f"[{PID}] statistics: {sorted(table['statistics'].unique())}")
+    jobs = tidy(table)
+    print(f"[{PID}] {len(jobs):,} rows: " + ", ".join(
+        f"{lvl} {n}" for lvl, n in jobs.groupby("level")["noc_code"].nunique().items()))
     os.makedirs(CLEAN_DIR, exist_ok=True)
-    raw.to_parquet(RAW_PATH, index=False)
+    jobs.to_csv(JOBS_PATH, index=False, date_format="%Y-%m-%d")
     with open(SOURCES_PATH, "w", encoding="utf-8") as f:
-        json.dump({"tables": info}, f, indent=2)
-    print(f"Saved {len(raw):,} rows to {RAW_PATH}")
+        json.dump({PID: {"title": meta["cubeTitleEn"], "release_time": meta["releaseTime"]}},
+                  f, indent=2)
     return True
 
 
