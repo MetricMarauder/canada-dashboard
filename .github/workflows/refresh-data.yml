@@ -14,6 +14,11 @@ on:
   schedule:
     - cron: "0 8 * * 1"   # Mondays 08:00 UTC = 3 am Toronto in winter, 4 am in summer (GitHub uses UTC)
   workflow_dispatch:
+    inputs:
+      jobs_only:
+        description: "Only rebuild the job market tracker (skip the KPI and FRED rebuilds)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # push the refreshed files
@@ -28,9 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # Scheduled runs check out main; a manual run checks out the branch it was started on.
       - uses: actions/checkout@v4
-        with:
-          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -41,21 +45,28 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Rebuild KPIs if StatCan released new data
+        if: ${{ !inputs.jobs_only }}
         run: python build_kpis.py
 
       - name: Rebuild US KPIs from FRED
+        if: ${{ !inputs.jobs_only }}
         continue-on-error: true   # if FRED is down, still publish any new StatCan data
         run: python build_us_kpis.py
+
+      - name: Rebuild the job market tracker if StatCan released new vacancy data
+        continue-on-error: true   # a problem here shouldn't hold back the other KPIs
+        run: python build_jobs.py
 
       - name: Check for a new release
         id: changes
         run: |
-          if git diff --quiet -- data/clean/kpis_sources.json data/clean/us_kpis_sources.json; then
+          # git status (not git diff) so a sources file that doesn't exist yet counts as new
+          if [ -z "$(git status --porcelain -- data/clean/kpis_sources.json data/clean/us_kpis_sources.json data/clean/jobs_sources.json)" ]; then
             echo "new=false" >> "$GITHUB_OUTPUT"
             echo "No new StatCan or FRED data; the pages stay as they are."
           else
             echo "new=true" >> "$GITHUB_OUTPUT"
-            git diff --stat -- data/clean/kpis_sources.json data/clean/us_kpis_sources.json
+            git status --short -- data/clean/kpis_sources.json data/clean/us_kpis_sources.json data/clean/jobs_sources.json
           fi
 
       - name: Rebuild the page
@@ -69,6 +80,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/clean/kpis.parquet data/clean/kpis_latest.csv data/clean/kpis_sources.json \
                   data/clean/us_kpis.parquet data/clean/us_kpis_sources.json docs
+          for f in data/clean/jobs_*.parquet data/clean/jobs_*.json; do
+            if [ -e "$f" ]; then git add "$f"; fi   # job tracker files, if its build succeeded
+          done
           git commit -m "Refresh StatCan and FRED data ($(date -u +%Y-%m-%d))"
           git push
 
