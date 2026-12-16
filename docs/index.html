@@ -175,8 +175,10 @@
 
     <section class="panel" data-tab="Inflation">
       <div class="row"><div class="chart" id="inf-ranked"></div><div class="chart" id="inf-trend"></div></div>
+      <div class="chart" id="inf-average"></div>
       <div class="caption">12-month change in the all-items Consumer Price Index (not seasonally adjusted).
-        Provincial CPI isn't published for the territories.</div>
+        The running average is the mean of the latest 12 monthly rates. Provincial CPI isn't published for the
+        territories; the running average shows Canada for them.</div>
     </section>
 
     <section class="panel" data-tab="Employment by industry">
@@ -255,6 +257,7 @@ const SCALES = {
 };
 const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] };
 const STEP = { M: 1, Q: 3, A: 12 };
+const RUNNING_AVERAGE_MONTHS = 12;
 const TABS = ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
               "Employment by industry", "Industry share & growth", "Trade", "Population", "Data"];
 
@@ -314,6 +317,17 @@ function points(kpi, geo, category = "") {
   }
   cache.set(key, out);
   return out;
+}
+/**
+ * Average of each month and the ones before it, for one region's monthly points.
+ * Only where all the months exist, so the line starts once there's a full window.
+ */
+function runningAverage(pts, months = RUNNING_AVERAGE_MONTHS) {
+  return pts.flatMap((p, i) => {
+    const first = pts[i - months + 1];
+    if (!first || +first.d !== Date.UTC(p.d.getUTCFullYear(), p.d.getUTCMonth() - months + 1, 1)) return [];
+    return [{ d: p.d, v: pts.slice(i - months + 1, i + 1).reduce((sum, q) => sum + q.v, 0) / months }];
+  });
 }
 const last = pts => pts.length ? pts[pts.length - 1] : null;
 const inYears = pts => pts.filter(p => p.d.getUTCFullYear() >= state.from && p.d.getUTCFullYear() <= state.to);
@@ -692,6 +706,31 @@ function renderRateTab(kpi, rankedId, trendId, rankedTitle, xTitle, trendTitle, 
   lineChart(document.getElementById(trendId), state.compare, kpi, trendTitle, yTitle, { reference: true, hline });
 }
 
+function renderInflation() {
+  const target = { y: 2, color: "#2ca02c", dash: "dot", text: "Bank of Canada 2% target" };
+  renderRateTab("inflation_rate", "inf-ranked", "inf-trend", "Inflation", "% change in prices over 12 months",
+                "Inflation rate, monthly", "% change vs a year earlier", target);
+
+  // The headline region's monthly rate with its running average (Canada for a territory).
+  const region = points("inflation_rate", state.focus).length ? state.focus : CANADA;
+  const monthly = points("inflation_rate", region);
+  const trace = (pts, name, line) => ({ type: "scatter", mode: "lines", name, line,
+    x: pts.map(p => iso(p.d)), y: pts.map(p => p.v), hovertemplate: "%{y:.1f}%" });
+  Plotly.react(document.getElementById("inf-average"), [
+    trace(inYears(monthly), "Monthly rate", { color: "#999", width: 1.5 }),
+    // Average the full history first, so the first year shown has its earlier months too.
+    trace(inYears(runningAverage(monthly)), `${RUNNING_AVERAGE_MONTHS}-month running average`,
+          { color: "#d62728", width: 3 }),
+  ], baseLayout(`Inflation trend, ${region}`, {
+    hovermode: "x unified", legend: { orientation: "h", y: -0.15 }, margin: { t: 50, b: 10, l: 10, r: 10 },
+    xaxis: gridAxis({}), yaxis: gridAxis({ title: { text: "% change vs a year earlier" } }), height: 420,
+    shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: target.y, y1: target.y,
+               line: { color: target.color, dash: target.dash, width: 1 } }],
+    annotations: [{ xref: "paper", x: 0, y: target.y, text: target.text, showarrow: false,
+                    xanchor: "left", yanchor: "bottom", font: { color: target.color } }],
+  }), PLOT_CONFIG);
+}
+
 function renderIndustry() {
   const select = document.getElementById("industry");
   const industries = [...DATA.industries].sort((a, b) =>
@@ -924,10 +963,7 @@ const RENDER_TAB = {
   "Map": renderMap, "Provinces compared": renderOverview, "GDP": renderGdp, "GDP per capita": renderPerCapita,
   "Unemployment": () => renderRateTab("unemployment_rate", "un-ranked", "un-trend", "Unemployment rate", "%",
                                       "Unemployment rate, monthly", "% of labour force"),
-  "Inflation": () => renderRateTab("inflation_rate", "inf-ranked", "inf-trend", "Inflation",
-                                   "% change in prices over 12 months", "Inflation rate, monthly",
-                                   "% change vs a year earlier",
-                                   { y: 2, color: "#2ca02c", dash: "dot", text: "Bank of Canada 2% target" }),
+  "Inflation": renderInflation,
   "Employment by industry": renderIndustry, "Industry share & growth": renderShareGrowth, "Trade": renderTrade,
   "Population": renderPopulation, "Data": renderData,
 };

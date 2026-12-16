@@ -28,6 +28,7 @@ KPI_PATH = os.path.join(CLEAN_DIR, "kpis.parquet")
 SOURCES_PATH = os.path.join(CLEAN_DIR, "kpis_sources.json")
 CANADA = "Canada"
 RELEASE_CHECK_HOURS = 3
+RUNNING_AVERAGE_MONTHS = 12
 
 # Employment categories that are sums of other categories (same list as build_kpis.py).
 INDUSTRY_TOTALS = ["Total employed, all industries", "Goods-producing sector",
@@ -109,6 +110,15 @@ def year_over_year(rows):
     out["pct_change"] = (out["value"] / out["value_year_ago"] - 1) * 100
     out["change"] = out["value"] - out["value_year_ago"]
     return out
+
+
+def running_average(rows, months=RUNNING_AVERAGE_MONTHS):
+    """
+    Average of each month and the ones before it, for one region's monthly rows.
+    Only where all the months exist, so the line starts once there's a full window.
+    """
+    monthly = rows.set_index("ref_date")["value"].asfreq("MS")
+    return monthly.rolling(months, min_periods=months).mean().dropna()
 
 
 # ────────────────────────────────────────────────────────────────
@@ -591,8 +601,29 @@ with inflation_tab:
                       annotation_text="Bank of Canada 2% target",
                       annotation_position="top left")
         st.plotly_chart(fig, use_container_width=True)
+
+    # The headline region's monthly rate with its running average (Canada for a territory).
+    avg_region = focus if focus in inflation_latest.index else CANADA
+    # Average the full history first, so the first year shown has its earlier months too.
+    average = running_average(series(kpis, "inflation_rate", [avg_region]))
+    average = average[average.index.year.isin(range(years[0], years[1] + 1))]
+    monthly_rate = series(view, "inflation_rate", [avg_region])
+    fig = go.Figure()
+    fig.add_scatter(x=monthly_rate["ref_date"], y=monthly_rate["value"], name="Monthly rate",
+                    mode="lines", line=dict(color="#999", width=1.5),
+                    hovertemplate="%{y:.1f}%")
+    fig.add_scatter(x=average.index, y=average, name=f"{RUNNING_AVERAGE_MONTHS}-month running average",
+                    mode="lines", line=dict(color="#d62728", width=3), hovertemplate="%{y:.1f}%")
+    fig.add_hline(y=2, line_dash="dot", line_color="#2ca02c",
+                  annotation_text="Bank of Canada 2% target", annotation_position="top left")
+    fig.update_layout(title=f"Inflation trend, {avg_region}",
+                      yaxis_title="% change vs a year earlier", hovermode="x unified",
+                      legend=dict(orientation="h", y=-0.15), margin=dict(t=50, b=10))
+    st.plotly_chart(fig, use_container_width=True)
     st.caption("12-month change in the all-items Consumer Price Index (not seasonally "
-               "adjusted). Provincial CPI isn't published for the territories.")
+               "adjusted). The running average is the mean of the latest "
+               f"{RUNNING_AVERAGE_MONTHS} monthly rates. Provincial CPI isn't published for the "
+               "territories; the running average shows Canada for them.")
 
 with industry_tab:
     industry = st.selectbox("Industry for the trend chart", industries, key="trend_industry")
