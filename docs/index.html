@@ -177,7 +177,7 @@
       <div class="row"><div class="chart" id="inf-ranked"></div><div class="chart" id="inf-trend"></div></div>
       <div class="chart" id="inf-average"></div>
       <div class="caption">12-month change in the all-items Consumer Price Index (not seasonally adjusted).
-        The running average is the mean of the latest 12 monthly rates. Provincial CPI isn't published for the
+        The running average is the mean of the latest 60 monthly rates (5 years). Provincial CPI isn't published for the
         territories; the running average shows Canada for them.</div>
     </section>
 
@@ -257,7 +257,7 @@ const SCALES = {
 };
 const PLOT_CONFIG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["select2d", "lasso2d"] };
 const STEP = { M: 1, Q: 3, A: 12 };
-const RUNNING_AVERAGE_MONTHS = 12;
+const RUNNING_AVERAGE_YEARS = 5;
 const TABS = ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
               "Employment by industry", "Industry share & growth", "Trade", "Population", "Data"];
 
@@ -322,7 +322,7 @@ function points(kpi, geo, category = "") {
  * Average of each month and the ones before it, for one region's monthly points.
  * Only where all the months exist, so the line starts once there's a full window.
  */
-function runningAverage(pts, months = RUNNING_AVERAGE_MONTHS) {
+function runningAverage(pts, months = RUNNING_AVERAGE_YEARS * 12) {
   return pts.flatMap((p, i) => {
     const first = pts[i - months + 1];
     if (!first || +first.d !== Date.UTC(p.d.getUTCFullYear(), p.d.getUTCMonth() - months + 1, 1)) return [];
@@ -719,7 +719,7 @@ function renderInflation() {
   Plotly.react(document.getElementById("inf-average"), [
     trace(inYears(monthly), "Monthly rate", { color: "#999", width: 1.5 }),
     // Average the full history first, so the first year shown has its earlier months too.
-    trace(inYears(runningAverage(monthly)), `${RUNNING_AVERAGE_MONTHS}-month running average`,
+    trace(inYears(runningAverage(monthly)), `${RUNNING_AVERAGE_YEARS}-year running average`,
           { color: "#d62728", width: 3 }),
   ], baseLayout(`Inflation trend, ${region}`, {
     hovermode: "x unified", legend: { orientation: "h", y: -0.15 }, margin: { t: 50, b: 10, l: 10, r: 10 },

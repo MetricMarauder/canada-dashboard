@@ -28,7 +28,7 @@ KPI_PATH = os.path.join(CLEAN_DIR, "kpis.parquet")
 SOURCES_PATH = os.path.join(CLEAN_DIR, "kpis_sources.json")
 CANADA = "Canada"
 RELEASE_CHECK_HOURS = 3
-RUNNING_AVERAGE_MONTHS = 12
+RUNNING_AVERAGE_YEARS = 5
 
 # Employment categories that are sums of other categories (same list as build_kpis.py).
 INDUSTRY_TOTALS = ["Total employed, all industries", "Goods-producing sector",
@@ -112,7 +112,7 @@ def year_over_year(rows):
     return out
 
 
-def running_average(rows, months=RUNNING_AVERAGE_MONTHS):
+def running_average(rows, months=RUNNING_AVERAGE_YEARS * 12):
     """
     Average of each month and the ones before it, for one region's monthly rows.
     Only where all the months exist, so the line starts once there's a full window.
@@ -612,7 +612,7 @@ with inflation_tab:
     fig.add_scatter(x=monthly_rate["ref_date"], y=monthly_rate["value"], name="Monthly rate",
                     mode="lines", line=dict(color="#999", width=1.5),
                     hovertemplate="%{y:.1f}%")
-    fig.add_scatter(x=average.index, y=average, name=f"{RUNNING_AVERAGE_MONTHS}-month running average",
+    fig.add_scatter(x=average.index, y=average, name=f"{RUNNING_AVERAGE_YEARS}-year running average",
                     mode="lines", line=dict(color="#d62728", width=3), hovertemplate="%{y:.1f}%")
     fig.add_hline(y=2, line_dash="dot", line_color="#2ca02c",
                   annotation_text="Bank of Canada 2% target", annotation_position="top left")
@@ -622,7 +622,7 @@ with inflation_tab:
     st.plotly_chart(fig, use_container_width=True)
     st.caption("12-month change in the all-items Consumer Price Index (not seasonally "
                "adjusted). The running average is the mean of the latest "
-               f"{RUNNING_AVERAGE_MONTHS} monthly rates. Provincial CPI isn't published for the "
+               f"{RUNNING_AVERAGE_YEARS * 12} monthly rates ({RUNNING_AVERAGE_YEARS} years). Provincial CPI isn't published for the "
                "territories; the running average shows Canada for them.")
 
 with industry_tab:

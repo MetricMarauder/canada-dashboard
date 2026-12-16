@@ -87,7 +87,7 @@ and **United States** ([us_dashboard.py](us_dashboard.py)). The Canada page show
   all jobs on the left and its job growth over the past year on the right (green up,
   red down) for the headline region. For a province, thin grey bars show Canada.
 - Tabs for a province comparison table, GDP, GDP per capita, unemployment, inflation
-  (with the Bank of Canada 2% target and a 12-month running average for the headline
+  (with the Bank of Canada 2% target and a 5-year running average for the headline
   region), employment by industry (jobs by industry and the
   biggest changes over the past year), population, and the raw data with CSV download.
 - **Trade**: goods trade with other countries for the headline region (12-month exports,
