@@ -111,6 +111,28 @@ def jobs_payload():
             "outlook": outlook_rows, "accuracy": {k: accuracy[k] for k in keep}}
 
 
+def write_overview(data, out_dir):
+    """Validate the Canadian export, retaining full histories for overview metrics."""
+    metrics = {"gdp_nominal", "gdp_real", "gdp_real_monthly", "gdp_per_capita",
+               "gdp_per_capita_real", "population", "unemployment_rate", "inflation_rate"}
+    series = data["series"]
+    for metric in metrics:
+        record = series.get(f"{metric}||Canada")
+        if not record or not any(v is not None for v in record["v"]):
+            raise ValueError(f"Missing national series: {metric}")
+    for key, record in series.items():
+        if record["f"] not in {"A", "M", "Q"} or not record["v"]:
+            raise ValueError(f"Invalid series: {key}")
+        pd.to_datetime(record["s"], format="%Y-%m")
+    if not data["sources"] or any(not s.get("release_time") for s in data["sources"].values()):
+        raise ValueError("Missing StatCan release dates")
+    json.dumps(data, allow_nan=False)
+    overview = {k: v for k, v in data.items() if k not in ("series", "jobs")}
+    overview["series"] = {k: v for k, v in series.items() if k.split("|")[0] in metrics}
+    with open(os.path.join(out_dir, "overview.json"), "w", encoding="utf-8") as f:
+        json.dump(overview, f, separators=(",", ":"))
+
+
 def export_page(name, kpi_file, sources_file, template, folder):
     kpis = pd.read_parquet(os.path.join(CLEAN_DIR, kpi_file))
     kpis = kpis[~kpis["kpi"].isin(SKIP_KPIS)]
@@ -139,6 +161,10 @@ def export_page(name, kpi_file, sources_file, template, folder):
 
     out_dir = os.path.join(SITE_DIR, folder)
     os.makedirs(out_dir, exist_ok=True)
+    if name == "Canada":
+        write_overview(data, out_dir)
+        for asset in ("dashboard.css", "dashboard.js", "pulse.js"):
+            shutil.copyfile(os.path.join(PROJECT_DIR, "site_template", asset), os.path.join(out_dir, asset))
     with open(os.path.join(out_dir, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"))
     shutil.copyfile(os.path.join(PROJECT_DIR, "site_template", template), os.path.join(out_dir, "index.html"))
@@ -184,3 +210,4 @@ if __name__ == "__main__":
                         help=f"commit docs/ and push (must be on {PAGES_BRANCH})")
     args = parser.parse_args()
     publish() if args.publish else export()
+
