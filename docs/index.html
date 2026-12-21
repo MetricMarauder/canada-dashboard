@@ -53,12 +53,18 @@
     <div role="status" id="status"></div>
 
     <section class="panel" data-tab="Map">
+      <div id="score"></div>
       <label class="control" style="max-width:340px">Colour the map by <select id="map-choice"></select></label>
       <div class="chart" id="map" style="min-height:560px"></div>
       <div class="caption" id="map-caption"></div>
     </section>
 
     <section class="panel" data-tab="Provinces compared">
+      <h3>Provincial rankings</h3>
+      <label class="control">Rank provinces by <select id="rank-by"></select></label>
+      <p class="caption">Highest growth first, lowest unemployment first. Equal displayed rates share a rank. Real wage growth measures purchasing power.</p>
+      <div class="table-wrap" id="ranks"></div>
+      <h3>All regions</h3>
       <div class="caption" id="overview-caption"></div>
       <div class="table-wrap" id="overview"></div>
     </section>

@@ -383,7 +383,71 @@ function realGrowthAt(date) {
 }
 const values = byRegion => Object.fromEntries(Object.entries(byRegion).map(([g, p]) => [g, p.v]));
 
+// Year-over-year changes. Monthly indicators use the same calendar month in each benchmark year.
+function indicators(region) {
+  const inflation = new Map(points("inflation_rate", region).map(p => [+p.d, p.v]));
+  const changes = k => points(k, region).map(p => ({d:p.d, v:p.pct}));
+  const pay = points("hourly_wage", region).map(p => {
+    const cpi = inflation.get(+p.d);
+    return {d:p.d, v:p.pct == null || cpi == null ? null : 100 * (p.pct - cpi) / (100 + cpi)};
+  });
+  const shelter = new Map(points("shelter_cpi",region).map(p => [+p.d,p.pct]));
+  const housing = points("hourly_wage",region).map(p => {
+    const cost = shelter.get(+p.d);
+    return {d:p.d, v:p.pct == null || cost == null ? null : 100 * (p.pct-cost)/(100+cost)};
+  });
+  return [changes("gdp_real"), changes("gdp_per_capita_real"), pay, points("unemployment_rate",region),
+          
+          points("employment",region,ALL_INDUSTRIES).map(p => ({d:p.d,v:p.pct})), housing];
+}
+const measures = ["Real GDP growth", "Real GDP growth per person", "Real hourly wage growth",
+                  "Unemployment rate", "Employment growth", "Wage growth adjusted for shelter costs"];
+const percent = x => Number.isFinite(x) ? num(x, 2) + "%" : "—";
+function benchmark(series, n) {
+  const end = last(series);
+  if (!end) return null;
+  const byDate = new Map(series.map(p => [+p.d,p.v]));
+  const sample = Array.from({length:n}, (_,i) => byDate.get(+yearsBefore(end.d,i+1)));
+  return sample.every(Number.isFinite) ? sample.reduce((a,b) => a+b,0)/n : null;
+}
+
+function scorecard() {
+  const rows = indicators(state.focus);
+  const table = rows.map((series,i) => {
+    const p = last(series), prior = benchmark(series,1);
+    const delta = Number.isFinite(p?.v) && prior != null ? (p.v-prior)*(i===3?-1:1) : null;
+    const status = delta == null ? "Unavailable" : Math.abs(delta)<0.1-1e-9 ? "Stable" :
+      delta>0 ? "Improving" : "Deteriorating";
+    return `<tr><th scope="row">${measures[i]}</th><td>${p ? i<2 ? year(p.d) : shortMonthYear(p.d) : "—"}</td>
+      <td>${percent(p?.v)}</td><td>${percent(prior)}</td><td>${percent(benchmark(series,5))}</td>
+      <td>${percent(benchmark(series,10))}</td><td>${status}</td></tr>`;
+  }).join("");
+  const total = last(rows[0]), person = last(rows[1]);
+  const gap = total && person && +total.d===+person.d && Number.isFinite(total.v) && Number.isFinite(person.v)
+    ? `In ${year(total.d)}, real GDP growth was ${percent(total.v)} overall and ${percent(person.v)} per person.` : "";
+  document.getElementById("score").innerHTML = `<h3>Economic scorecard · ${escapeHtml(state.focus)}</h3>
+    <p>${gap}</p><div class="table-wrap"><table><thead><tr><th>Indicator</th><th>Period</th><th>Latest</th>
+    <th>Year ago</th><th>5-year mean</th><th>10-year mean</th><th>Direction</th></tr></thead><tbody>${table}</tbody></table></div>
+    <p class="caption">Growth rates compare with a year earlier. Direction compares each rate with its level a year earlier.
+    Higher growth or lower unemployment is improving. Changes under 0.10 percentage points are stable.
+    Means use the preceding years, matching the calendar month for monthly data. A dash means insufficient data.
+    Real pay uses average hourly wages for employees aged 15+, all industries, unadjusted, divided by the all-items CPI index relative to a year earlier. The shelter measure uses shelter CPI instead. A positive value means wages outpaced shelter prices. It measures changes in affordability, not absolute housing costs.</p>`;
+}
+function rankings() {
+  const i = Number(document.getElementById("rank-by").value || 0);
+  const entries = REGIONS.filter(r => r !== CANADA && !["Yukon","Northwest Territories","Nunavut"].includes(r))
+    .map(r => ({r,p:last(indicators(r)[i])})).filter(x => Number.isFinite(x.p?.v));
+  const date = Math.max(...entries.map(x => +x.p.d));
+  const sorted = entries.filter(x => +x.p.d===date).sort((a,b) => (a.p.v-b.p.v)*(i===3?1:-1));
+  const period = i<2 ? year(new Date(date)) : monthYear(new Date(date));
+  document.getElementById("ranks").innerHTML = sorted.length ? `<table><caption>${measures[i]} · ${period}</caption>
+    <thead><tr><th>Rank</th><th>Province</th><th>Rate</th></tr></thead><tbody>${sorted.map(({r,p}) =>
+      `<tr class="${r===state.focus?"focus":""}"><td>${1+sorted.findIndex(x => percent(x.p.v)===percent(p.v))}</td>
+      <td>${escapeHtml(r)}</td><td>${percent(p.v)}</td></tr>`).join("")}</tbody></table>` : "No comparable observations.";
+}
+
 function renderMap() {
+  scorecard();
   const select = document.getElementById("map-choice");
   const choices = MAP_CHOICES();
   if (!choices.includes(state.mapChoice)) state.mapChoice = choices.find(c => c.startsWith(state.mapChoice.slice(0, 6))) || choices[0];
@@ -417,6 +481,7 @@ function renderMap() {
 }
 
 function renderOverview() {
+  rankings();
   const gdp = latestBy(gdpKpi()), gdpYear = maxDate(gdp), growth = realGrowthAt(gdpYear);
   const pc = latestBy(perCapitaKpi()), pop = latestBy("population");
   const un = latestBy("unemployment_rate"), inf = latestBy("inflation_rate");
@@ -940,6 +1005,9 @@ function setFocus(region) {
 
 // ── Controls ────────────────────────────────────────────────────────────────
 function setupControls() {
+  const rankBy = document.getElementById("rank-by");
+  measures.forEach((name,i) => rankBy.add(new Option(name,i)));
+  rankBy.addEventListener("change", rankings);
   const focus = document.getElementById("focus");
   focus.innerHTML = REGIONS.map(r => `<option>${escapeHtml(r)}</option>`).join("");
   focus.value = state.focus;

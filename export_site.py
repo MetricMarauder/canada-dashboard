@@ -113,7 +113,7 @@ def jobs_payload():
 
 def write_overview(data, out_dir):
     """Validate the Canadian export, retaining full histories for overview metrics."""
-    metrics = {"gdp_nominal", "gdp_real", "gdp_real_monthly", "gdp_per_capita",
+    metrics = {"shelter_cpi", "hourly_wage", "gdp_nominal", "gdp_real", "gdp_real_monthly", "gdp_per_capita",
                "gdp_per_capita_real", "population", "unemployment_rate", "inflation_rate"}
     series = data["series"]
     for metric in metrics:
@@ -162,12 +162,17 @@ def export_page(name, kpi_file, sources_file, template, folder):
     out_dir = os.path.join(SITE_DIR, folder)
     os.makedirs(out_dir, exist_ok=True)
     if name == "Canada":
+        import quality
+        prior = quality.DOCS / "data.json"
+        revisions = quality.validate(data, json.loads(prior.read_text()) if prior.exists() else {})
         write_overview(data, out_dir)
         for asset in ("dashboard.css", "dashboard.js", "pulse.js"):
             shutil.copyfile(os.path.join(PROJECT_DIR, "site_template", asset), os.path.join(out_dir, asset))
     with open(os.path.join(out_dir, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"))
     shutil.copyfile(os.path.join(PROJECT_DIR, "site_template", template), os.path.join(out_dir, "index.html"))
+    if name == "Canada":
+        quality.finish(revisions)
     size = os.path.getsize(os.path.join(out_dir, "data.json")) / 1e6
     print(f"{name}: wrote {os.path.relpath(out_dir, PROJECT_DIR)}/index.html and data.json "
           f"({len(data['series'])} series, {size:.1f} MB)")

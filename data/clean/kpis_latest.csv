@@ -326,6 +326,17 @@ gdp_real,Real GDP (chained 2017 dollars),,Northwest Territories,NT,territory,202
 gdp_real,Real GDP (chained 2017 dollars),,Nunavut,NU,territory,2025-01-01,annual,4256000000.0,chained 2017 dollars,36100222,4231000000.0,25000000.0,0.5908768612621129
 gdp_real,Real GDP (chained 2017 dollars),,Yukon,YT,territory,2025-01-01,annual,3403000000.0,chained 2017 dollars,36100222,3378000000.0,25000000.0,0.7400828892835998
 gdp_real_monthly,"Real GDP, monthly (Canada)",,Canada,CA,country,2026-09-01,monthly,2383264000000.0,"chained 2017 dollars, annualized",36100434,2351987000000.0,31277000000.0,1.3298117719187985
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Canada,CA,country,2026-11-01,monthly,37.88,current dollars per hour,14100063,37.0,0.8800000000000026,2.3783783783783763
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Alberta,AB,province,2026-11-01,monthly,38.58,current dollars per hour,14100063,37.65,0.9299999999999997,2.4701195219123395
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,British Columbia,BC,province,2026-11-01,monthly,39.79,current dollars per hour,14100063,38.28,1.509999999999998,3.9446185997910055
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Manitoba,MB,province,2026-11-01,monthly,32.76,current dollars per hour,14100063,31.98,0.7799999999999976,2.4390243902439046
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,New Brunswick,NB,province,2026-11-01,monthly,33.54,current dollars per hour,14100063,32.07,1.4699999999999989,4.583723105706272
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Newfoundland and Labrador,NL,province,2026-11-01,monthly,34.38,current dollars per hour,14100063,33.44,0.9400000000000048,2.8110047846890085
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Nova Scotia,NS,province,2026-11-01,monthly,34.16,current dollars per hour,14100063,33.38,0.779999999999994,2.33672857998799
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Ontario,ON,province,2026-11-01,monthly,38.81,current dollars per hour,14100063,38.48,0.3300000000000054,0.8575883575883791
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Prince Edward Island,PE,province,2026-11-01,monthly,33.25,current dollars per hour,14100063,31.41,1.8399999999999999,5.85800700413881
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Quebec,QC,province,2026-11-01,monthly,37.13,current dollars per hour,14100063,35.69,1.4400000000000048,4.034743625665471
+hourly_wage,"Average hourly wage, employees aged 15+, unadjusted",,Saskatchewan,SK,province,2026-11-01,monthly,34.26,current dollars per hour,14100063,33.61,0.6499999999999986,1.9339482296935495
 imports_12m,"Imports from other countries (goods, last 12 months)",,Canada,CA,country,2026-10-01,monthly,833455718000.0,dollars,12100175,789871118000.0,43584600000.0,5.5179381808970085
 imports_12m,"Imports from other countries (goods, last 12 months)",,Alberta,AB,province,2026-10-01,monthly,36803700000.0,dollars,12100175,40757290000.0,-3953590000.0,-9.700326003029147
 imports_12m,"Imports from other countries (goods, last 12 months)",,British Columbia,BC,province,2026-10-01,monthly,82958607000.0,dollars,12100175,75332664000.0,7625943000.0,10.12302312845328
@@ -421,20 +432,31 @@ partner_imports,"Imports by trading partner (Canada, monthly)",Mexico,Canada,CA,
 partner_imports,"Imports by trading partner (Canada, monthly)",South Korea,Canada,CA,country,2026-10-01,monthly,1697100000.0,dollars,12100011,1126000000.0,571100000.0,50.719360568383664
 partner_imports,"Imports by trading partner (Canada, monthly)",United Kingdom,Canada,CA,country,2026-10-01,monthly,842700000.0,dollars,12100011,783400000.0,59300000.0,7.5695685473576635
 partner_imports,"Imports by trading partner (Canada, monthly)",United States,Canada,CA,country,2026-10-01,monthly,41937600000.0,dollars,12100011,39155500000.0,2782100000.0,7.105259797474184
-population,Population,,Canada,CA,country,2026-07-01,quarterly,41798407.0,persons,17100009,41608982.0,189425.0,0.45525026303214755
-population,Population,,Alberta,AB,province,2026-07-01,quarterly,5101050.0,persons,17100009,5024631.0,76419.0,1.520887802507298
-population,Population,,British Columbia,BC,province,2026-07-01,quarterly,5710598.0,persons,17100009,5702544.0,8054.0,0.14123521010973583
-population,Population,,Manitoba,MB,province,2026-07-01,quarterly,1517379.0,persons,17100009,1508582.0,8797.0,0.5831303833666368
-population,Population,,New Brunswick,NB,province,2026-07-01,quarterly,883522.0,persons,17100009,874711.0,8811.0,1.0073041267344207
-population,Population,,Newfoundland and Labrador,NL,province,2026-07-01,quarterly,552462.0,persons,17100009,550202.0,2260.0,0.4107582306134727
-population,Population,,Nova Scotia,NS,province,2026-07-01,quarterly,1103419.0,persons,17100009,1095157.0,8262.0,0.7544123810558689
-population,Population,,Ontario,ON,province,2026-07-01,quarterly,16262121.0,persons,17100009,16216961.0,45160.0,0.2784738768256245
-population,Population,,Prince Edward Island,PE,province,2026-07-01,quarterly,182989.0,persons,17100009,181594.0,1395.0,0.768197187131725
-population,Population,,Quebec,QC,province,2026-07-01,quarterly,9067114.0,persons,17100009,9051022.0,16092.0,0.17779207696102528
-population,Population,,Saskatchewan,SK,province,2026-07-01,quarterly,1278402.0,persons,17100009,1266289.0,12113.0,0.9565746839781397
-population,Population,,Northwest Territories,NT,territory,2026-07-01,quarterly,45904.0,persons,17100009,46031.0,-127.0,-0.2759010232234793
-population,Population,,Nunavut,NU,territory,2026-07-01,quarterly,43091.0,persons,17100009,42108.0,983.0,2.3344732592381456
-population,Population,,Yukon,YT,territory,2026-07-01,quarterly,50356.0,persons,17100009,49150.0,1206.0,2.4537131230925713
+population,Population,,Canada,CA,country,2026-10-01,quarterly,41859936.0,persons,17100009,41723923.0,136013.0,0.3259832494657777
+population,Population,,Alberta,AB,province,2026-10-01,quarterly,5117816.0,persons,17100009,5052333.0,65483.0,1.2960942994058477
+population,Population,,British Columbia,BC,province,2026-10-01,quarterly,5717969.0,persons,17100009,5716602.0,1367.0,0.02391280694371556
+population,Population,,Manitoba,MB,province,2026-10-01,quarterly,1519968.0,persons,17100009,1512567.0,7401.0,0.4893006392444166
+population,Population,,New Brunswick,NB,province,2026-10-01,quarterly,886694.0,persons,17100009,877969.0,8725.0,0.9937708506792431
+population,Population,,Newfoundland and Labrador,NL,province,2026-10-01,quarterly,553156.0,persons,17100009,551526.0,1630.0,0.29554363710868614
+population,Population,,Nova Scotia,NS,province,2026-10-01,quarterly,1105798.0,persons,17100009,1098342.0,7456.0,0.6788413809177829
+population,Population,,Ontario,ON,province,2026-10-01,quarterly,16283081.0,persons,17100009,16253023.0,30058.0,0.1849379035518517
+population,Population,,Prince Edward Island,PE,province,2026-10-01,quarterly,183586.0,persons,17100009,182588.0,998.0,0.54658575590949
+population,Population,,Quebec,QC,province,2026-10-01,quarterly,9071046.0,persons,17100009,9071310.0,-264.0,-0.0029102742602815646
+population,Population,,Saskatchewan,SK,province,2026-10-01,quarterly,1281014.0,persons,17100009,1269970.0,11044.0,0.869626841578941
+population,Population,,Northwest Territories,NT,territory,2026-10-01,quarterly,45973.0,persons,17100009,46038.0,-65.0,-0.14118771449671552
+population,Population,,Nunavut,NU,territory,2026-10-01,quarterly,43233.0,persons,17100009,42233.0,1000.0,2.367816636279696
+population,Population,,Yukon,YT,territory,2026-10-01,quarterly,50602.0,persons,17100009,49422.0,1180.0,2.3876006636720515
+shelter_cpi,Shelter price index,,Canada,CA,country,2026-11-01,monthly,192.3,"index, 2002=100",18100004,189.6,2.700000000000017,1.4240506329114
+shelter_cpi,Shelter price index,,Alberta,AB,province,2026-11-01,monthly,228.4,"index, 2002=100",18100004,226.7,1.700000000000017,0.7498897220997058
+shelter_cpi,Shelter price index,,British Columbia,BC,province,2026-11-01,monthly,167.7,"index, 2002=100",18100004,166.3,1.3999999999999773,0.8418520745640201
+shelter_cpi,Shelter price index,,Manitoba,MB,province,2026-11-01,monthly,211.2,"index, 2002=100",18100004,204.8,6.399999999999977,3.124999999999978
+shelter_cpi,Shelter price index,,New Brunswick,NB,province,2026-11-01,monthly,189.4,"index, 2002=100",18100004,182.1,7.300000000000011,4.008786381109286
+shelter_cpi,Shelter price index,,Newfoundland and Labrador,NL,province,2026-11-01,monthly,216.8,"index, 2002=100",18100004,207.8,9.0,4.331087584215587
+shelter_cpi,Shelter price index,,Nova Scotia,NS,province,2026-11-01,monthly,215.0,"index, 2002=100",18100004,199.6,15.400000000000006,7.71543086172346
+shelter_cpi,Shelter price index,,Ontario,ON,province,2026-11-01,monthly,190.6,"index, 2002=100",18100004,190.2,0.4000000000000057,0.2103049421661396
+shelter_cpi,Shelter price index,,Prince Edward Island,PE,province,2026-11-01,monthly,193.6,"index, 2002=100",18100004,181.7,11.900000000000006,6.549257017061083
+shelter_cpi,Shelter price index,,Quebec,QC,province,2026-11-01,monthly,188.9,"index, 2002=100",18100004,183.2,5.700000000000017,3.11135371179041
+shelter_cpi,Shelter price index,,Saskatchewan,SK,province,2026-11-01,monthly,214.3,"index, 2002=100",18100004,209.0,5.300000000000011,2.5358851674641247
 trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Canada,CA,country,2026-10-01,monthly,14220780000.0,dollars,12100175,-7682173000.0,21902953000.0,-285.1140295851187
 trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Alberta,AB,province,2026-10-01,monthly,165810496000.0,dollars,12100175,138634576000.0,27175920000.0,19.602555714528247
 trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,British Columbia,BC,province,2026-10-01,monthly,-24171518000.0,dollars,12100175,-20749494000.0,-3422024000.0,16.492084096123016

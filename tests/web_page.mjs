@@ -16,6 +16,10 @@ await page.waitForSelector("#app:not([hidden])");
 const tabs = await page.$$eval("#tabs button", bs => bs.map(b => b.textContent));
 if (tabs.length !== 6) throw new Error("Expected six dashboard sections");
 await page.waitForSelector("#pulse:not(:empty)");
+if (await page.locator("#score tbody tr").count() !== 6) throw new Error("Missing indicators");
+await page.selectOption("#focus", "Nunavut");
+if ((await page.locator("#score").innerText()).includes("NaN")) throw new Error("Missing data handling");
+await page.selectOption("#focus", "Canada");
 const seen = new Set();
 for (const tab of tabs) {
   await page.click(`#tabs button:text-is("${tab}")`);
@@ -24,6 +28,12 @@ for (const tab of tabs) {
     if (view) await page.click(`#views button:text-is("${view}")`);
     const panel = page.locator(".panel:visible");
     await panel.waitFor();
+    if (view === "Provinces compared") {
+      for (let i=0; i<6; i++) {
+        await page.selectOption("#rank-by", String(i));
+        if (await page.locator("#ranks tbody tr").count() !== 10) throw new Error("Ranking coverage");
+      }
+    }
     seen.add(await panel.getAttribute("data-tab"));
   }
 }

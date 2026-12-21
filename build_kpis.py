@@ -101,6 +101,17 @@ INDUSTRY_TOTALS = [
 # "category_col" keeps one column as a breakdown (e.g. industry) instead of fixing it.
 KPI_SPECS = [
     {
+        "kpi": "hourly_wage", "pid": "14100063", "frequency": "monthly",
+        "kpi_label": "Average hourly wage, employees aged 15+, unadjusted",
+        "unit": "current dollars per hour", "where": {},
+        "read_filters": {
+            "Wages": "Average hourly wage rate",
+            "Type of work": "Both full- and part-time employees",
+            "North American Industry Classification System (NAICS)": "Total employees, all industries",
+            "Gender": "Total - Gender", "Age group": "15 years and over",
+        },
+    },
+    {
         "kpi": "gdp_real_monthly",
         "kpi_label": "Real GDP, monthly (Canada)",
         "pid": "36100434",
@@ -186,7 +197,13 @@ KPI_SPECS = [
         "frequency": "monthly",
         "unit": "index, 2002=100",
         "where": {"products_and_product_groups": "All-items"},
-        "read_filters": {"Products and product groups": ["All-items"]},
+        "read_filters": {"Products and product groups": ["All-items", "Shelter"]},
+    },
+    {
+        "kpi": "shelter_cpi", "kpi_label": "Shelter price index",
+        "pid": "18100004", "frequency": "monthly", "unit": "index, 2002=100",
+        "where": {"products_and_product_groups": "Shelter"},
+        "read_filters": {"Products and product groups": ["All-items", "Shelter"]},
     },
     # Trade. KPIs whose name starts with "_" are building blocks for the derived
     # trade KPIs below and are dropped before saving.

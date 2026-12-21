@@ -14,7 +14,7 @@ assert data["sources"] == json.loads((clean / "kpis_sources.json").read_text())
 for field in ("built", "sources", "regions", "kpis", "industries"):
     assert overview[field] == data[field], field
 metrics = {"gdp_nominal", "gdp_real", "population", "unemployment_rate", "inflation_rate",
-           "gdp_per_capita", "gdp_per_capita_real", "gdp_real_monthly"}
+           "gdp_per_capita", "gdp_per_capita_real", "gdp_real_monthly", "shelter_cpi", "hourly_wage"}
 assert overview["series"] == {key: v for key, v in data["series"].items()
                               if key.split("|")[0] in metrics}
 
