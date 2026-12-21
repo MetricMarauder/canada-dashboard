@@ -184,6 +184,10 @@ def export():
             export_page(name, *files)
         else:
             print(f"{name}: no {files[0]} yet, skipped (run its build script first)")
+    if os.path.isfile(os.path.join(SITE_DIR, "data.json")):
+        from outlook import build
+        with open(os.path.join(SITE_DIR, "outlook.html"), "w", encoding="utf-8") as report:
+            report.write(build(SITE_DIR))
     # Tell GitHub Pages to serve the files as they are (no Jekyll processing).
     open(os.path.join(SITE_DIR, ".nojekyll"), "w").close()
 

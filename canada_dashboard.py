@@ -458,10 +458,20 @@ industries = sorted(kpis.loc[kpis["kpi"] == "employment", "category"].unique(),
 # ── Tabs ────────────────────────────────────────────────────────
 
 (map_tab, overview, gdp_tab, per_capita_tab, jobs_tab, inflation_tab, industry_tab,
- share_growth_tab, job_market_tab, trade_tab, pop_tab, data_tab) = st.tabs(
+ share_growth_tab, job_market_tab, trade_tab, pop_tab, data_tab, outlook_tab) = st.tabs(
     ["Map", "Provinces compared", "GDP", "GDP per capita", "Unemployment", "Inflation",
      "Employment by industry", "Industry share & growth", "Job market", "Trade",
-     "Population", "Data"])
+     "Population", "Data", "Outlook"])
+
+with outlook_tab:
+    import streamlit.components.v1 as components
+
+    snapshot = os.path.join(PROJECT_DIR, "docs", "outlook.html")
+    if os.path.isfile(snapshot):
+        with open(snapshot, encoding="utf-8") as report:
+            components.html(report.read(), height=780, scrolling=True)
+    else:
+        st.info("Export the static dashboard to generate the outlook.")
 
 with map_tab:
     left, _ = st.columns([1, 1])

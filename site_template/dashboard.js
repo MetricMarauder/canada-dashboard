@@ -924,6 +924,7 @@ function renderJobs() {
 }
 
 const RENDER_TAB = {
+  "Outlook": () => {},
   "Map": renderMap, "Provinces compared": renderOverview, "GDP": renderGdp, "GDP per capita": renderPerCapita,
   "Unemployment": () => renderRateTab("unemployment_rate", "un-ranked", "un-trend", "Unemployment rate", "%",
                                       "Unemployment rate, monthly", "% of labour force"),
@@ -934,7 +935,7 @@ const RENDER_TAB = {
 };
 
 const groups = {
-  Overview: ["Map"],
+  Overview: ["Map", "Outlook"],
   Economy: ["GDP", "GDP per capita", "Trade"],
   "Labour Market": ["Unemployment", "Employment by industry", "Industry share & growth", "Job market"],
   "Cost of Living": ["Inflation"],
@@ -972,7 +973,7 @@ async function render() {
   navigate();
   const panels = document.querySelectorAll(".panel");
   const status = document.getElementById("status");
-  if (!full && !["Map", "Provinces compared"].includes(state.tab)) {
+  if (!full && !["Map", "Provinces compared", "Outlook"].includes(state.tab)) {
     panels.forEach(panel => panel.hidden = true);
     status.textContent = "Loading details…";
     if (pending) return;
