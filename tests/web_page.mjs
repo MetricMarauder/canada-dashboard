@@ -30,7 +30,9 @@ for (const tab of tabs) {
 if (seen.size !== 12) throw new Error("Some dashboard views were unreachable");
 await page.click('#tabs button:text-is("Labour Market")');
 await page.click('#views button:text-is("Job market")');
-await page.reload();
+if (page.url() !== url) throw new Error("Navigation changed the dashboard URL");
+if (await page.locator("#sources a, #job-caption a, footer a").count())
+  throw new Error("Sources must remain plain text");
 await page.waitForSelector("#job-growth .main-svg");
 const count = async () => page.$$eval("#job-table tbody tr", rows => rows.length);
 const bars = async () => page.$$eval("#job-growth .bars .point", p => p.length);

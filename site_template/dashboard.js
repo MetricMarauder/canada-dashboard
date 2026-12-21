@@ -81,7 +81,7 @@ function points(kpi, geo, category = "") {
       const prev = i >= lag ? rec.v[i - lag] : null;
       const ok = v != null && prev != null;
       return { d: new Date(Date.UTC(y + Math.floor(months / 12), months % 12, 1)), v, prev,
-               chg: ok ? v - prev : null, pct: ok ? (v / prev - 1) * 100 : null, freq: rec.f };
+               chg: ok ? v - prev : null, pct: ok && prev !== 0 ? (v / prev - 1) * 100 : null, freq: rec.f };
     }).filter(p => p.v != null);
   }
   cache.set(key, out);
@@ -698,7 +698,8 @@ function renderTrade() {
 function dataRows() {
   const rows = [];
   for (const kpi of state.dataKpis) {
-    const categories = kpi === "employment" ? DATA.industries : [""];
+    const categories = [...new Set(Object.keys(DATA.series)
+      .filter(key => key.startsWith(kpi + "|")).map(key => key.split("|")[1]))];
     for (const geo of [state.focus, ...state.compare.filter(g => g !== state.focus)])
       for (const cat of categories)
         for (const p of inYears(points(kpi, geo, cat)))
@@ -851,10 +852,10 @@ function renderJobs() {
     <th>Average</th></tr></thead><tbody>${models.map(m => `<tr${m === acc.champion ? ' class="focus"' : ""}>
     <td>${escapeHtml(acc.models[m])}</td>${periods.map(([p]) => `<td>${num(acc.scores_broad[p][m].wape, 1)}%</td>`).join("")}
     <td>${num(acc.mean_wape_broad[m], 1)}%</td></tr>`).join("")}</tbody></table>`;
-  document.getElementById("job-caption").innerHTML = "Statistics Canada, Job Vacancy and Wage Survey, table " +
-    "<a href='https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410044401'>14-10-0444-01</a>, quarterly, not seasonally adjusted, occupations by NOC 2021. The survey skipped the second " +
+  document.getElementById("job-caption").textContent = "Statistics Canada, Job Vacancy and Wage Survey, table " +
+    "14-10-0444-01, quarterly, not seasonally adjusted, occupations by NOC 2021. The survey skipped the second " +
     "and third quarters of 2020. Small groups can have quarters StatCan doesn't publish. Released " +
-    `${escapeHtml(jobs.source.release_time.replace("T", " "))}.`;
+    `${jobs.source.release_time.replace("T", " ")}.`;
 }
 
 const RENDER_TAB = {
@@ -894,35 +895,6 @@ function navigate() {
   draw("views", groups[active].length > 1 ? groups[active] : [], state.tab, k => k);
 }
 
-function restore() {
-  const p = new URLSearchParams(location.search);
-  const pick = (key, choices) => { if (choices.includes(p.get(key))) state[key] = p.get(key); };
-  pick("focus", REGIONS);
-  pick("tab", tabs);
-  pick("industry", DATA.industries);
-  pick("jobLevel", ["broad", "major"]);
-  state.real = p.get("real") === "1";
-  pick("mapChoice", MAP_CHOICES());
-  if (p.has("compare")) state.compare = REGIONS.filter(r => r !== CANADA && p.getAll("compare").includes(r));
-  if (p.has("kpi")) state.dataKpis = Object.keys(DATA.kpis).filter(k => p.getAll("kpi").includes(k));
-}
-
-function saveView() {
-  const p = new URLSearchParams();
-  for (const key of ["tab","focus","from","to"]) p.set(key, state[key]);
-  for (const region of state.compare.length ? state.compare : [""]) p.append("compare", region);
-  if (state.real) p.set("real","1");
-  if (state.tab === "Map") p.set("mapChoice", state.mapChoice);
-  if (state.tab === "Employment by industry") p.set("industry", state.industry);
-  if (state.tab === "Job market") {
-    p.set("jobLevel", state.jobLevel);
-    p.set("occupation", full ? state.jobOccupation : new URLSearchParams(location.search).get("occupation") || state.jobOccupation);
-  }
-  if (state.tab === "Data" && state.dataKpis)
-    for (const k of state.dataKpis.length ? state.dataKpis : [""]) p.append("kpi", k);
-  history.replaceState(null, "", "?" + p + location.hash);
-}
-
 async function readData(file) {
   const response = await fetch(file);
   if (!response.ok) throw new Error("HTTP " + response.status);
@@ -933,7 +905,6 @@ let full, pending;
 async function render() {
   renderCards();
   navigate();
-  saveView();
   const panels = document.querySelectorAll(".panel");
   const status = document.getElementById("status");
   if (!full && !["Map", "Provinces compared"].includes(state.tab)) {
@@ -942,14 +913,14 @@ async function render() {
     if (pending) return;
     pending = true;
     try {
-      DATA = await readData("data.json?v=" + encodeURIComponent(DATA.built));
+      const details = await readData("data.json");
+      if (details.built !== DATA.built) throw new Error("Snapshot changed");
+      DATA = details;
       cache.clear();
       full = true;
-      const job = new URLSearchParams(location.search).get("occupation");
-      if (DATA.jobs?.occupations.some(o => o.name === job)) state.jobOccupation = job;
     } catch {
       if (status.textContent) {
-        status.innerHTML = 'Details unavailable. <button>Retry</button>';
+        status.innerHTML = 'Details unavailable. Refresh the page if the data changed. <button>Retry</button>';
         status.querySelector("button").onclick = render;
       }
       return;
@@ -959,7 +930,6 @@ async function render() {
   status.textContent = "";
   for (const panel of panels) panel.hidden = panel.dataset.tab !== state.tab;
   RENDER_TAB[state.tab]();
-  saveView();
 }
 
 function setFocus(region) {
@@ -970,7 +940,6 @@ function setFocus(region) {
 
 // ── Controls ────────────────────────────────────────────────────────────────
 function setupControls() {
-  restore();
   const focus = document.getElementById("focus");
   focus.innerHTML = REGIONS.map(r => `<option>${escapeHtml(r)}</option>`).join("");
   focus.value = state.focus;
@@ -997,10 +966,6 @@ function setupControls() {
     const [y, m] = s.s.split("-").map(Number); return y + Math.floor((m - 1 + (s.v.length - 1) * STEP[s.f]) / 12);
   }));
   state.to = lastYear; state.from = lastYear - 25;
-  const params = new URLSearchParams(location.search);
-  const valid = v => Number.isInteger(v) && v >= 1976 && v <= lastYear;
-  const a = +params.get("from"), b = +params.get("to");
-  if (valid(a) && valid(b) && a <= b) { state.from = a; state.to = b; }
   const yearOptions = sel => { for (let y = 1976; y <= lastYear; y++) sel.add(new Option(y, y)); };
   const from = document.getElementById("year-from"), to = document.getElementById("year-to");
   yearOptions(from); yearOptions(to);
@@ -1015,12 +980,12 @@ function setupControls() {
   real.checked = state.real;
   real.addEventListener("change", () => { state.real = real.checked; render(); });
 
-  document.getElementById("map-choice").addEventListener("change", e => { state.mapChoice = e.target.value; renderMap(); saveView(); });
-  document.getElementById("industry").addEventListener("change", e => { state.industry = e.target.value; renderIndustry(); saveView(); });
-  document.getElementById("job-level").addEventListener("change", e => { state.jobLevel = e.target.value; renderJobs(); saveView(); });
-  document.getElementById("job-occupation").addEventListener("change", e => { state.jobOccupation = e.target.value; renderJobs(); saveView(); });
+  document.getElementById("map-choice").addEventListener("change", e => { state.mapChoice = e.target.value; renderMap(); });
+  document.getElementById("industry").addEventListener("change", e => { state.industry = e.target.value; renderIndustry(); });
+  document.getElementById("job-level").addEventListener("change", e => { state.jobLevel = e.target.value; renderJobs(); });
+  document.getElementById("job-occupation").addEventListener("change", e => { state.jobOccupation = e.target.value; renderJobs(); });
   document.getElementById("data-kpis").addEventListener("change", e => {
-    state.dataKpis = [...document.querySelectorAll("#data-kpis input:checked")].map(i => i.value); renderData(); saveView();
+    state.dataKpis = [...document.querySelectorAll("#data-kpis input:checked")].map(i => i.value); renderData();
   });
   document.getElementById("download").addEventListener("click", downloadCsv);
 }
@@ -1061,10 +1026,10 @@ async function main() {
   }
   REGIONS = DATA.regions.map(r => r.name);
   const built = new Date(DATA.built);
-  document.getElementById("built").textContent = "Dashboard refreshed " +
+  document.getElementById("built").textContent = "Data snapshot prepared " +
     built.toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }) + ". Figures show their reporting periods. See Statistics Canada release dates below.";
   document.getElementById("sources").innerHTML = `<table><thead><tr><th>Table</th><th>Title</th><th>Released</th>
-    </tr></thead><tbody>${Object.entries(DATA.sources).map(([pid, s]) => `<tr><td><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=${encodeURIComponent(pid)}01">${escapeHtml(pid)}</a></td>
+    </tr></thead><tbody>${Object.entries(DATA.sources).map(([pid, s]) => `<tr><td>${escapeHtml(pid.replace(/^(..)(..)(....)$/, "$1-$2-$3-01"))}</td>
     <td>${escapeHtml(s.title)}</td><td>${escapeHtml(s.release_time.replace("T", " "))}</td></tr>`).join("")}
     </tbody></table>`;
   setupControls();
