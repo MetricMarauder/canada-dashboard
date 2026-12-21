@@ -421,20 +421,20 @@ partner_imports,"Imports by trading partner (Canada, monthly)",Mexico,Canada,CA,
 partner_imports,"Imports by trading partner (Canada, monthly)",South Korea,Canada,CA,country,2026-10-01,monthly,1697100000.0,dollars,12100011,1126000000.0,571100000.0,50.719360568383664
 partner_imports,"Imports by trading partner (Canada, monthly)",United Kingdom,Canada,CA,country,2026-10-01,monthly,842700000.0,dollars,12100011,783400000.0,59300000.0,7.5695685473576635
 partner_imports,"Imports by trading partner (Canada, monthly)",United States,Canada,CA,country,2026-10-01,monthly,41937600000.0,dollars,12100011,39155500000.0,2782100000.0,7.105259797474184
-population,Population,,Canada,CA,country,2026-07-01,quarterly,41798407.0,persons,17100009,41608982.0,189425.0,0.45525026303214755
-population,Population,,Alberta,AB,province,2026-07-01,quarterly,5101050.0,persons,17100009,5024631.0,76419.0,1.520887802507298
-population,Population,,British Columbia,BC,province,2026-07-01,quarterly,5710598.0,persons,17100009,5702544.0,8054.0,0.14123521010973583
-population,Population,,Manitoba,MB,province,2026-07-01,quarterly,1517379.0,persons,17100009,1508582.0,8797.0,0.5831303833666368
-population,Population,,New Brunswick,NB,province,2026-07-01,quarterly,883522.0,persons,17100009,874711.0,8811.0,1.0073041267344207
-population,Population,,Newfoundland and Labrador,NL,province,2026-07-01,quarterly,552462.0,persons,17100009,550202.0,2260.0,0.4107582306134727
-population,Population,,Nova Scotia,NS,province,2026-07-01,quarterly,1103419.0,persons,17100009,1095157.0,8262.0,0.7544123810558689
-population,Population,,Ontario,ON,province,2026-07-01,quarterly,16262121.0,persons,17100009,16216961.0,45160.0,0.2784738768256245
-population,Population,,Prince Edward Island,PE,province,2026-07-01,quarterly,182989.0,persons,17100009,181594.0,1395.0,0.768197187131725
-population,Population,,Quebec,QC,province,2026-07-01,quarterly,9067114.0,persons,17100009,9051022.0,16092.0,0.17779207696102528
-population,Population,,Saskatchewan,SK,province,2026-07-01,quarterly,1278402.0,persons,17100009,1266289.0,12113.0,0.9565746839781397
-population,Population,,Northwest Territories,NT,territory,2026-07-01,quarterly,45904.0,persons,17100009,46031.0,-127.0,-0.2759010232234793
-population,Population,,Nunavut,NU,territory,2026-07-01,quarterly,43091.0,persons,17100009,42108.0,983.0,2.3344732592381456
-population,Population,,Yukon,YT,territory,2026-07-01,quarterly,50356.0,persons,17100009,49150.0,1206.0,2.4537131230925713
+population,Population,,Canada,CA,country,2026-10-01,quarterly,41859936.0,persons,17100009,41723923.0,136013.0,0.3259832494657777
+population,Population,,Alberta,AB,province,2026-10-01,quarterly,5117816.0,persons,17100009,5052333.0,65483.0,1.2960942994058477
+population,Population,,British Columbia,BC,province,2026-10-01,quarterly,5717969.0,persons,17100009,5716602.0,1367.0,0.02391280694371556
+population,Population,,Manitoba,MB,province,2026-10-01,quarterly,1519968.0,persons,17100009,1512567.0,7401.0,0.4893006392444166
+population,Population,,New Brunswick,NB,province,2026-10-01,quarterly,886694.0,persons,17100009,877969.0,8725.0,0.9937708506792431
+population,Population,,Newfoundland and Labrador,NL,province,2026-10-01,quarterly,553156.0,persons,17100009,551526.0,1630.0,0.29554363710868614
+population,Population,,Nova Scotia,NS,province,2026-10-01,quarterly,1105798.0,persons,17100009,1098342.0,7456.0,0.6788413809177829
+population,Population,,Ontario,ON,province,2026-10-01,quarterly,16283081.0,persons,17100009,16253023.0,30058.0,0.1849379035518517
+population,Population,,Prince Edward Island,PE,province,2026-10-01,quarterly,183586.0,persons,17100009,182588.0,998.0,0.54658575590949
+population,Population,,Quebec,QC,province,2026-10-01,quarterly,9071046.0,persons,17100009,9071310.0,-264.0,-0.0029102742602815646
+population,Population,,Saskatchewan,SK,province,2026-10-01,quarterly,1281014.0,persons,17100009,1269970.0,11044.0,0.869626841578941
+population,Population,,Northwest Territories,NT,territory,2026-10-01,quarterly,45973.0,persons,17100009,46038.0,-65.0,-0.14118771449671552
+population,Population,,Nunavut,NU,territory,2026-10-01,quarterly,43233.0,persons,17100009,42233.0,1000.0,2.367816636279696
+population,Population,,Yukon,YT,territory,2026-10-01,quarterly,50602.0,persons,17100009,49422.0,1180.0,2.3876006636720515
 trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Canada,CA,country,2026-10-01,monthly,14220780000.0,dollars,12100175,-7682173000.0,21902953000.0,-285.1140295851187
 trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,Alberta,AB,province,2026-10-01,monthly,165810496000.0,dollars,12100175,138634576000.0,27175920000.0,19.602555714528247
 trade_balance_12m,"Trade balance with other countries (goods, last 12 months)",,British Columbia,BC,province,2026-10-01,monthly,-24171518000.0,dollars,12100175,-20749494000.0,-3422024000.0,16.492084096123016
