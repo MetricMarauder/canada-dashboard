@@ -32,6 +32,24 @@ def forecast(x, t, h):
     return point, 2.001 * se * h / 60**0.5, 2.001 * se * (h + h*h/60)**0.5
 
 
+def backtest(series, last_month, horizon):
+    model_errors, benchmark_errors = [], []
+    covered = 0
+    for target in range(last_month - 23, last_month + 1):
+        origin = target - horizon
+        fit = forecast(series, origin, horizon)
+        if fit is None or target not in series:
+            continue
+        estimate, _, prediction_margin = fit
+        actual = series[target]
+        model_errors.append(abs(actual - estimate))
+        benchmark_errors.append(abs(actual - series[origin]))
+        covered += estimate - prediction_margin <= actual <= estimate + prediction_margin
+    if not model_errors:
+        return None, None, 0, 0
+    return mean(model_errors), mean(benchmark_errors), covered, len(model_errors)
+
+
 def gap(x, t):
     if any(i not in x for i in range(t - 14, t + 1)):
         return None
@@ -69,7 +87,7 @@ font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;white-
 border-bottom:1px solid #8899aa55}th{background:#68889922}tr>:first-child{text-align:left}
 </style><body>National snapshot · All available history, independent of dashboard filters.
 Missing observations appear as —.<h2>Canada · Rate forecasts (%)</h2>"""]
-    forecasts, comparisons = [], []
+    forecasts, comparisons, accuracy = [], [], []
     for key, label in RATES.items():
         x = monthly(ca, key)
         y = monthly(us, key, "United States")
@@ -78,22 +96,31 @@ Missing observations appear as —.<h2>Canada · Rate forecasts (%)</h2>"""]
         comparisons.append([label, date(common), x.get(common), y.get(common),
                             x[common]-y[common] if common is not None else None])
         for h in (1, 3, 6):
+            model, benchmark, covered, count = backtest(x, t, h)
+            window = f"{date(t-23)} – {date(t)}" if x else "—"
+            coverage = f"{covered}/{count} ({covered/count:.0%})" if count else "—"
+            accuracy.append([label, f"{h} mo", window, model, benchmark, coverage])
             fit = forecast(x, t, h)
             if not fit:
                 forecasts.append([label, f"+{h} mo", "Insufficient history", "—", "—", "—"])
                 continue
             point, ci, pi = fit
-            errors = [abs(x[i]-past[0]) for i in range(t-23, t+1)
-                      if i in x and (past := forecast(x, i-h, h))]
             forecasts.append([label, date(t+h), point, f"{point-ci:.2f} to {point+ci:.2f}",
-                              f"{point-pi:.2f} to {point+pi:.2f}", mean(errors) if len(errors)==24 else None])
+                              f"{point-pi:.2f} to {point+pi:.2f}", model if count == 24 else None])
     page.append(table(["Rate", "Target", "Estimate", "95% mean CI", "95% prediction interval",
                        "MAE (pp)"], forecasts))
     page.append("""Random walk with drift from the last 60 monthly changes. Student t intervals
 assume independent normal changes. The confidence interval covers the expected rate.
 The wider range includes future shocks. Persistence and structural breaks can reduce coverage.
-Mean absolute error uses 24 rolling historical targets per horizon with revised data.
-<h2>Recession risk · Canada</h2>""")
+Mean absolute error uses 24 rolling historical targets per horizon with revised data.""")
+    page.append("""<details><summary style="cursor:pointer;font-weight:bold;padding:12px 0">Forecast accuracy</summary>
+Each forecast uses the observations available through its forecast origin in the revised snapshot.
+The benchmark carries the last observed rate forward. Lower mean absolute error (MAE)
+indicates better accuracy. Both methods use the same eligible months in each target window.
+Coverage counts observations inside the model’s 95% prediction interval.""")
+    page.append(table(["Rate", "Horizon", "Target window", "Model MAE (pp)",
+                       "Benchmark MAE (pp)", "Inside interval / tested"], accuracy))
+    page.append("</details><h2>Recession risk · Canada</h2>")
     u = monthly(ca, "unemployment_rate")
     g = monthly(ca, "gdp_real_monthly")
     t = max(g, default=0)

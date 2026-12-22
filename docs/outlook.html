@@ -11,7 +11,13 @@ Random walk with drift from the last 60 monthly changes. Student t intervals
 assume independent normal changes. The confidence interval covers the expected rate.
 The wider range includes future shocks. Persistence and structural breaks can reduce coverage.
 Mean absolute error uses 24 rolling historical targets per horizon with revised data.
-<h2>Recession risk · Canada</h2>
+<details><summary style="cursor:pointer;font-weight:bold;padding:12px 0">Forecast accuracy</summary>
+Each forecast uses the observations available through its forecast origin in the revised snapshot.
+The benchmark carries the last observed rate forward. Lower mean absolute error (MAE)
+indicates better accuracy. Both methods use the same eligible months in each target window.
+Coverage counts observations inside the model’s 95% prediction interval.
+<div><table><thead><tr><th>Rate</th><th>Horizon</th><th>Target window</th><th>Model MAE (pp)</th><th>Benchmark MAE (pp)</th><th>Inside interval / tested</th></tr></thead><tbody><tr><td>Unemployment</td><td>1 mo</td><td>2024-12 – 2026-11</td><td>0.16</td><td>0.15</td><td>24/24 (100%)</td></tr><tr><td>Unemployment</td><td>3 mo</td><td>2024-12 – 2026-11</td><td>0.23</td><td>0.20</td><td>24/24 (100%)</td></tr><tr><td>Unemployment</td><td>6 mo</td><td>2024-12 – 2026-11</td><td>0.20</td><td>0.22</td><td>24/24 (100%)</td></tr><tr><td>Inflation (YoY)</td><td>1 mo</td><td>2024-12 – 2026-11</td><td>0.27</td><td>0.27</td><td>24/24 (100%)</td></tr><tr><td>Inflation (YoY)</td><td>3 mo</td><td>2024-12 – 2026-11</td><td>0.37</td><td>0.37</td><td>24/24 (100%)</td></tr><tr><td>Inflation (YoY)</td><td>6 mo</td><td>2024-12 – 2026-11</td><td>0.48</td><td>0.51</td><td>24/24 (100%)</td></tr></tbody></table></div>
+</details><h2>Recession risk · Canada</h2>
 <div><table><thead><tr><th>Signal</th><th>Through</th><th>Reading</th><th>Trigger</th><th>Status</th></tr></thead><tbody><tr><td>Unemployment gap (pp)</td><td>2026-11</td><td>0.10</td><td>≥ 0.50</td><td>Clear</td></tr><tr><td>Real GDP (3m/3m %)</td><td>2026-09</td><td>0.38</td><td>&lt; 0</td><td>Clear</td></tr></tbody></table></div>
 The gap compares three-month average unemployment with its lowest three-month
 average in the preceding 12 months. GDP compares consecutive three-month averages.
