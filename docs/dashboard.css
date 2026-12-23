@@ -50,6 +50,9 @@
   .compare-list { position: absolute; z-index: 10; top: 110%; left: 0; background: var(--panel); min-width: 240px;
                   border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
                   box-shadow: 0 8px 24px var(--shadow); }
+
+  .compare-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .compare-tools input { min-width: 0; width: 100%; }
   .compare-list label { display: flex; gap: 8px; align-items: center; padding: 3px 0; color: var(--text); }
   .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 

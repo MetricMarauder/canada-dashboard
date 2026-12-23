@@ -69,6 +69,9 @@
                   max-height: 420px; overflow-y: auto;
                   border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
                   box-shadow: 0 8px 24px var(--shadow); }
+
+  .compare-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .compare-tools input { min-width: 0; width: 100%; }
   .compare-list label { display: flex; gap: 8px; align-items: center; padding: 3px 0; color: var(--text); }
   .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
@@ -127,8 +130,16 @@
 
   <div class="controls">
     <label class="control">Headline region <select id="focus"></select></label>
-    <div class="control">States to compare in trend charts
-      <details class="compare"><summary id="compare-summary"></summary><div class="compare-list" id="compare"></div></details>
+    <div class="control">Compare states
+      <details class="compare"><summary id="compare-summary"></summary>
+        <div class="compare-list">
+          <div class="compare-tools">
+            <input id="compare-search" type="search" placeholder="Find an area" aria-label="Find an area to compare">
+            <button id="compare-clear" type="button">Clear</button>
+          </div>
+          <div id="compare"></div>
+          <div id="compare-empty" hidden>No matching areas</div>
+        </div></details>
     </div>
     <div class="control">Years
       <div class="years"><select id="year-from"></select> to <select id="year-to"></select></div>
@@ -893,14 +904,35 @@ function setupControls() {
 
   const compare = document.getElementById("compare");
   const summary = document.getElementById("compare-summary");
-  const updateSummary = () => summary.textContent = state.compare.length
-    ? (state.compare.length <= 2 ? state.compare.join(", ") : `${state.compare.length} states`) : "None";
+  const search = document.getElementById("compare-search");
+  const clear = document.getElementById("compare-clear");
+  const updateSummary = () => {
+    summary.textContent = state.compare.length ? `${state.compare.length} selected` : "Select states";
+    clear.disabled = !state.compare.length;
+  };
   compare.innerHTML = REGIONS.filter(r => r !== COUNTRY).map(r => `<label><input type="checkbox" value="${escapeHtml(r)}"
     ${state.compare.includes(r) ? "checked" : ""}><span class="swatch" style="background:${GEO_COLOURS[r]}"></span>
     ${escapeHtml(r)}</label>`).join("");
-  compare.addEventListener("change", () => {
-    state.compare = [...compare.querySelectorAll("input:checked")].map(i => i.value);
-    updateSummary(); render();
+  const updateComparison = () => {
+    state.compare = [...compare.querySelectorAll("input:checked")].map(input => input.value);
+    updateSummary();
+    render();
+  };
+  compare.addEventListener("change", updateComparison);
+  clear.addEventListener("click", () => {
+    compare.querySelectorAll("input:checked").forEach(input => { input.checked = false; });
+    updateComparison();
+    search.focus();
+  });
+  search.addEventListener("input", () => {
+    const term = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const label of compare.querySelectorAll("label")) {
+      const match = label.textContent.toLowerCase().includes(term);
+      label.style.display = match ? "" : "none";
+      matches += Number(match);
+    }
+    document.getElementById("compare-empty").hidden = matches > 0;
   });
   updateSummary();
   document.addEventListener("click", e => {          // close the compare list when clicking elsewhere

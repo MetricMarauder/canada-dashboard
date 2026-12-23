@@ -228,13 +228,15 @@ function provinceMap(el, values, title, scale, fmt) {
   const biggest = Math.max(...sizes);
   sizes = sizes.map(s => Math.max(s, biggest * 0.25));
   const colours = SCALES[scale];
-  const anchors = [...Object.values(GEO_POSITIONS), [43.0, -96.0], [71.0, -96.0]];
   if (!provinceBorders) loadProvinceBorders(() => { if (state.tab === "Map") render(); });
   const borders = provinceBorders
     ? [{ type: "scattergeo", mode: "lines", lat: provinceBorders.lat, lon: provinceBorders.lon,
          line: { color: theme().border, width: 1.2 }, hoverinfo: "skip", showlegend: false }]
     : [];
   Plotly.react(el, [
+    { type: "choropleth", locations: ["CAN"], z: [1], showscale: false, hoverinfo: "skip",
+      colorscale: [[0, theme().land], [1, theme().land]],
+      marker: { line: { color: theme().country, width: 1 } } },
     ...borders,
     { type: "scattergeo", lat: geos.map(g => GEO_POSITIONS[g][0]), lon: geos.map(g => GEO_POSITIONS[g][1]),
       mode: "markers+text", text: geos.map(g => fmt(values[g])), customdata: geos, textposition: "middle center",
@@ -243,15 +245,12 @@ function provinceMap(el, values, title, scale, fmt) {
                 colorscale: colours.map((c, i) => [i / (colours.length - 1), c]), showscale: true,
                 colorbar: { title: { text: "" }, thickness: 14 },
                 line: { color: theme().outline, width: geos.map(g => g === state.focus ? 3 : 0.5) } } },
-    { type: "scattergeo", lat: anchors.map(a => a[0]), lon: anchors.map(a => a[1]), mode: "markers",
-      marker: { size: 1, opacity: 0 }, hoverinfo: "skip", showlegend: false },
   ], baseLayout(title, {
     height: 560, margin: { t: 50, b: 0, l: 0, r: 0 }, showlegend: false,
-    geo: { resolution: 50, showcountries: true, countrycolor: theme().country, bgcolor: theme().bg,
-           showland: true, landcolor: theme().land, coastlinecolor: theme().country, framecolor: theme().zero,
-           showlakes: true, lakecolor: theme().lake, showocean: true, oceancolor: theme().ocean,
+    geo: { resolution: 50, bgcolor: theme().bg, showframe: false,
+           showland: false, showcoastlines: false, showcountries: false,
            projection: { type: "conic conformal", rotation: { lon: -96 }, parallels: [49, 77] },
-           fitbounds: "locations" },
+           lataxis: { range: [41, 85] }, lonaxis: { range: [-143, -50] } },
   }), PLOT_CONFIG);
   if (!el.dataset.bound) {
     el.dataset.bound = "1";
@@ -1016,14 +1015,35 @@ function setupControls() {
 
   const compare = document.getElementById("compare");
   const summary = document.getElementById("compare-summary");
-  const updateSummary = () => summary.textContent = state.compare.length
-    ? (state.compare.length <= 2 ? state.compare.join(", ") : `${state.compare.length} regions`) : "None";
+  const search = document.getElementById("compare-search");
+  const clear = document.getElementById("compare-clear");
+  const updateSummary = () => {
+    summary.textContent = state.compare.length ? `${state.compare.length} selected` : "Select regions";
+    clear.disabled = !state.compare.length;
+  };
   compare.innerHTML = REGIONS.filter(r => r !== CANADA).map(r => `<label><input type="checkbox" value="${escapeHtml(r)}"
     ${state.compare.includes(r) ? "checked" : ""}><span class="swatch" style="background:${GEO_COLOURS[r]}"></span>
     ${escapeHtml(r)}</label>`).join("");
-  compare.addEventListener("change", () => {
-    state.compare = [...compare.querySelectorAll("input:checked")].map(i => i.value);
-    updateSummary(); render();
+  const updateComparison = () => {
+    state.compare = [...compare.querySelectorAll("input:checked")].map(input => input.value);
+    updateSummary();
+    render();
+  };
+  compare.addEventListener("change", updateComparison);
+  clear.addEventListener("click", () => {
+    compare.querySelectorAll("input:checked").forEach(input => { input.checked = false; });
+    updateComparison();
+    search.focus();
+  });
+  search.addEventListener("input", () => {
+    const term = search.value.trim().toLowerCase();
+    let matches = 0;
+    for (const label of compare.querySelectorAll("label")) {
+      const match = label.textContent.toLowerCase().includes(term);
+      label.style.display = match ? "" : "none";
+      matches += Number(match);
+    }
+    document.getElementById("compare-empty").hidden = matches > 0;
   });
   updateSummary();
   document.addEventListener("click", e => {          // close the compare list when clicking elsewhere

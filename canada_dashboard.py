@@ -306,20 +306,15 @@ def province_map(values, title, colour_scale, text_format, sizes, highlight=None
                            hoverinfo="skip", showlegend=False)
         # Draw the borders under the bubbles.
         fig.data = (fig.data[-1],) + fig.data[:-1]
-    # Invisible anchors at every region (plus the far north and south) so the map is
-    # framed the same way even when a measure isn't published for the territories.
-    anchors = list(GEO_POSITIONS.values()) + [(43.0, -96.0), (71.0, -96.0)]
-    fig.add_scattergeo(lat=[a[0] for a in anchors], lon=[a[1] for a in anchors],
-                       mode="markers", marker=dict(size=1, opacity=0),
-                       hoverinfo="skip", showlegend=False)
-    # Conic projection (how Canada is usually mapped), zoomed to fit the anchors; this
-    # works at any screen width.
-    fig.update_geos(resolution=50, showcountries=True, countrycolor=colours["country"],
-                    coastlinecolor=colours["country"], bgcolor="rgba(0,0,0,0)",
-                    showland=True, landcolor=colours["land"], showlakes=True,
-                    lakecolor=colours["lake"], showocean=True, oceancolor=colours["ocean"],
+    fig.update_geos(resolution=50, bgcolor="rgba(0,0,0,0)", showframe=False,
+                    showland=False, showcoastlines=False, showcountries=False,
                     projection_type="conic conformal", projection_rotation_lon=-96,
-                    projection_parallels=[49, 77], fitbounds="locations")
+                    projection_parallels=[49, 77], lataxis_range=[41, 85],
+                    lonaxis_range=[-143, -50])
+    fig.add_choropleth(locations=["CAN"], z=[1], showscale=False, hoverinfo="skip",
+                       colorscale=[[0, colours["land"]], [1, colours["land"]]],
+                       marker_line_color=colours["country"])
+    fig.data = (fig.data[-1], *fig.data[:-1])
     fig.update_layout(height=560, margin=dict(t=50, b=0, l=0, r=0),
                       coloraxis_colorbar=dict(title=""))
     return fig
@@ -380,7 +375,7 @@ with st.sidebar:
     st.header("Filters")
     focus = st.selectbox("Headline region", regions, index=regions.index(CANADA), key="focus")
     compare = st.multiselect(
-        "Regions to compare in trend charts", provinces_and_territories,
+        "Compare regions", provinces_and_territories,
         default=["Ontario", "Quebec", "British Columbia", "Alberta"],
     )
     last_year = int(kpis["ref_date"].dt.year.max())

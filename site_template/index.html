@@ -30,8 +30,16 @@
 
   <div class="controls">
     <label class="control">Headline region <select id="focus"></select></label>
-    <div class="control">Regions to compare in trend charts
-      <details class="compare"><summary id="compare-summary"></summary><div class="compare-list" id="compare"></div></details>
+    <div class="control">Compare regions
+      <details class="compare"><summary id="compare-summary"></summary>
+        <div class="compare-list">
+          <div class="compare-tools">
+            <input id="compare-search" type="search" placeholder="Find an area" aria-label="Find an area to compare">
+            <button id="compare-clear" type="button">Clear</button>
+          </div>
+          <div id="compare"></div>
+          <div id="compare-empty" hidden>No matching areas</div>
+        </div></details>
     </div>
     <div class="control">Years
       <div class="years"><select id="year-from"></select> to <select id="year-to"></select></div>

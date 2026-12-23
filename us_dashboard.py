@@ -284,7 +284,7 @@ with st.sidebar:
                                    for k, s in sources.items()]), hide_index=True, use_container_width=True)
     st.header("Filters")
     focus = st.selectbox("Headline region", regions, index=0, key="us_focus")
-    compare = st.multiselect("States to compare in trend charts", states,
+    compare = st.multiselect("Compare states", states,
                              default=["California", "Texas", "New York", "Florida"], key="us_compare")
     last_year = int(kpis["ref_date"].dt.year.max())
     years = st.slider("Years", 1976, last_year, (last_year - 25, last_year), key="us_years")
