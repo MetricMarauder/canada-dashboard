@@ -321,38 +321,54 @@ function shareGrowthChart(el, snap, title, region, canada) {
 }
 
 // ── Page sections ───────────────────────────────────────────────────────────
+function headlinePeriod(point) {
+  if (point.freq === "A") return year(point.d);
+  return shortMonthYear(point.d);
+}
+
+function headlineRange(kpi, geo, category = "") {
+  const selected = inYears(points(kpi, geo, category));
+  const end = last(selected);
+  if (!end) return null;
+  const start = selected.length > 1 ? selected[0] : null;
+  return {
+    ...end, start,
+    chg: start ? end.v - start.v : null,
+    pct: start && start.v !== 0 ? (end.v / start.v - 1) * 100 : null,
+    selected,
+  };
+}
+
 function renderCards() {
   const cards = [];
   const headline = (kpi, label, fmt, { kind = "pct", inverse = false } = {}) => {
-    const p = last(points(kpi, state.focus));
-    if (!p) return cards.push({ label, value: "n/a", title: "Not published for this region" });
-    const period = p.freq === "A" ? year(p.d) : shortMonthYear(p.d);
-    let delta = null, good = null;
-    if (p.prev != null) {
-      const change = kind === "pts" ? p.chg : p.pct;
-      delta = kind === "pts" ? `${signed(change)} pts y/y` : `${signed(change)}% y/y`;
-      const up = direction(change); good = up == null ? null : up !== inverse;
-    }
-    cards.push({ chart: spark(points(kpi, state.focus)), label: `${label} · ${period}`, value: fmt(p.v), delta, good,
-                 title: `${DATA.kpis[kpi].label}, ${period}. Change is versus one year earlier.` });
+    const p = headlineRange(kpi, state.focus);
+    if (!p) return cards.push({ label, value: "n/a", title: "No observations in the selected years" });
+    const period = headlinePeriod(p);
+    const change = kind === "pts" ? p.chg : p.pct;
+    const unit = kind === "pts" ? " pp" : "%";
+    const delta = change == null ? null : `${signed(change)}${unit} since ${headlinePeriod(p.start)}`;
+    const up = direction(change);
+    cards.push({ chart: spark(p.selected), label: `${label} · ${period}`, value: fmt(p.v), delta,
+                 good: up == null ? null : up !== inverse,
+                 title: DATA.kpis[kpi].label });
   };
   headline(gdpKpi(), "GDP", moneyShort);
-  const growth = points("gdp_real", state.focus).filter(p => p.pct != null);
-  if (growth.length >= 2) {
-    const [prev, now] = growth.slice(-2), diff = now.pct - prev.pct;
-    cards.push({ chart: spark(growth, "pct"), label: `Real growth · ${year(now.d)}`, value: `${signed(now.pct)}%`, delta: `${signed(diff)} pts`,
-                 good: direction(diff),
-                 title: "Real (inflation-adjusted) GDP growth; change is versus the prior year's growth rate." });
-  } else cards.push({ label: "Growth", value: "n/a" });
+  const growth = headlineRange("gdp_real", state.focus);
+  if (growth?.pct != null) {
+    cards.push({ label: "Real GDP growth", value: `${signed(growth.pct)}%`,
+                 delta: `${headlinePeriod(growth.start)}–${headlinePeriod(growth)}`,
+                 title: "Cumulative inflation-adjusted GDP growth across the selected years" });
+  } else cards.push({ label: "Real GDP growth", value: "n/a" });
   headline(perCapitaKpi(), "Per capita", moneyShort);
   headline("population", "Population", people);
   headline("unemployment_rate", "Jobless", v => `${num(v, 1)}%`, { kind: "pts", inverse: true });
   headline("inflation_rate", "Inflation", v => `${num(v, 1)}%`, { kind: "pts", inverse: true });
 
   document.getElementById("glance-title").textContent = `Economic Pulse · ${state.focus}`;
-  document.getElementById("pulse").textContent = pulse(last(points("gdp_real", state.focus)), [
-    ["Unemployment", last(points("unemployment_rate", state.focus))],
-    ["Inflation", last(points("inflation_rate", state.focus))]
+  document.getElementById("pulse").textContent = pulse(growth, [
+    ["Unemployment", headlineRange("unemployment_rate", state.focus)],
+    ["Inflation", headlineRange("inflation_rate", state.focus)]
   ], monthYear, num);
   document.getElementById("cards").innerHTML = cards.map(c => `
     <div class="card" title="${escapeHtml(c.title || "")}">
@@ -363,10 +379,10 @@ function renderCards() {
       ${c.chart || ""}
     </div>`).join("");
 
-  const monthly = last(points("gdp_real_monthly", CANADA));
+  const monthly = headlineRange("gdp_real_monthly", CANADA);
   document.getElementById("monthly-gdp").textContent = state.focus === CANADA && monthly
-    ? `Most recent monthly real GDP (${monthYear(monthly.d)}): ${money(monthly.v)} annualized, ` +
-      `${signed(monthly.pct)}% vs a year earlier.` : "";
+    ? `Monthly real GDP (${monthYear(monthly.d)}): ${money(monthly.v)} annualized` +
+      (monthly.pct == null ? "." : `, ${signed(monthly.pct)}% since ${monthYear(monthly.start.d)}.`) : "";
 }
 
 const MAP_CHOICES = () => ["Unemployment rate", "Inflation rate", `GDP per capita (${dollarsNote()})`,

@@ -395,36 +395,36 @@ st.subheader(f"{focus} at a glance")
 
 
 def headline(column, kpi, label, fmt, delta_kind="pct", inverse=False, category=""):
-    rows = year_over_year(series(kpis, kpi, [focus], category))
+    rows = series(view, kpi, [focus], category).dropna(subset=["value"])
     if rows.empty:
-        column.metric(label, "n/a", help="Not published for this region")
+        column.metric(label, "n/a", help="No observations in the selected years")
         return
-    last = rows.iloc[-1]
-    if pd.isna(last["value_year_ago"]):
-        delta = None
-    elif delta_kind == "pts":
-        delta = f"{last['change']:+.1f} pts y/y"
-    else:
-        delta = f"{last['pct_change']:+.1f}% y/y"
-    period = period_label(last["ref_date"], last["frequency"])
-    # Short label and value so the cards fit on narrow screens; details in the tooltip.
-    column.metric(f"{label} · {period}", fmt(last["value"]), delta,
-                  delta_color="inverse" if inverse else "normal",
-                  help=f"{last['kpi_label']}, {period}. Change is versus one year earlier.")
+    first, last = rows.iloc[0], rows.iloc[-1]
+    delta = None
+    if len(rows) > 1:
+        baseline = headline_period(first)
+        if delta_kind == "pts":
+            delta = f"{last['value'] - first['value']:+.1f} pp since {baseline}"
+        elif first["value"] != 0:
+            delta = f"{(last['value'] / first['value'] - 1) * 100:+.1f}% since {baseline}"
+    column.metric(f"{label} · {headline_period(last)}", fmt(last["value"]), delta,
+                  delta_color="inverse" if inverse else "normal", help=last["kpi_label"])
+
+
+def headline_period(row):
+    return f"{row['ref_date']:%Y}" if row["frequency"] == "annual" else f"{row['ref_date']:%b %Y}"
 
 
 c1, c2, c3, c4, c5, c6 = st.columns(6)
 headline(c1, gdp_kpi, "GDP", money_short)
-growth_rows = year_over_year(series(kpis, "gdp_real", [focus])).dropna(subset=["pct_change"])
-if len(growth_rows) >= 2:
-    this_year, last_year_row = growth_rows.iloc[-1], growth_rows.iloc[-2]
-    c2.metric(f"Growth · {this_year['ref_date']:%Y}",
-              f"{this_year['pct_change']:+.1f}%",
-              f"{this_year['pct_change'] - last_year_row['pct_change']:+.1f} pts",
-              help="Real (inflation-adjusted) GDP growth; change is versus the prior "
-                   "year's growth rate.")
+growth_rows = series(view, "gdp_real", [focus]).dropna(subset=["value"])
+if len(growth_rows) > 1 and growth_rows.iloc[0]["value"] != 0:
+    first, last = growth_rows.iloc[0], growth_rows.iloc[-1]
+    growth = (last["value"] / first["value"] - 1) * 100
+    c2.metric("Real GDP growth", f"{growth:+.1f}%",
+              help=f"Cumulative growth from {headline_period(first)} to {headline_period(last)}.")
 else:
-    c2.metric("Growth", "n/a")
+    c2.metric("Real GDP growth", "n/a")
 headline(c3, per_capita_kpi, "Per capita", money_short)
 headline(c4, "population", "Population", people)
 headline(c5, "unemployment_rate", "Jobless", lambda v: f"{v:.1f}%",
@@ -432,10 +432,14 @@ headline(c5, "unemployment_rate", "Jobless", lambda v: f"{v:.1f}%",
 headline(c6, "inflation_rate", "Inflation", lambda v: f"{v:.1f}%",
          delta_kind="pts", inverse=True)
 if focus == CANADA:
-    monthly = year_over_year(series(kpis, "gdp_real_monthly"))
-    last = monthly.iloc[-1]
-    st.caption(f"Most recent monthly real GDP ({last['ref_date']:%B %Y}): "
-               f"{money(last['value'])} annualized, {last['pct_change']:+.1f}% vs a year earlier.")
+    gdp_periods = series(view, "gdp_real_monthly").dropna(subset=["value"])
+    if not gdp_periods.empty:
+        first, last = gdp_periods.iloc[0], gdp_periods.iloc[-1]
+        caption = f"Monthly real GDP ({headline_period(last)}): {money(last['value'])} annualized"
+        if len(gdp_periods) > 1 and first["value"] != 0:
+            change = (last["value"] / first["value"] - 1) * 100
+            caption += f", {change:+.1f}% since {headline_period(first)}"
+        st.caption(caption + ".")
 
 # ── Shared calculations ─────────────────────────────────────────
 

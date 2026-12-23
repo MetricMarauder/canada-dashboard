@@ -539,30 +539,45 @@ function cardHtml(c) {
     </div>`;
 }
 
+function headlinePeriod(point) {
+  if (point.freq === "A") return year(point.d);
+  return shortMonthYear(point.d);
+}
+
+function headlineRange(kpi, geo, category = "") {
+  const selected = inYears(points(kpi, geo, category));
+  const end = last(selected);
+  if (!end) return null;
+  const start = selected.length > 1 ? selected[0] : null;
+  return {
+    ...end, start,
+    chg: start ? end.v - start.v : null,
+    pct: start && start.v !== 0 ? (end.v / start.v - 1) * 100 : null,
+    selected,
+  };
+}
+
 function renderCards() {
   const cards = [];
   const headline = (kpi, label, fmt, { kind = "pct", inverse = false, geo = state.focus, category = "" } = {}) => {
-    const p = last(points(kpi, geo, category));
-    if (!p) return cards.push({ label, value: "n/a", title: "Not published for this region" });
-    const period = p.freq === "A" ? year(p.d) : shortMonthYear(p.d);
-    let delta = null, good = null;
-    if (p.prev != null) {
-      const change = kind === "pts" ? p.chg : p.pct;
-      delta = kind === "pts" ? `${signed(change)} pts y/y` : `${signed(change)}% y/y`;
-      const up = direction(change); good = up == null ? null : up !== inverse;
-    }
-    cards.push({ label: `${label} · ${period}`, value: fmt(p.v), delta, good,
-                 title: `${DATA.kpis[kpi].label}${category ? ` (${category})` : ""}, ${geo}, ${period}. ` +
-                        "Change is versus one year earlier." });
+    const p = headlineRange(kpi, geo, category);
+    if (!p) return cards.push({ label, value: "n/a", title: "No observations in the selected years" });
+    const period = headlinePeriod(p);
+    const change = kind === "pts" ? p.chg : p.pct;
+    const unit = kind === "pts" ? " pp" : "%";
+    const delta = change == null ? null : `${signed(change)}${unit} since ${headlinePeriod(p.start)}`;
+    const up = direction(change);
+    cards.push({ label: `${label} · ${period}`, value: fmt(p.v), delta,
+                 good: up == null ? null : up !== inverse,
+                 title: DATA.kpis[kpi].label });
   };
   headline(gdpKpi(), "GDP", moneyShort);
-  const growth = points("gdp_real", state.focus).filter(p => p.pct != null);
-  if (growth.length >= 2) {
-    const [prev, now] = growth.slice(-2), diff = now.pct - prev.pct;
-    cards.push({ label: `Growth · ${year(now.d)}`, value: `${signed(now.pct)}%`, delta: `${signed(diff)} pts`,
-                 good: direction(diff),
-                 title: "Real (inflation-adjusted) GDP growth; change is versus the prior year's growth rate." });
-  } else cards.push({ label: "Growth", value: "n/a" });
+  const growth = headlineRange("gdp_real", state.focus);
+  if (growth?.pct != null) {
+    cards.push({ label: "Real GDP growth", value: `${signed(growth.pct)}%`,
+                 delta: `${headlinePeriod(growth.start)}–${headlinePeriod(growth)}`,
+                 title: "Cumulative inflation-adjusted GDP growth across the selected years" });
+  } else cards.push({ label: "Real GDP growth", value: "n/a" });
   headline(perCapitaKpi(), "Per capita", moneyShort);
   headline("employment", "Jobs", people, { category: ALL_INDUSTRIES });
   headline("unemployment_rate", "Jobless", v => `${num(v, 1)}%`, { kind: "pts", inverse: true });
@@ -573,10 +588,10 @@ function renderCards() {
   document.getElementById("glance-title").textContent = `${state.focus} at a glance`;
   document.getElementById("cards").innerHTML = cards.map(cardHtml).join("");
 
-  const q = last(points("gdp_real_quarterly", COUNTRY));
+  const q = headlineRange("gdp_real_quarterly", COUNTRY);
   document.getElementById("quarterly-gdp").textContent = state.focus === COUNTRY && q
-    ? `Most recent quarterly real GDP (${quarter(q.d)}): ${money(q.v)} annualized, ` +
-      `${signed(q.pct)}% vs a year earlier.` : "";
+    ? `Quarterly real GDP (${quarter(q.d)}): ${money(q.v)} annualized` +
+      (q.pct == null ? "." : `, ${signed(q.pct)}% since ${quarter(q.start.d)}.`) : "";
 }
 
 const MAP_CHOICES = () => ["Unemployment rate", "Job growth (past 12 months)", `GDP per capita (${dollarsNote()})`,

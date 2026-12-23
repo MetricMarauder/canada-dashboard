@@ -4,15 +4,19 @@ export function pulse(growth, rates, formatDate, number) {
     const change = number(Math.abs(growth.pct), 1);
     const movement = change === number(0, 1) ? "was flat" :
       (growth.pct > 0 ? "grew " : "fell ") + change + "%";
-    sentences.push(`Real GDP ${movement} in ${growth.d.getUTCFullYear()}.`);
+    const period = growth.start
+      ? `from ${growth.start.d.getUTCFullYear()} to ${growth.d.getUTCFullYear()}`
+      : `in ${growth.d.getUTCFullYear()}`;
+    sentences.push(`Real GDP ${movement} ${period}.`);
   }
   for (const [name, point] of rates) {
     if (!point) continue;
     let comparison = "";
     if (Number.isFinite(point.chg)) {
       const amount = number(Math.abs(point.chg), 1);
-      comparison = amount === number(0, 1) ? ", unchanged from a year earlier" :
-        `, ${point.chg > 0 ? "up" : "down"} ${amount} percentage ${amount === number(1, 1) ? "point" : "points"} from a year earlier`;
+      const baseline = point.start ? formatDate(point.start.d) : "a year earlier";
+      comparison = amount === number(0, 1) ? `, unchanged from ${baseline}` :
+        `, ${point.chg > 0 ? "up" : "down"} ${amount} percentage ${amount === number(1, 1) ? "point" : "points"} from ${baseline}`;
     }
     sentences.push(`${name} was ${number(point.v, 1)}% in ${formatDate(point.d)}${comparison}.`);
   }
